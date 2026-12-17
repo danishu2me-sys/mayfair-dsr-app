@@ -205,17 +205,17 @@
           <div id="kAchivPct" class="kpi-sub">0%</div>
         </div>
         <div class="kpi" style="padding:10px;">
-          <div class="kpi-label">MTD %</div>
-          <div id="kMtdPct" class="kpi-val" style="font-size:18px;color:#2563eb;">0%</div>
-          <div class="kpi-sub">Pace</div>
+          <div class="kpi-label">BTG</div>
+          <div id="kRem" class="kpi-val" style="font-size:18px;color:#dc2626;">0</div>
+          <div id="kDaysLeft" class="kpi-sub">0 din baqi</div>
         </div>
       </div>
 
       <div class="kpi-grid" style="grid-template-columns:1fr 1fr;">
         <div class="kpi" style="padding:10px;">
-          <div class="kpi-label">BTG (Baqi Target)</div>
-          <div id="kRem" class="kpi-val" style="font-size:18px;color:#dc2626;">0</div>
-          <div id="kDaysLeft" class="kpi-sub">0 din baqi</div>
+          <div class="kpi-label">MTD % (Pace)</div>
+          <div id="kMtdPct" class="kpi-val" style="font-size:18px;color:#2563eb;">0%</div>
+          <div id="kMtdSub" class="kpi-sub" style="font-size:10.5px;color:#475569;line-height:1.35;">CM MTD: 0.0 • Avg: 0.0/d</div>
         </div>
         <div class="kpi" style="padding:10px;">
           <div class="kpi-label">RPD (Rozana Darkar)</div>
@@ -829,7 +829,10 @@ function renderDsrDashboard() {
   $('kTarget').textContent = totalTarget.toFixed(1);
   $('kAchiv').textContent = totalAchiv.toFixed(1);
   $('kAchivPct').textContent = `${(achivPct * 100).toFixed(1)}%`;
+  const cmMtd = daysPassed > 0 ? (totalAchiv / daysPassed) * totalDays : 0;
+  const cmAvg = daysPassed > 0 ? (totalAchiv / daysPassed) : 0;
   $('kMtdPct').textContent = `${(mtdPct * 100).toFixed(1)}%`;
+  if ($('kMtdSub')) $('kMtdSub').textContent = `CM MTD: ${cmMtd.toFixed(1)} • Avg: ${cmAvg.toFixed(1)}/d`;
   $('kRem').textContent = btg.toFixed(1);
   $('kDaysLeft').textContent = `${daysLeft} din baqi`;
   $('kRpd').textContent = rpd.toFixed(1);
@@ -1124,6 +1127,11 @@ function renderStockTab() {
   const stockMap = state.cloud?.stockMap || {};
   const stockOrder = state.cloud?.stockOrder || {};
   const hiddenSet = new Set((state.cloud?.stockHide || []).map((x) => String(x || '').trim()));
+  const isSkuHidden = (code) => hiddenSet.has(`SKU|${code}`) || hiddenSet.has(String(code));
+  const isBrandTotalHidden = (brand) => {
+    const bu = String(brand || '').trim().toUpperCase();
+    return hiddenSet.has(`TOTAL|${bu} - TOTAL:`) || hiddenSet.has(`TOTAL|${bu}`);
+  };
 
   // Build material -> skuCode lookup from stockMap
   const matToSku = {};
@@ -1144,7 +1152,7 @@ function renderStockTab() {
 
   for (const r of stockRows) {
     const code = String(r.skuCode || '').trim();
-    if (!code || hiddenSet.has(code)) continue;
+    if (!code || isSkuHidden(code)) continue;
     const bKey = ensureBrand(r.brand || 'OTHER BRANDS');
     if (!brandGroups[bKey][code]) {
       brandGroups[bKey][code] = { skuCode: code, prodName: String(r.prodName || '').trim(), ctn: 0, box: 0, disp: 0 };
@@ -1157,7 +1165,7 @@ function renderStockTab() {
     const mat = String(d.matCode || '').trim();
     if (!mat) continue;
     const mapped = matToSku[mat] || `M-${mat}`;
-    if (hiddenSet.has(mapped)) continue;
+    if (isSkuHidden(mapped)) continue;
     let foundBrand = null;
     for (const b of brandOrderSeen) {
       if (brandGroups[b][mapped]) { foundBrand = b; break; }
@@ -1209,11 +1217,13 @@ function renderStockTab() {
         </tr>`);
     });
 
-    rowsHtml.push(`
-      <tr style="background:#e2e8f0;border-bottom:2px solid #cbd5e1;">
-        <td colspan="2" style="padding:7px 8px;font-weight:800;color:#0f172a;font-size:12px;">${esc(brand)} - Total:</td>
-        <td style="padding:7px 10px;text-align:right;font-weight:800;color:#1e3a8a;font-size:12.5px;">${brandTot.toFixed(2)}</td>
-      </tr>`);
+    if (!isBrandTotalHidden(brand)) {
+      rowsHtml.push(`
+        <tr style="background:#e2e8f0;border-bottom:2px solid #cbd5e1;">
+          <td colspan="2" style="padding:7px 8px;font-weight:800;color:#0f172a;font-size:12px;">${esc(brand)} - Total:</td>
+          <td style="padding:7px 10px;text-align:right;font-weight:800;color:#1e3a8a;font-size:12.5px;">${brandTot.toFixed(2)}</td>
+        </tr>`);
+    }
   }
 
   $('stockCountPill').textContent = `${totalSkus} SKUs | ${totalBrandsShown} Brands`;
