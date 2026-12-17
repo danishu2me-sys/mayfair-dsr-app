@@ -1122,67 +1122,105 @@ function renderStockTab() {
   const stockRows = bd.stockDataRows || [];
   const dispRows = bd.stockDispatchRows || [];
   const stockMap = state.cloud?.stockMap || {};
+  const stockOrder = state.cloud?.stockOrder || {};
   const hiddenSet = new Set((state.cloud?.stockHide || []).map((x) => String(x || '').trim()));
 
-  // Build material -> skuCode lookup from stockMap (same structure as Desktop)
+  // Build material -> skuCode lookup from stockMap
   const matToSku = {};
   for (const [k, v] of Object.entries(stockMap)) {
     if (k && v) matToSku[String(k).trim()] = String(v).trim();
   }
 
-  const dispBySku = {};
-  const dispNameBySku = {};
+  const brandGroups = {}; // brand -> { skuCode -> { skuCode, prodName, ctn, box, disp } }
+  const brandOrderSeen = [];
+  const ensureBrand = (b) => {
+    const key = String(b || 'OTHER BRANDS').trim() || 'OTHER BRANDS';
+    if (!brandGroups[key]) {
+      brandGroups[key] = {};
+      brandOrderSeen.push(key);
+    }
+    return key;
+  };
+
+  for (const r of stockRows) {
+    const code = String(r.skuCode || '').trim();
+    if (!code || hiddenSet.has(code)) continue;
+    const bKey = ensureBrand(r.brand || 'OTHER BRANDS');
+    if (!brandGroups[bKey][code]) {
+      brandGroups[bKey][code] = { skuCode: code, prodName: String(r.prodName || '').trim(), ctn: 0, box: 0, disp: 0 };
+    }
+    brandGroups[bKey][code].ctn += Number(r.ctn) || 0;
+    brandGroups[bKey][code].box += Number(r.box) || 0;
+  }
+
   for (const d of dispRows) {
     const mat = String(d.matCode || '').trim();
     if (!mat) continue;
     const mapped = matToSku[mat] || `M-${mat}`;
-    dispBySku[mapped] = (dispBySku[mapped] || 0) + (Number(d.dispQty) || 0);
-    if (d.prodName && !dispNameBySku[mapped]) dispNameBySku[mapped] = String(d.prodName).trim();
+    if (hiddenSet.has(mapped)) continue;
+    let foundBrand = null;
+    for (const b of brandOrderSeen) {
+      if (brandGroups[b][mapped]) { foundBrand = b; break; }
+    }
+    if (!foundBrand) {
+      foundBrand = ensureBrand(d.brand || 'OTHER BRANDS');
+      brandGroups[foundBrand][mapped] = { skuCode: mapped, prodName: String(d.prodName || mapped).trim(), ctn: 0, box: 0, disp: 0 };
+    }
+    brandGroups[foundBrand][mapped].disp += Number(d.dispQty) || 0;
   }
 
-  const skuMap = {};
-  for (const r of stockRows) {
-    const code = String(r.skuCode || '').trim();
-    if (!code) continue;
-    if (!skuMap[code]) {
-      skuMap[code] = { skuCode: code, prodName: String(r.prodName || '').trim(), ctn: 0, box: 0, disp: 0 };
-    }
-    skuMap[code].ctn += Number(r.ctn) || 0;
-    skuMap[code].box += Number(r.box) || 0;
-  }
-  for (const [sku, qty] of Object.entries(dispBySku)) {
-    if (!skuMap[sku]) {
-      skuMap[sku] = { skuCode: sku, prodName: dispNameBySku[sku] || sku, ctn: 0, box: 0, disp: 0 };
-    }
-    skuMap[sku].disp += qty;
-  }
-
-  let items = Object.values(skuMap)
-    .filter((it) => !hiddenSet.has(it.skuCode))
-    .map((it) => {
-      const pack = parsePackPerCtn(it.prodName);
-      const boxCtn = pack > 0 ? (it.box / pack) : 0;
-      const totalQty = it.ctn + boxCtn + it.disp;
-      return { skuCode: it.skuCode, prodName: it.prodName, totalQty };
-    })
-    .sort((a, b) => a.prodName.localeCompare(b.prodName));
+  // Sort brands using Desktop App's custom stockOrder first, then original order
+  const sortedBrands = brandOrderSeen.slice().sort((a, b) => {
+    const oa = stockOrder[a] !== undefined ? Number(stockOrder[a]) : (stockOrder[a.toUpperCase()] !== undefined ? Number(stockOrder[a.toUpperCase()]) : 9999);
+    const ob = stockOrder[b] !== undefined ? Number(stockOrder[b]) : (stockOrder[b.toUpperCase()] !== undefined ? Number(stockOrder[b.toUpperCase()]) : 9999);
+    if (oa !== ob) return oa - ob;
+    return brandOrderSeen.indexOf(a) - brandOrderSeen.indexOf(b);
+  });
 
   const q = ($('stockSearch')?.value || '').trim().toUpperCase();
-  if (q) {
-    items = items.filter((it) => it.skuCode.toUpperCase().includes(q) || it.prodName.toUpperCase().includes(q));
+  let totalSkus = 0;
+  let totalBrandsShown = 0;
+  let grandTotal = 0;
+  const rowsHtml = [];
+
+  for (const brand of sortedBrands) {
+    const skuItems = Object.values(brandGroups[brand])
+      .map((it) => {
+        const pack = parsePackPerCtn(it.prodName);
+        const boxCtn = pack > 0 ? (it.box / pack) : 0;
+        const totalQty = it.ctn + boxCtn + it.disp;
+        return { skuCode: it.skuCode, prodName: it.prodName, totalQty };
+      })
+      .filter((it) => !q || brand.toUpperCase().includes(q) || it.skuCode.toUpperCase().includes(q) || it.prodName.toUpperCase().includes(q));
+
+    if (!skuItems.length) continue;
+    totalBrandsShown += 1;
+    let brandTot = 0;
+
+    skuItems.forEach((it, idx) => {
+      brandTot += it.totalQty;
+      grandTotal += it.totalQty;
+      totalSkus += 1;
+      rowsHtml.push(`
+        <tr style="background:${idx % 2 ? '#f8fafc' : '#fff'};border-bottom:1px solid #e2e8f0;">
+          <td style="padding:7px 8px;font-weight:700;color:#475569;">${esc(it.skuCode)}</td>
+          <td style="padding:7px 8px;color:#0f172a;">${esc(it.prodName)}</td>
+          <td style="padding:7px 10px;text-align:right;font-weight:800;color:${it.totalQty > 0 ? '#16a34a' : '#94a3b8'};">${it.totalQty.toFixed(2)}</td>
+        </tr>`);
+    });
+
+    rowsHtml.push(`
+      <tr style="background:#e2e8f0;border-bottom:2px solid #cbd5e1;">
+        <td colspan="2" style="padding:7px 8px;font-weight:800;color:#0f172a;font-size:12px;">${esc(brand)} - Total:</td>
+        <td style="padding:7px 10px;text-align:right;font-weight:800;color:#1e3a8a;font-size:12.5px;">${brandTot.toFixed(2)}</td>
+      </tr>`);
   }
 
-  const grandTotal = items.reduce((s, it) => s + it.totalQty, 0);
-  $('stockCountPill').textContent = `${items.length} SKUs`;
-  $('stockTotalMeta').textContent = `Total Qty: ${grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} CTN`;
+  $('stockCountPill').textContent = `${totalSkus} SKUs | ${totalBrandsShown} Brands`;
+  $('stockTotalMeta').textContent = `Grand Total Qty: ${grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} CTN`;
 
-  tbody.innerHTML = items.length
-    ? items.map((it, idx) => `
-      <tr style="background:${idx % 2 ? '#f8fafc' : '#fff'};border-bottom:1px solid #e2e8f0;">
-        <td style="padding:8px;font-weight:700;color:#475569;">${esc(it.skuCode)}</td>
-        <td style="padding:8px;color:#0f172a;">${esc(it.prodName)}</td>
-        <td style="padding:8px 10px;text-align:right;font-weight:800;color:${it.totalQty > 0 ? '#16a34a' : '#94a3b8'};">${it.totalQty.toFixed(2)}</td>
-      </tr>`).join('')
+  tbody.innerHTML = rowsHtml.length
+    ? rowsHtml.join('')
     : '<tr><td colspan="3" style="text-align:center;padding:18px;color:#64748b;">Koi stock data nahi mila.</td></tr>';
 }
 
