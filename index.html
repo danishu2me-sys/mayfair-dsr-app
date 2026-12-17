@@ -804,20 +804,12 @@ function getZeroContext() {
       activeByBrand.get(bu).add(pc);
     }
   }
+  // Keep today's S&D Cash Memo bills separate so Zero list matches Desktop "Zero Purchase" 100%
+  const todayBilledSet = new Set();
   for (const r of (state.cloud?.cashMemoStore?.rows || [])) {
     if (!dsrMatches(r.dsr, myDsr)) continue;
     const pc = stdPop(r.popCode);
-    if (!pc) continue;
-    overallActive.add(pc);
-    // Match brand name inside SKU description
-    const descU = String(r.skuDescription || r.sku || '').toUpperCase();
-    for (const b of allBrands) {
-      const bu = b.toUpperCase();
-      if (bu.length >= 3 && descU.includes(bu)) {
-        if (!activeByBrand.has(bu)) activeByBrand.set(bu, new Set());
-        activeByBrand.get(bu).add(pc);
-      }
-    }
+    if (pc) todayBilledSet.add(pc);
   }
 
   // Build unique outlets list for this DSR
@@ -836,11 +828,11 @@ function getZeroContext() {
     });
   }
   outlets.sort((a, b) => a.section.localeCompare(b.section) || a.popName.localeCompare(b.popName));
-  return { outlets, overallActive, activeByBrand, brands: Array.from(allBrands).sort() };
+  return { outlets, overallActive, activeByBrand, todayBilledSet, brands: Array.from(allBrands).sort() };
 }
 
 function renderZeroShops() {
-  const { outlets, overallActive, activeByBrand, brands } = getZeroContext();
+  const { outlets, overallActive, activeByBrand, todayBilledSet, brands } = getZeroContext();
 
   // Populate Section dropdown
   const secSel = $('zeroSectionFilter');
@@ -876,7 +868,7 @@ function renderZeroShops() {
             <div class="list-name">${esc(z.popName)}</div>
             <div class="list-meta">Code: ${esc(z.popCode)} • ${esc(z.section)}</div>
           </div>
-          <span class="pill pill-red">${brFilter === 'ALL' ? 'Zero' : `${esc(brFilter)} Zero`}</span>
+          <div style="text-align:right;white-space:nowrap;"><span class="pill pill-red">${brFilter === 'ALL' ? 'Zero' : `${esc(brFilter)} Zero`}</span>${todayBilledSet.has(z.stdCode) ? '<div style="margin-top:3px;"><span class="pill pill-green">✅ Aaj Bill Hua</span></div>' : ''}</div>
         </div>
         <div class="quick-row">
           <button class="chip-btn" type="button" data-shop-note="Dukan band thi: ${esc(z.popName)} (${esc(z.popCode)}) [${esc(brFilter)}]">Dukan Band</button>
