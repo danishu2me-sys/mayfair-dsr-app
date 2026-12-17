@@ -258,20 +258,23 @@
           <span id="kStatusPill" class="pill pill-blue">—</span>
         </div>
         <div id="kDivGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;">
-          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px;">
-            <div style="font-size:10px;font-weight:800;color:#1e40af;">BAKERY (BAK)</div>
-            <div id="dBakPct" style="font-size:17px;font-weight:800;color:#1d4ed8;">0%</div>
-            <div id="dBakMeta" style="font-size:10px;color:#475569;">0 / 0</div>
+          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:9px;">
+            <div style="font-size:10.5px;font-weight:800;color:#1e40af;margin-bottom:5px;border-bottom:1px solid #bfdbfe;padding-bottom:3px;">BAKERY (BAK)</div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;"><span style="color:#475569;">Target</span><b id="dBakTgt">0.0</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;"><span style="color:#475569;">Achiv</span><b id="dBakAch" style="color:#16a34a;">0.0</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:4px;padding-top:3px;border-top:1px dashed #93c5fd;"><span style="color:#1e40af;font-weight:700;">Achiv %</span><b id="dBakPct" style="color:#1d4ed8;">0%</b></div>
           </div>
-          <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px;">
-            <div style="font-size:10px;font-weight:800;color:#166534;">BISCUITS (BIS)</div>
-            <div id="dBisPct" style="font-size:17px;font-weight:800;color:#16a34a;">0%</div>
-            <div id="dBisMeta" style="font-size:10px;color:#475569;">0 / 0</div>
+          <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px;">
+            <div style="font-size:10.5px;font-weight:800;color:#166534;margin-bottom:5px;border-bottom:1px solid #bbf7d0;padding-bottom:3px;">BISCUITS (BIS)</div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;"><span style="color:#475569;">Target</span><b id="dBisTgt">0.0</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;"><span style="color:#475569;">Achiv</span><b id="dBisAch" style="color:#16a34a;">0.0</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:4px;padding-top:3px;border-top:1px dashed #86efac;"><span style="color:#166534;font-weight:700;">Achiv %</span><b id="dBisPct" style="color:#16a34a;">0%</b></div>
           </div>
-          <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px;">
-            <div style="font-size:10px;font-weight:800;color:#92400e;">CONFECT (CONF)</div>
-            <div id="dConfPct" style="font-size:17px;font-weight:800;color:#d97706;">0%</div>
-            <div id="dConfMeta" style="font-size:10px;color:#475569;">0 / 0</div>
+          <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px;">
+            <div style="font-size:10.5px;font-weight:800;color:#92400e;margin-bottom:5px;border-bottom:1px solid #fde68a;padding-bottom:3px;">CONFECT (CONF)</div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;"><span style="color:#475569;">Target</span><b id="dConfTgt">0.0</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;"><span style="color:#475569;">Achiv</span><b id="dConfAch" style="color:#16a34a;">0.0</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:4px;padding-top:3px;border-top:1px dashed #fcd34d;"><span style="color:#92400e;font-weight:700;">Achiv %</span><b id="dConfPct" style="color:#d97706;">0%</b></div>
           </div>
         </div>
         <div class="prog-wrap"><div id="kProgBar" class="prog-bar" style="width:0%"></div></div>
@@ -314,18 +317,6 @@
         <div id="zeroSubMeta" style="font-size:11px;color:#64748b;margin-top:7px;">—</div>
       </div>
       <div id="zeroList"></div>
-    </section>
-
-    <!-- DSR TAB 3: MERE BILLS -->
-    <section id="view-bills" class="tab-view hidden">
-      <div class="card">
-        <div class="card-title">
-          <span>🧾 Mere Bills (Synced)</span>
-          <span id="billsCountPill" class="pill pill-blue">0 Bills</span>
-        </div>
-        <div id="billsSummary" style="font-size:12px;color:#64748b;">—</div>
-      </div>
-      <div id="billsList"></div>
     </section>
 
     <!-- DSR TAB 4: PAIGHAM -->
@@ -404,7 +395,6 @@
   <nav id="dsrNav" class="bottom-nav hidden">
     <button class="nav-btn active" data-tab="home" type="button"><span class="nav-ico">🏠</span><span>Scorecard</span></button>
     <button class="nav-btn" data-tab="zero" type="button"><span class="nav-ico">📍</span><span>Zero Dukan</span></button>
-    <button class="nav-btn" data-tab="bills" type="button"><span class="nav-ico">🧾</span><span>Mere Bills</span></button>
     <button class="nav-btn" data-tab="msgs" type="button"><span class="nav-ico">💬</span><span>Paigham</span></button>
   </nav>
 
@@ -425,7 +415,13 @@ const DEFAULT_ADMIN_PIN = '2211';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const norm = (s) => String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
-const stdPop = (s) => String(s || '').trim().replace(/^0+/, '') || String(s || '').trim();
+const stdPop = (val) => {
+  let s = String(val || '').trim();
+  if (!s) return '';
+  if (s.length > 10) s = s.slice(-8);
+  if (/^\d+$/.test(s)) return String(parseInt(s, 10));
+  return s.toUpperCase();
+};
 
 let state = {
   session: null,      // { role: 'admin'|'dsr', id, dsrName, pin }
@@ -750,16 +746,17 @@ function renderDsrDashboard() {
   $('kUniqPct').textContent = `${(uniquePct * 100).toFixed(1)}%`;
 
   // Division wise BAK / BIS / CONF
-  const setDiv = (div, pctId, metaId) => {
+  const setDiv = (div, tgtId, achId, pctId) => {
     const tgt = divTarget[div] || 0;
     const ach = useFallback ? (divFallbackAchiv[div] || 0) : (divAchiv[div] || 0);
     const pct = tgt > 0 ? (ach / tgt) * 100 : 0;
+    $(tgtId).textContent = tgt.toFixed(1);
+    $(achId).textContent = ach.toFixed(1);
     $(pctId).textContent = `${pct.toFixed(1)}%`;
-    $(metaId).textContent = `${ach.toFixed(1)} / ${tgt.toFixed(1)}`;
   };
-  setDiv('BAKERY', 'dBakPct', 'dBakMeta');
-  setDiv('BISCUITS', 'dBisPct', 'dBisMeta');
-  setDiv('CONFECTIONERY', 'dConfPct', 'dConfMeta');
+  setDiv('BAKERY', 'dBakTgt', 'dBakAch', 'dBakPct');
+  setDiv('BISCUITS', 'dBisTgt', 'dBisAch', 'dBisPct');
+  setDiv('CONFECTIONERY', 'dConfTgt', 'dConfAch', 'dConfPct');
 
   $('kProgBar').style.width = `${Math.min(100, achivPct * 100)}%`;
   $('kDaysMeta').textContent = `Working Days: ${daysPassed} / ${totalDays} (${(timeGone * 100).toFixed(0)}% Time Gone)`;
@@ -891,73 +888,6 @@ function renderZeroShops() {
 
   $('zeroList').querySelectorAll('[data-shop-note]').forEach((btn) => {
     btn.addEventListener('click', () => sendMessage(btn.dataset.shopNote, 'ADMIN'));
-  });
-}
-
-function getMyBills() {
-  const myDsr = state.session.dsrName;
-  const rows = (state.cloud?.cashMemoStore?.rows || []).filter((r) => dsrMatches(r.dsr, myDsr));
-  const map = new Map();
-  for (const r of rows) {
-    const key = String(r.docNo || r.popCode || r.popName || '').trim();
-    if (!key) continue;
-    if (!map.has(key)) {
-      map.set(key, {
-        key,
-        docNo: r.docNo || '',
-        popName: r.popName || r.popCode || 'Shop',
-        section: r.section || '',
-        pcs: 0,
-        val: 0,
-        skus: []
-      });
-    }
-    const b = map.get(key);
-    const pcs = Number(r.soldPcs ?? r.soldQty ?? r.qty ?? r.pcs ?? 0) || 0;
-    const val = (Number(r.skuValue) || 0) > 0 ? Number(r.skuValue) : (Number(r.skuDiscount) || 0);
-    b.pcs += pcs;
-    b.val += val;
-    b.skus.push({ desc: r.skuDescription || r.sku || 'SKU', pcs, val });
-  }
-  return Array.from(map.values()).sort((a, b) => b.val - a.val);
-}
-
-function renderMyBills() {
-  const bills = getMyBills();
-  const totVal = bills.reduce((s, b) => s + b.val, 0);
-  const totPcs = bills.reduce((s, b) => s + b.pcs, 0);
-  $('billsCountPill').textContent = `${bills.length} Bills`;
-  $('billsSummary').textContent = `Total: ${totPcs} Pcs / Boxes • Gross Value: Rs. ${Math.round(totVal).toLocaleString()}`;
-
-  $('billsList').innerHTML = bills.length
-    ? bills.map((b) => {
-      const open = state.expandedBill === b.key;
-      return `
-        <div class="list-item" data-bill-key="${esc(b.key)}" style="cursor:pointer;">
-          <div class="list-top">
-            <div>
-              <div class="list-name">${esc(b.popName)}</div>
-              <div class="list-meta">${b.docNo ? `Bill #${esc(b.docNo)} • ` : ''}${esc(b.section)} • ${b.skus.length} SKUs</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-size:13.5px;font-weight:800;color:#1d4ed8;">Rs. ${Math.round(b.val).toLocaleString()}</div>
-              <div style="font-size:11px;color:#64748b;">${b.pcs} pcs</div>
-            </div>
-          </div>
-          ${open ? `<div style="margin-top:8px;border-top:1px dashed #cbd5e1;padding-top:6px;">
-            ${b.skus.map((s) => `<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:2px 0;">
-              <span>${esc(s.desc)}</span><span style="white-space:nowrap;font-weight:700;">${s.pcs} pcs | Rs.${Math.round(s.val)}</span>
-            </div>`).join('')}
-          </div>` : ''}
-        </div>`;
-    }).join('')
-    : '<div class="card" style="text-align:center;color:#64748b;">Abhi tak koi synced bill nahi mila.</div>';
-
-  $('billsList').querySelectorAll('[data-bill-key]').forEach((el) => {
-    el.addEventListener('click', () => {
-      state.expandedBill = state.expandedBill === el.dataset.billKey ? null : el.dataset.billKey;
-      renderMyBills();
-    });
   });
 }
 
@@ -1095,7 +1025,6 @@ function renderActiveView() {
   } else {
     renderDsrDashboard();
     renderZeroShops();
-    renderMyBills();
     renderMessages();
   }
 }
