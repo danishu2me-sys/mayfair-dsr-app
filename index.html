@@ -493,11 +493,38 @@ function extractAllDsrs() {
   state.allDsrs = Array.from(set).sort();
 }
 
+async function decompressBase64ToString(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const ds = new DecompressionStream('gzip');
+  const stream = new Blob([bytes]).stream().pipeThrough(ds);
+  return await new Response(stream).text();
+}
+
+async function fetchFullCloudState() {
+  const stateObj = await fbGet('state');
+  if (!stateObj) return null;
+  if (stateObj.compressed && Number(stateObj.chunkCount) > 0) {
+    const n = Number(stateObj.chunkCount);
+    const parts = await Promise.all(
+      Array.from({ length: n }, (_, i) => fbGet(`chunks/${i}`))
+    );
+    const b64 = parts.map((p) => (typeof p === 'string' ? p : '')).join('');
+    if (!b64) throw new Error('Empty cloud chunks');
+    const jsonText = await decompressBase64ToString(b64);
+    const decoded = JSON.parse(jsonText);
+    if (stateObj.meta && !decoded.meta) decoded.meta = stateObj.meta;
+    return decoded;
+  }
+  return stateObj;
+}
+
 async function syncAll() {
   $('syncBar').textContent = '🔄 Live data update ho raha hai...';
   try {
     const [cloud, accounts, messages] = await Promise.all([
-      fbGet('state'),
+      fetchFullCloudState(),
       fbGet('dsr_app/accounts'),
       fbGet('dsr_app/messages')
     ]);
@@ -507,11 +534,14 @@ async function syncAll() {
     saveCache();
     extractAllDsrs();
     const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
-    $('syncBar').textContent = `✅ Connected • Last Sync: ${ts}`;
+    const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
+    const billCount = (state.cloud?.cashMemoStore?.rows || []).length;
+    $('syncBar').textContent = `✅ Connected • ${ts} • (${tgtCount} targets, ${billCount} rows)`;
   } catch (err) {
+    console.warn('Sync error:', err);
     loadCache();
     extractAllDsrs();
-    $('syncBar').textContent = '⚠️ Offline mode — aakhri saved data dikh raha hai';
+    $('syncBar').textContent = '⚠️ Offline / sync error — aakhri saved data dikh raha hai';
   }
   renderActiveView();
 }
@@ -541,19 +571,26 @@ function renderDsrDashboard() {
   const daysLeft = Math.max(0, workDays - dayPassed);
 
   let target = 0;
-  for (const r of (bd.targetRows || [])) {
-    if (dsrMatches(r.dsr, myDsr)) target += Number(r.targetCtn ?? r.target ?? 0) || 0;
-  }
   let achiv = 0;
-  for (const r of (bd.bookingRows || [])) {
-    if (dsrMatches(r.dsr, myDsr)) achiv += Number(r.achivCtn ?? r.mtdCtn ?? r.qtyCtn ?? 0) || 0;
+  for (const r of (bd.targetRows || [])) {
+    if (dsrMatches(r.dsr, myDsr)) {
+      target += Number(r.mtdTarget ?? r.targetCtn ?? r.target ?? 0) || 0;
+      achiv += Number(r.mtdSales ?? r.achivCtn ?? r.mtdCtn ?? 0) || 0;
+    }
   }
-  // Fallback: sum salesDumpRows if bookingRows empty
+  let todayBooking = 0;
+  for (const r of (bd.bookingRows || [])) {
+    if (dsrMatches(r.dsr, myDsr)) {
+      todayBooking += Number(r.ctn ?? r.qtyCtn ?? 0) || 0;
+    }
+  }
+  // Fallback: sum salesDumpRows if targetRows didn't carry mtdSales
   if (achiv === 0) {
     for (const r of (bd.salesDumpRows || [])) {
       if (dsrMatches(r.dsr, myDsr)) achiv += Number(r.qtyCtn || 0) || 0;
     }
   }
+  if (achiv === 0 && todayBooking > 0) achiv = todayBooking;
 
   const pct = target > 0 ? (achiv / target) * 100 : 0;
   const rem = Math.max(0, target - achiv);
@@ -567,7 +604,7 @@ function renderDsrDashboard() {
   $('kDaysLeft').textContent = `${daysLeft} din baqi`;
   $('kRpd').textContent = rpd.toFixed(1);
   $('kProgBar').style.width = `${Math.min(100, pct)}%`;
-  $('kDaysMeta').textContent = `Working Days: ${dayPassed} / ${workDays} guzre (${timeGone.toFixed(0)}%)`;
+  $('kDaysMeta').textContent = `Working Days: ${dayPassed} / ${workDays} guzre (${timeGone.toFixed(0)}%)${todayBooking > 0 ? ` • Today Booking: ${todayBooking.toFixed(2)} CTN` : ''}`;
 
   const pill = $('kStatusPill');
   if (pct >= timeGone && target > 0) {
