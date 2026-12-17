@@ -160,8 +160,8 @@
     </div>
     <div id="loginError" class="err-box hidden"></div>
     <div class="field">
-      <label for="loginId">Aapki DSR ID</label>
-      <input id="loginId" type="text" placeholder="Maslan: OB09-QASIM" autocapitalize="characters" autocomplete="username" />
+      <label for="loginId">Aapka DSR Naam</label>
+      <input id="loginId" type="text" placeholder="Maslan: Qasim" autocapitalize="words" autocomplete="username" />
     </div>
     <div class="field">
       <label for="loginPin">4-Digit PIN</label>
@@ -304,17 +304,17 @@
       <div class="card">
         <div class="card-title">🔑 Nayi DSR ID / PIN Banayein</div>
         <div class="field">
-          <label>DSR Ka Naam (Firebase se select karein)</label>
+          <label>DSR Ka Naam Select Karein</label>
           <select id="admDsrSelect"></select>
         </div>
         <div class="kpi-grid" style="margin-bottom:8px;">
           <div class="field" style="margin-bottom:0;">
-            <label>Login ID</label>
-            <input id="admNewId" type="text" placeholder="OB09-QASIM" autocapitalize="characters" />
+            <label>DSR Login Naam (ID)</label>
+            <input id="admNewId" type="text" placeholder="Maslan: Qasim" autocapitalize="words" />
           </div>
           <div class="field" style="margin-bottom:0;">
             <label>4-Digit PIN</label>
-            <input id="admNewPin" type="text" inputmode="numeric" maxlength="8" placeholder="4821" />
+            <input id="admNewPin" type="text" inputmode="numeric" maxlength="8" placeholder="1234" />
           </div>
         </div>
         <button id="btnAdmSaveAccount" class="btn btn-primary btn-block" type="button">💾 ID / PIN Save Karein</button>
@@ -451,13 +451,45 @@ function loadCache() {
   } catch {}
 }
 
+const KNOWN_DSRS_FALLBACK = [
+  'OB07-MOHSIN QURESHI-Merge-(A)',
+  'OB08-MSR SAJJAD HUSSAIN-MERGE-(A)',
+  'OB08-MUHAMMAD HUSSAIN-MERGE-T/W-(A)',
+  'OB09-M QASIM CHISHTI-Merge-(A)',
+  'OB09-M.DANISH-Merge-(A)',
+  'OB10-RAFI ALI AHMED-CONF-(A)',
+  'OB10-ZIA-UL-HAQ-BISC-(A)',
+  'OB11-NOMAN BARI KHAN-MERGE-T/W-(A)',
+  'OB14-MSR WAQAR AHMED-Merge-(A)',
+  'OB14-SHAMS TABRAIZ-Merge-(A)',
+  'OB25-FAISAL AHMED-WS-(G)',
+  'OB25-MSR FAIZAN UL HASSAN-WS-(G)'
+];
+
+function extractShortDsrName(full) {
+  let s = String(full || '').trim();
+  // Strip OBxx- prefix and trailing -(A)/(G) or -Merge/-CONF/-BISC/-WS tags
+  s = s.replace(/^OB\d+\s*-\s*/i, '');
+  s = s.replace(/^MSR\s+/i, '');
+  s = s.replace(/-(MERGE|CONF|BISC|WS|T\/W).*$/i, '');
+  s = s.replace(/\([A-Z]\)\s*$/i, '').trim();
+  s = s.replace(/^M\.?\s+/i, '').trim();
+  return s.toUpperCase();
+}
+
 function extractAllDsrs() {
   const set = new Set();
   const bd = state.cloud?.bookingData || {};
-  ['targetRows', 'bookingRows', 'outletRows', 'salesDumpRows'].forEach((k) => {
+  ['targetRows', 'bookingRows', 'prodRows', 'outletRows', 'salesDumpRows', 'lmSalesDumpRows', 'orderExeRows'].forEach((k) => {
     (bd[k] || []).forEach((r) => { if (r && r.dsr) set.add(String(r.dsr).trim()); });
   });
+  Object.values(state.cloud?.tsoMapping || {}).forEach((arr) => {
+    if (Array.isArray(arr)) arr.forEach((d) => { if (d) set.add(String(d).trim()); });
+  });
   ((state.cloud?.cashMemoStore?.rows) || []).forEach((r) => { if (r && r.dsr) set.add(String(r.dsr).trim()); });
+  ((state.cloud?.cashMemoStore?.invoices) || []).forEach((r) => { if (r && r.dsr) set.add(String(r.dsr).trim()); });
+  (state.cloud?.dsrTrackingRows || []).forEach((r) => { if (r && r.dsr) set.add(String(r.dsr).trim()); });
+  if (set.size === 0) KNOWN_DSRS_FALLBACK.forEach((d) => set.add(d));
   state.allDsrs = Array.from(set).sort();
 }
 
@@ -758,6 +790,15 @@ function renderAdmin() {
     ? state.allDsrs.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')
     : '<option value="">Pehle Desktop App se Firebase sync karein</option>';
   if (prev && state.allDsrs.includes(prev)) dsrSel.value = prev;
+  if (!$('admNewId').value && dsrSel.value) {
+    $('admNewId').value = extractShortDsrName(dsrSel.value);
+  }
+  if (!window._admDsrSelWired) {
+    window._admDsrSelWired = true;
+    dsrSel.addEventListener('change', () => {
+      $('admNewId').value = extractShortDsrName(dsrSel.value);
+    });
+  }
 
   // Populate broadcast recipients
   const accs = Object.entries(state.accounts || {}).sort((a, b) => a[0].localeCompare(b[0]));
@@ -879,12 +920,19 @@ async function handleLogin() {
 
     const accounts = (await fbGet('dsr_app/accounts')) || {};
     state.accounts = accounts;
-    const acc = accounts[id];
-    if (!acc) throw new Error('Yeh DSR ID register nahi hai. Manager se rabta karein.');
+    let matchedId = id;
+    let acc = accounts[id];
+    if (!acc) {
+      const hit = Object.entries(accounts).find(([k, v]) =>
+        norm(k) === id || norm(k).includes(id) || norm(v?.dsrName).includes(id)
+      );
+      if (hit) { matchedId = hit[0]; acc = hit[1]; }
+    }
+    if (!acc) throw new Error('Yeh DSR naam register nahi hai. Manager se rabta karein.');
     if (acc.active === false) throw new Error('Yeh ID band (block) kar di gayi hai.');
     if (String(acc.pin).trim() !== pin) throw new Error('PIN ghalat hai. Dobara check karein.');
 
-    enterApp({ role: 'dsr', id, dsrName: acc.dsrName });
+    enterApp({ role: 'dsr', id: matchedId, dsrName: acc.dsrName });
   } catch (err) {
     errEl.textContent = err.message || 'Login fail ho gaya. Net check karein.';
     errEl.classList.remove('hidden');
@@ -934,7 +982,7 @@ $('btnAdmSendMsg').addEventListener('click', async () => {
 
 $('btnAdmSaveAccount').addEventListener('click', async () => {
   const dsrName = $('admDsrSelect').value;
-  const id = norm($('admNewId').value).replace(/[^A-Z0-9_-]/g, '');
+  const id = norm($('admNewId').value).replace(/[^A-Z0-9 ._-]/g, '').trim();
   const pin = String($('admNewPin').value || '').trim();
   if (!dsrName || !id || pin.length < 4) return toast('DSR, ID aur 4-digit PIN lazmi likhein!');
   try {
