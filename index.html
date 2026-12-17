@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<meta name="theme-color" content="#1d4ed8" />
+<title>Mayfair DSR App</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --green: #16a34a;
+    --red: #dc2626;
+    --amber: #d97706;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+  }
+  .hidden { display: none !important; }
+
+  /* Login Screen */
+  .login-wrap {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+  }
+  .login-card {
+    width: 100%; max-width: 390px; background: #fff; border-radius: 20px; padding: 28px 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+  .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .brand-row img { width: 48px; height: 48px; border-radius: 12px; }
+  .brand-title { font-size: 20px; font-weight: 800; color: #0f172a; line-height: 1.15; }
+  .brand-sub { font-size: 12px; color: var(--muted); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 12px 13px; border: 1.5px solid var(--border); border-radius: 12px;
+    font-size: 15px; outline: none; background: #f8fafc; color: var(--text); font-family: inherit;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); background: #fff; }
+  .btn {
+    border: none; border-radius: 12px; padding: 12px 16px; font-size: 14px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-block { width: 100%; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:active { background: var(--primary-dark); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-light { background: #e2e8f0; color: #0f172a; }
+  .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+  .err-box {
+    background: #fee2e2; color: #b91c1c; border-radius: 10px; padding: 9px 12px;
+    font-size: 12.5px; font-weight: 600; margin-bottom: 12px;
+  }
+
+  /* App Shell */
+  .topbar {
+    position: sticky; top: 0; z-index: 20; background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.18);
+  }
+  .topbar-title { font-size: 15px; font-weight: 800; line-height: 1.2; }
+  .topbar-sub { font-size: 11px; opacity: 0.85; }
+  .topbar-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    background: rgba(255,255,255,0.18); color: #fff; border: none; border-radius: 9px;
+    padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .container { padding: 12px 12px 84px; max-width: 680px; margin: 0 auto; }
+  .card {
+    background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.06); border: 1px solid var(--border);
+  }
+  .card-title { font-size: 14px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .kpi {
+    background: #fff; border-radius: 14px; padding: 12px; border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15,23,42,0.05);
+  }
+  .kpi-label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+  .kpi-val { font-size: 20px; font-weight: 800; margin-top: 3px; color: var(--text); }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .prog-wrap { background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; margin-top: 8px; }
+  .prog-bar { height: 100%; background: linear-gradient(90deg, #2563eb, #16a34a); border-radius: 999px; transition: width 0.3s; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+  }
+  .pill-green { background: #dcfce7; color: #15803d; }
+  .pill-red { background: #fee2e2; color: #b91c1c; }
+  .pill-amber { background: #fef3c7; color: #b45309; }
+  .pill-blue { background: #dbeafe; color: #1d4ed8; }
+
+  .list-item {
+    border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+    background: #f8fafc;
+  }
+  .list-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .list-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .list-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .quick-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chip-btn {
+    border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 999px;
+    padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .chip-btn:active { background: #dbeafe; border-color: var(--primary); }
+
+  /* Messages */
+  .msg-box {
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--border);
+  }
+  .msg-admin { background: #eff6ff; border-color: #bfdbfe; }
+  .msg-dsr { background: #f0fdf4; border-color: #bbf7d0; }
+  .msg-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .msg-text { font-size: 13.5px; color: var(--text); white-space: pre-wrap; }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+    background: #fff; border-top: 1px solid var(--border); display: flex;
+    box-shadow: 0 -2px 10px rgba(15,23,42,0.06); padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-btn {
+    flex: 1; border: none; background: transparent; padding: 9px 4px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    color: var(--muted); font-size: 10.5px; font-weight: 700;
+  }
+  .nav-btn.active { color: var(--primary); }
+  .nav-ico { font-size: 18px; line-height: 1; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 700; z-index: 50; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  }
+  .sync-bar { font-size: 11px; color: var(--muted); text-align: center; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN SCREEN ==================== -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="brand-row">
+      <img src="icon.svg" alt="Mayfair DSR" />
+      <div>
+        <div class="brand-title">Mayfair DSR App</div>
+        <div class="brand-sub">Rehman Enterprises BR2 — Karachi</div>
+      </div>
+    </div>
+    <div id="loginError" class="err-box hidden"></div>
+    <div class="field">
+      <label for="loginId">Aapki DSR ID</label>
+      <input id="loginId" type="text" placeholder="Maslan: OB09-QASIM" autocapitalize="characters" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label for="loginPin">4-Digit PIN</label>
+      <input id="loginPin" type="password" inputmode="numeric" maxlength="10" placeholder="PIN likhein" autocomplete="current-password" />
+    </div>
+    <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login Karein</button>
+    <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
+      Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
+      ID/PIN ke liye TSM / Manager se rabta karein.
+    </p>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="appScreen" class="hidden">
+  <header class="topbar">
+    <div>
+      <div id="hdrTitle" class="topbar-title">Mayfair DSR</div>
+      <div id="hdrSub" class="topbar-sub">Loading...</div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnRefresh" class="icon-btn" type="button">🔄 Taaza</button>
+      <button id="btnLogout" class="icon-btn" type="button">🚪 Bahir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="syncBar" class="sync-bar">Data load ho raha hai...</div>
+
+    <!-- DSR TAB 1: SCORECARD -->
+    <section id="view-home" class="tab-view hidden">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Monthly Target</div>
+          <div id="kTarget" class="kpi-val">0</div>
+          <div class="kpi-sub">CTN</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">MTD Sale (Achiv)</div>
+          <div id="kAchiv" class="kpi-val" style="color:#16a34a;">0</div>
+          <div id="kAchivPct" class="kpi-sub">0% poora</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Baqi Target</div>
+          <div id="kRem" class="kpi-val" style="color:#dc2626;">0</div>
+          <div id="kDaysLeft" class="kpi-sub">0 din baqi</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Rozana Darkar (RPD)</div>
+          <div id="kRpd" class="kpi-val" style="color:#1d4ed8;">0</div>
+          <div class="kpi-sub">CTN / din</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Target Progress</span>
+          <span id="kStatusPill" class="pill pill-blue">—</span>
+        </div>
+        <div class="prog-wrap"><div id="kProgBar" class="prog-bar" style="width:0%"></div></div>
+        <div id="kDaysMeta" style="font-size:11.5px;color:#64748b;margin-top:8px;">—</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Aaj Ke Bills</div>
+          <div id="kBills" class="kpi-val">0</div>
+          <div id="kPcs" class="kpi-sub">0 Pcs / Boxes</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Aaj Ki Value (Gross)</div>
+          <div id="kVal" class="kpi-val" style="font-size:17px;">Rs. 0</div>
+          <div id="kAvgBill" class="kpi-sub">Avg: Rs. 0 / bill</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📢 Aakhri Paigham</span>
+          <button class="btn btn-light btn-sm" type="button" data-go="msgs">Sab Dekhein</button>
+        </div>
+        <div id="homeLatestMsg" style="font-size:13px;color:#334155;">Koi naya paigham nahi.</div>
+      </div>
+    </section>
+
+    <!-- DSR TAB 2: ZERO DUKANAIN -->
+    <section id="view-zero" class="tab-view hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>📍 Zero Purchase Dukanain</span>
+          <span id="zeroCountPill" class="pill pill-red">0</span>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <input id="zeroSearch" type="text" placeholder="Dukan ka naam ya code talash karein..." />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <select id="zeroSectionFilter">
+            <option value="ALL">Saare Sections</option>
+          </select>
+        </div>
+      </div>
+      <div id="zeroList"></div>
+    </section>
+
+    <!-- DSR TAB 3: MERE BILLS -->
+    <section id="view-bills" class="tab-view hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>🧾 Mere Bills (Synced)</span>
+          <span id="billsCountPill" class="pill pill-blue">0 Bills</span>
+        </div>
+        <div id="billsSummary" style="font-size:12px;color:#64748b;">—</div>
+      </div>
+      <div id="billsList"></div>
+    </section>
+
+    <!-- DSR TAB 4: PAIGHAM -->
+    <section id="view-msgs" class="tab-view hidden">
+      <div class="card">
+        <div class="card-title">💬 TSM Ko Report / Paigham Bhejein</div>
+        <div class="quick-row" style="margin-top:0;margin-bottom:8px;">
+          <button type="button" class="chip-btn" data-quick="Aaj ki booking start kar di hai ✅">Booking Start</button>
+          <button type="button" class="chip-btn" data-quick="Stock short hone ki wajah se order kam laga hai">Stock Short</button>
+          <button type="button" class="chip-btn" data-quick="Market mein dukanain band thin">Dukan Band</button>
+          <button type="button" class="chip-btn" data-quick="Rate / Discount issue aa raha hai, call karein">Rate Issue</button>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <textarea id="dsrMsgText" rows="2" placeholder="Apna paigham ya masla likhein..."></textarea>
+        </div>
+        <button id="btnDsrSendMsg" class="btn btn-green btn-block" type="button">📩 Paigham Bhejein</button>
+      </div>
+      <div class="card">
+        <div class="card-title">📨 Notice Board &amp; Guftagu</div>
+        <div id="dsrMsgList"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN TAB 1: DSR IDs & PIN MANAGER -->
+    <section id="view-admin-ids" class="tab-view hidden">
+      <div class="card">
+        <div class="card-title">🔑 Nayi DSR ID / PIN Banayein</div>
+        <div class="field">
+          <label>DSR Ka Naam (Firebase se select karein)</label>
+          <select id="admDsrSelect"></select>
+        </div>
+        <div class="kpi-grid" style="margin-bottom:8px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>Login ID</label>
+            <input id="admNewId" type="text" placeholder="OB09-QASIM" autocapitalize="characters" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>4-Digit PIN</label>
+            <input id="admNewPin" type="text" inputmode="numeric" maxlength="8" placeholder="4821" />
+          </div>
+        </div>
+        <button id="btnAdmSaveAccount" class="btn btn-primary btn-block" type="button">💾 ID / PIN Save Karein</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Assigned DSR Accounts</span>
+          <span id="admAccCount" class="pill pill-blue">0</span>
+        </div>
+        <div id="admAccountsList"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN TAB 2: BROADCAST & REPLIES -->
+    <section id="view-admin-chat" class="tab-view hidden">
+      <div class="card">
+        <div class="card-title">📢 DSR Ko Paigham Bhejein</div>
+        <div class="field">
+          <label>Kisko Bhejna Hai</label>
+          <select id="admMsgTo">
+            <option value="ALL">📢 Sab DSRs Ko Bhejein</option>
+          </select>
+        </div>
+        <div class="field">
+          <textarea id="admMsgText" rows="3" placeholder="Subah ki hidayat, target reminder ya focus SKU likhein..."></textarea>
+        </div>
+        <button id="btnAdmSendMsg" class="btn btn-green btn-block" type="button">🚀 Paigham Bhejein</button>
+      </div>
+      <div class="card">
+        <div class="card-title">📥 Saare Paigham Aur DSR Replies</div>
+        <div id="admMsgList"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav id="dsrNav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-tab="home" type="button"><span class="nav-ico">🏠</span><span>Scorecard</span></button>
+    <button class="nav-btn" data-tab="zero" type="button"><span class="nav-ico">📍</span><span>Zero Dukan</span></button>
+    <button class="nav-btn" data-tab="bills" type="button"><span class="nav-ico">🧾</span><span>Mere Bills</span></button>
+    <button class="nav-btn" data-tab="msgs" type="button"><span class="nav-ico">💬</span><span>Paigham</span></button>
+  </nav>
+
+  <nav id="adminNav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-tab="admin-ids" type="button"><span class="nav-ico">🔑</span><span>DSR IDs</span></button>
+    <button class="nav-btn" data-tab="admin-chat" type="button"><span class="nav-ico">📢</span><span>Broadcast</span></button>
+  </nav>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const FB_BASE = 'https://mayfair-sales-pro-default-rtdb.asia-southeast1.firebasedatabase.app/mayfair_sync/rehman_br2_karachi';
+const SESSION_KEY = 'mayfair_dsr_session_v1';
+const CACHE_KEY = 'mayfair_dsr_cache_v1';
+const DEFAULT_ADMIN_PIN = '2211';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const norm = (s) => String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
+const stdPop = (s) => String(s || '').trim().replace(/^0+/, '') || String(s || '').trim();
+
+let state = {
+  session: null,      // { role: 'admin'|'dsr', id, dsrName, pin }
+  cloud: null,        // main /state.json
+  accounts: {},       // /dsr_app/accounts.json
+  messages: {},       // /dsr_app/messages.json
+  allDsrs: [],
+  expandedBill: null
+};
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.classList.add('hidden'), 2400);
+}
+
+function fmtTime(ts) {
+  if (!ts) return '';
+  try {
+    return new Date(ts).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  } catch { return ''; }
+}
+
+async function fbGet(path) {
+  const res = await fetch(`${FB_BASE}/${path}.json?t=${Date.now()}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function fbPut(path, body) {
+  const res = await fetch(`${FB_BASE}/${path}.json`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function fbPost(path, body) {
+  const res = await fetch(`${FB_BASE}/${path}.json`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function fbDelete(path) {
+  const res = await fetch(`${FB_BASE}/${path}.json`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+function saveCache() {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      cloud: state.cloud,
+      accounts: state.accounts,
+      messages: state.messages
+    }));
+  } catch {}
+}
+
+function loadCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if (c) {
+      state.cloud = c.cloud || null;
+      state.accounts = c.accounts || {};
+      state.messages = c.messages || {};
+    }
+  } catch {}
+}
+
+function extractAllDsrs() {
+  const set = new Set();
+  const bd = state.cloud?.bookingData || {};
+  ['targetRows', 'bookingRows', 'outletRows', 'salesDumpRows'].forEach((k) => {
+    (bd[k] || []).forEach((r) => { if (r && r.dsr) set.add(String(r.dsr).trim()); });
+  });
+  ((state.cloud?.cashMemoStore?.rows) || []).forEach((r) => { if (r && r.dsr) set.add(String(r.dsr).trim()); });
+  state.allDsrs = Array.from(set).sort();
+}
+
+async function syncAll() {
+  $('syncBar').textContent = '🔄 Live data update ho raha hai...';
+  try {
+    const [cloud, accounts, messages] = await Promise.all([
+      fbGet('state'),
+      fbGet('dsr_app/accounts'),
+      fbGet('dsr_app/messages')
+    ]);
+    if (cloud) state.cloud = cloud;
+    state.accounts = accounts && typeof accounts === 'object' ? accounts : {};
+    state.messages = messages && typeof messages === 'object' ? messages : {};
+    saveCache();
+    extractAllDsrs();
+    const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
+    $('syncBar').textContent = `✅ Connected • Last Sync: ${ts}`;
+  } catch (err) {
+    loadCache();
+    extractAllDsrs();
+    $('syncBar').textContent = '⚠️ Offline mode — aakhri saved data dikh raha hai';
+  }
+  renderActiveView();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-view').forEach((el) => el.classList.add('hidden'));
+  const target = $(`view-${tab}`);
+  if (target) target.classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+}
+
+function dsrMatches(rowDsr, myDsr) {
+  const a = norm(rowDsr);
+  const b = norm(myDsr);
+  if (!a || !b) return false;
+  return a === b || a.includes(b) || b.includes(a);
+}
+
+function renderDsrDashboard() {
+  const myDsr = state.session.dsrName;
+  const bd = state.cloud?.bookingData || {};
+  const settings = state.cloud?.settings || { workingDays: 26, dayPassed: 14 };
+  const workDays = Number(settings.workingDays) || 26;
+  const dayPassed = Number(settings.dayPassed) || 1;
+  const daysLeft = Math.max(0, workDays - dayPassed);
+
+  let target = 0;
+  for (const r of (bd.targetRows || [])) {
+    if (dsrMatches(r.dsr, myDsr)) target += Number(r.targetCtn ?? r.target ?? 0) || 0;
+  }
+  let achiv = 0;
+  for (const r of (bd.bookingRows || [])) {
+    if (dsrMatches(r.dsr, myDsr)) achiv += Number(r.achivCtn ?? r.mtdCtn ?? r.qtyCtn ?? 0) || 0;
+  }
+  // Fallback: sum salesDumpRows if bookingRows empty
+  if (achiv === 0) {
+    for (const r of (bd.salesDumpRows || [])) {
+      if (dsrMatches(r.dsr, myDsr)) achiv += Number(r.qtyCtn || 0) || 0;
+    }
+  }
+
+  const pct = target > 0 ? (achiv / target) * 100 : 0;
+  const rem = Math.max(0, target - achiv);
+  const rpd = daysLeft > 0 ? (rem / daysLeft) : rem;
+  const timeGone = workDays > 0 ? (dayPassed / workDays) * 100 : 0;
+
+  $('kTarget').textContent = target.toFixed(1);
+  $('kAchiv').textContent = achiv.toFixed(1);
+  $('kAchivPct').textContent = `${pct.toFixed(1)}% poora`;
+  $('kRem').textContent = rem.toFixed(1);
+  $('kDaysLeft').textContent = `${daysLeft} din baqi`;
+  $('kRpd').textContent = rpd.toFixed(1);
+  $('kProgBar').style.width = `${Math.min(100, pct)}%`;
+  $('kDaysMeta').textContent = `Working Days: ${dayPassed} / ${workDays} guzre (${timeGone.toFixed(0)}%)`;
+
+  const pill = $('kStatusPill');
+  if (pct >= timeGone && target > 0) {
+    pill.textContent = '🟢 Pace Sahi Hai'; pill.className = 'pill pill-green';
+  } else if (pct >= timeGone * 0.75) {
+    pill.textContent = '🟠 Thoda Tez Karein'; pill.className = 'pill pill-amber';
+  } else {
+    pill.textContent = '🔴 Focus Zaroori'; pill.className = 'pill pill-red';
+  }
+
+  // Bills summary (STRICTLY this DSR only)
+  const myBills = getMyBills();
+  const totPcs = myBills.reduce((s, b) => s + b.pcs, 0);
+  const totVal = myBills.reduce((s, b) => s + b.val, 0);
+  const avgVal = myBills.length ? (totVal / myBills.length) : 0;
+
+  $('kBills').textContent = String(myBills.length);
+  $('kPcs').textContent = `${totPcs} Pcs / Boxes`;
+  $('kVal').textContent = `Rs. ${Math.round(totVal).toLocaleString()}`;
+  $('kAvgBill').textContent = `Avg: Rs. ${Math.round(avgVal).toLocaleString()} / bill`;
+
+  // Latest message
+  const msgs = getMyMessages();
+  if (msgs.length) {
+    const m = msgs[0];
+    $('homeLatestMsg').innerHTML = `<b>${m.senderRole === 'admin' ? 'TSM / Admin' : 'Aap'}:</b> ${esc(m.text)}<div style="font-size:10.5px;color:#64748b;margin-top:4px;">${fmtTime(m.ts)}</div>`;
+  } else {
+    $('homeLatestMsg').textContent = 'Koi naya paigham nahi.';
+  }
+}
+
+function getMyZeroShops() {
+  const myDsr = state.session.dsrName;
+  const bd = state.cloud?.bookingData || {};
+  const activePops = new Set();
+  for (const r of (bd.salesDumpRows || [])) {
+    if (dsrMatches(r.dsr, myDsr) && (Number(r.qtyCtn) || 0) > 0) activePops.add(stdPop(r.pop));
+  }
+  for (const r of (state.cloud?.cashMemoStore?.rows || [])) {
+    if (dsrMatches(r.dsr, myDsr)) activePops.add(stdPop(r.popCode));
+  }
+  const seen = new Set();
+  const zeros = [];
+  for (const r of (bd.outletRows || [])) {
+    if (!dsrMatches(r.dsr, myDsr)) continue;
+    const pc = stdPop(r.popCode || r.popLongCode || '');
+    if (!pc || seen.has(pc) || activePops.has(pc)) continue;
+    seen.add(pc);
+    zeros.push({
+      popCode: String(r.popCode || pc).trim(),
+      popName: String(r.popName || 'Unknown Shop').trim(),
+      section: String(r.section || 'General').trim()
+    });
+  }
+  return zeros.sort((a, b) => a.section.localeCompare(b.section) || a.popName.localeCompare(b.popName));
+}
+
+function renderZeroShops() {
+  const zeros = getMyZeroShops();
+  const secSel = $('zeroSectionFilter');
+  const prevSec = secSel.value || 'ALL';
+  const secs = Array.from(new Set(zeros.map((z) => z.section))).sort();
+  secSel.innerHTML = '<option value="ALL">Saare Sections</option>' + secs.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if (secs.includes(prevSec)) secSel.value = prevSec;
+
+  const q = ($('zeroSearch').value || '').trim().toUpperCase();
+  const secFilter = secSel.value;
+  const filtered = zeros.filter((z) =>
+    (secFilter === 'ALL' || z.section === secFilter) &&
+    (!q || z.popName.toUpperCase().includes(q) || z.popCode.includes(q))
+  );
+  $('zeroCountPill').textContent = `${filtered.length} Zero`;
+
+  $('zeroList').innerHTML = filtered.length
+    ? filtered.slice(0, 120).map((z) => `
+      <div class="list-item">
+        <div class="list-top">
+          <div>
+            <div class="list-name">${esc(z.popName)}</div>
+            <div class="list-meta">Code: ${esc(z.popCode)} • ${esc(z.section)}</div>
+          </div>
+          <span class="pill pill-red">Zero</span>
+        </div>
+        <div class="quick-row">
+          <button class="chip-btn" type="button" data-shop-note="Dukan band thi: ${esc(z.popName)} (${esc(z.popCode)})">Dukan Band</button>
+          <button class="chip-btn" type="button" data-shop-note="Kal order lega: ${esc(z.popName)} (${esc(z.popCode)})">Kal Order</button>
+          <button class="chip-btn" type="button" data-shop-note="Stock short: ${esc(z.popName)} (${esc(z.popCode)})">Stock Short</button>
+        </div>
+      </div>`).join('')
+    : '<div class="card" style="text-align:center;color:#64748b;">Shabash! Is filter mein koi Zero dukan nahi hai 🎉</div>';
+
+  $('zeroList').querySelectorAll('[data-shop-note]').forEach((btn) => {
+    btn.addEventListener('click', () => sendMessage(btn.dataset.shopNote, 'ADMIN'));
+  });
+}
+
+function getMyBills() {
+  const myDsr = state.session.dsrName;
+  const rows = (state.cloud?.cashMemoStore?.rows || []).filter((r) => dsrMatches(r.dsr, myDsr));
+  const map = new Map();
+  for (const r of rows) {
+    const key = String(r.docNo || r.popCode || r.popName || '').trim();
+    if (!key) continue;
+    if (!map.has(key)) {
+      map.set(key, {
+        key,
+        docNo: r.docNo || '',
+        popName: r.popName || r.popCode || 'Shop',
+        section: r.section || '',
+        pcs: 0,
+        val: 0,
+        skus: []
+      });
+    }
+    const b = map.get(key);
+    const pcs = Number(r.soldPcs ?? r.qty ?? r.pcs ?? 0) || 0;
+    const val = (Number(r.skuValue) || 0) > 0 ? Number(r.skuValue) : (Number(r.skuDiscount) || 0);
+    b.pcs += pcs;
+    b.val += val;
+    b.skus.push({ desc: r.skuDescription || r.sku || 'SKU', pcs, val });
+  }
+  return Array.from(map.values()).sort((a, b) => b.val - a.val);
+}
+
+function renderMyBills() {
+  const bills = getMyBills();
+  const totVal = bills.reduce((s, b) => s + b.val, 0);
+  const totPcs = bills.reduce((s, b) => s + b.pcs, 0);
+  $('billsCountPill').textContent = `${bills.length} Bills`;
+  $('billsSummary').textContent = `Total: ${totPcs} Pcs / Boxes • Gross Value: Rs. ${Math.round(totVal).toLocaleString()}`;
+
+  $('billsList').innerHTML = bills.length
+    ? bills.map((b) => {
+      const open = state.expandedBill === b.key;
+      return `
+        <div class="list-item" data-bill-key="${esc(b.key)}" style="cursor:pointer;">
+          <div class="list-top">
+            <div>
+              <div class="list-name">${esc(b.popName)}</div>
+              <div class="list-meta">${b.docNo ? `Bill #${esc(b.docNo)} • ` : ''}${esc(b.section)} • ${b.skus.length} SKUs</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:13.5px;font-weight:800;color:#1d4ed8;">Rs. ${Math.round(b.val).toLocaleString()}</div>
+              <div style="font-size:11px;color:#64748b;">${b.pcs} pcs</div>
+            </div>
+          </div>
+          ${open ? `<div style="margin-top:8px;border-top:1px dashed #cbd5e1;padding-top:6px;">
+            ${b.skus.map((s) => `<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:2px 0;">
+              <span>${esc(s.desc)}</span><span style="white-space:nowrap;font-weight:700;">${s.pcs} pcs | Rs.${Math.round(s.val)}</span>
+            </div>`).join('')}
+          </div>` : ''}
+        </div>`;
+    }).join('')
+    : '<div class="card" style="text-align:center;color:#64748b;">Abhi tak koi synced bill nahi mila.</div>';
+
+  $('billsList').querySelectorAll('[data-bill-key]').forEach((el) => {
+    el.addEventListener('click', () => {
+      state.expandedBill = state.expandedBill === el.dataset.billKey ? null : el.dataset.billKey;
+      renderMyBills();
+    });
+  });
+}
+
+function getMyMessages() {
+  const myId = state.session.id;
+  const list = Object.entries(state.messages || {}).map(([k, v]) => ({ key: k, ...v }));
+  return list
+    .filter((m) => {
+      if (state.session.role === 'admin') return true;
+      return m.to === 'ALL' || norm(m.to) === norm(myId) || norm(m.fromId) === norm(myId);
+    })
+    .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+}
+
+function renderMessages() {
+  const msgs = getMyMessages();
+  const targetEl = state.session.role === 'admin' ? $('admMsgList') : $('dsrMsgList');
+  if (!targetEl) return;
+  targetEl.innerHTML = msgs.length
+    ? msgs.slice(0, 60).map((m) => {
+      const isAdmin = m.senderRole === 'admin';
+      const toLabel = m.to === 'ALL' ? 'Sab DSRs' : esc(m.to);
+      return `
+        <div class="msg-box ${isAdmin ? 'msg-admin' : 'msg-dsr'}">
+          <div class="msg-head">
+            <span>${isAdmin ? '📢 TSM / Admin' : `👤 ${esc(m.fromName || m.fromId)}`} → ${toLabel}</span>
+            <span>${fmtTime(m.ts)}</span>
+          </div>
+          <div class="msg-text">${esc(m.text)}</div>
+        </div>`;
+    }).join('')
+    : '<div style="text-align:center;color:#64748b;font-size:13px;padding:12px;">Abhi koi paigham nahi hai.</div>';
+}
+
+async function sendMessage(text, toId) {
+  const clean = String(text || '').trim();
+  if (!clean) return toast('Pehle paigham likhein!');
+  const payload = {
+    text: clean,
+    to: toId || 'ADMIN',
+    fromId: state.session.id,
+    fromName: state.session.dsrName || state.session.id,
+    senderRole: state.session.role,
+    ts: Date.now()
+  };
+  try {
+    await fbPost('dsr_app/messages', payload);
+    toast('Paigham bhej diya gaya ✅');
+    await syncAll();
+  } catch {
+    toast('Net issue! Dobara koshish karein.');
+  }
+}
+
+function renderAdmin() {
+  // Populate DSR dropdown
+  const dsrSel = $('admDsrSelect');
+  const prev = dsrSel.value;
+  dsrSel.innerHTML = state.allDsrs.length
+    ? state.allDsrs.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')
+    : '<option value="">Pehle Desktop App se Firebase sync karein</option>';
+  if (prev && state.allDsrs.includes(prev)) dsrSel.value = prev;
+
+  // Populate broadcast recipients
+  const accs = Object.entries(state.accounts || {}).sort((a, b) => a[0].localeCompare(b[0]));
+  const toSel = $('admMsgTo');
+  const prevTo = toSel.value;
+  toSel.innerHTML = '<option value="ALL">📢 Sab DSRs Ko Bhejein</option>' +
+    accs.map(([id, a]) => `<option value="${esc(id)}">👤 ${esc(id)} — ${esc(a.dsrName || '')}</option>`).join('');
+  if (prevTo) toSel.value = prevTo;
+
+  $('admAccCount').textContent = `${accs.length} IDs`;
+  $('admAccountsList').innerHTML = accs.length
+    ? accs.map(([id, a]) => {
+      const waMsg = `Mayfair DSR App Login\nLink: ${location.href.split('#')[0]}\nID: ${id}\nPIN: ${a.pin}`;
+      return `
+        <div class="list-item">
+          <div class="list-top">
+            <div>
+              <div class="list-name">${esc(id)} ${a.active === false ? '<span class="pill pill-red">Blocked</span>' : '<span class="pill pill-green">Active</span>'}</div>
+              <div class="list-meta">${esc(a.dsrName)} • PIN: <b>${esc(a.pin)}</b></div>
+            </div>
+          </div>
+          <div class="quick-row">
+            <a class="btn btn-green btn-sm" style="text-decoration:none;" href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener">💬 WhatsApp Par Bhejein</a>
+            <button class="btn btn-light btn-sm" type="button" data-toggle-id="${esc(id)}">${a.active === false ? 'Unblock Karein' : 'Block Karein'}</button>
+            <button class="btn btn-red btn-sm" type="button" data-del-id="${esc(id)}">Hataein</button>
+          </div>
+        </div>`;
+    }).join('')
+    : '<div style="text-align:center;color:#64748b;font-size:13px;padding:12px;">Abhi koi DSR ID assign nahi hui.</div>';
+
+  $('admAccountsList').querySelectorAll('[data-toggle-id]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.toggleId;
+      const cur = state.accounts[id];
+      if (!cur) return;
+      cur.active = cur.active === false ? true : false;
+      try {
+        await fbPut(`dsr_app/accounts/${encodeURIComponent(id)}`, cur);
+        toast(`${id} update ho gaya ✅`);
+        await syncAll();
+      } catch { toast('Update fail ho gaya'); }
+    });
+  });
+
+  $('admAccountsList').querySelectorAll('[data-del-id]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.delId;
+      if (!confirm(`${id} ko delete karna hai?`)) return;
+      try {
+        await fbDelete(`dsr_app/accounts/${encodeURIComponent(id)}`);
+        toast(`${id} hata diya gaya`);
+        await syncAll();
+      } catch { toast('Delete fail ho gaya'); }
+    });
+  });
+
+  renderMessages();
+}
+
+function renderActiveView() {
+  if (!state.session) return;
+  if (state.session.role === 'admin') {
+    renderAdmin();
+  } else {
+    renderDsrDashboard();
+    renderZeroShops();
+    renderMyBills();
+    renderMessages();
+  }
+}
+
+function enterApp(session) {
+  state.session = session;
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  $('loginScreen').classList.add('hidden');
+  $('appScreen').classList.remove('hidden');
+
+  if (session.role === 'admin') {
+    $('hdrTitle').textContent = 'Admin Panel — Mayfair DSR';
+    $('hdrSub').textContent = 'DSR IDs & Broadcast Manager';
+    $('dsrNav').classList.add('hidden');
+    $('adminNav').classList.remove('hidden');
+    switchTab('admin-ids');
+  } else {
+    $('hdrTitle').textContent = session.id;
+    $('hdrSub').textContent = session.dsrName;
+    $('adminNav').classList.add('hidden');
+    $('dsrNav').classList.remove('hidden');
+    switchTab('home');
+  }
+  syncAll();
+}
+
+async function handleLogin() {
+  const id = norm($('loginId').value);
+  const pin = String($('loginPin').value || '').trim();
+  const errEl = $('loginError');
+  errEl.classList.add('hidden');
+
+  if (!id || !pin) {
+    errEl.textContent = 'Apni DSR ID aur PIN dono likhein.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  $('btnLogin').textContent = 'Check ho raha hai...';
+  $('btnLogin').disabled = true;
+  try {
+    const cloudPin = String(state.cloud?.portalsPin || '').trim();
+    const adminPin = (cloudPin && cloudPin !== '3269') ? cloudPin : DEFAULT_ADMIN_PIN;
+
+    if (id === 'ADMIN') {
+      if (pin === adminPin || pin === DEFAULT_ADMIN_PIN) {
+        enterApp({ role: 'admin', id: 'ADMIN', dsrName: 'Admin / TSM' });
+        return;
+      }
+      throw new Error('Admin PIN ghalat hai.');
+    }
+
+    const accounts = (await fbGet('dsr_app/accounts')) || {};
+    state.accounts = accounts;
+    const acc = accounts[id];
+    if (!acc) throw new Error('Yeh DSR ID register nahi hai. Manager se rabta karein.');
+    if (acc.active === false) throw new Error('Yeh ID band (block) kar di gayi hai.');
+    if (String(acc.pin).trim() !== pin) throw new Error('PIN ghalat hai. Dobara check karein.');
+
+    enterApp({ role: 'dsr', id, dsrName: acc.dsrName });
+  } catch (err) {
+    errEl.textContent = err.message || 'Login fail ho gaya. Net check karein.';
+    errEl.classList.remove('hidden');
+  } finally {
+    $('btnLogin').textContent = '🔐 Login Karein';
+    $('btnLogin').disabled = false;
+  }
+}
+
+// Event Wiring
+$('btnLogin').addEventListener('click', handleLogin);
+$('loginPin').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin(); });
+$('btnRefresh').addEventListener('click', syncAll);
+$('btnLogout').addEventListener('click', () => {
+  localStorage.removeItem(SESSION_KEY);
+  state.session = null;
+  $('appScreen').classList.add('hidden');
+  $('loginScreen').classList.remove('hidden');
+  $('loginPin').value = '';
+});
+
+document.querySelectorAll('.nav-btn').forEach((btn) => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+document.querySelectorAll('[data-go]').forEach((btn) => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.go));
+});
+
+$('zeroSearch').addEventListener('input', renderZeroShops);
+$('zeroSectionFilter').addEventListener('change', renderZeroShops);
+
+document.querySelectorAll('[data-quick]').forEach((btn) => {
+  btn.addEventListener('click', () => { $('dsrMsgText').value = btn.dataset.quick; });
+});
+$('btnDsrSendMsg').addEventListener('click', async () => {
+  const txt = $('dsrMsgText').value;
+  $('dsrMsgText').value = '';
+  await sendMessage(txt, 'ADMIN');
+});
+
+$('btnAdmSendMsg').addEventListener('click', async () => {
+  const txt = $('admMsgText').value;
+  const to = $('admMsgTo').value || 'ALL';
+  $('admMsgText').value = '';
+  await sendMessage(txt, to);
+});
+
+$('btnAdmSaveAccount').addEventListener('click', async () => {
+  const dsrName = $('admDsrSelect').value;
+  const id = norm($('admNewId').value).replace(/[^A-Z0-9_-]/g, '');
+  const pin = String($('admNewPin').value || '').trim();
+  if (!dsrName || !id || pin.length < 4) return toast('DSR, ID aur 4-digit PIN lazmi likhein!');
+  try {
+    await fbPut(`dsr_app/accounts/${encodeURIComponent(id)}`, { dsrName, pin, active: true, updatedAt: Date.now() });
+    $('admNewId').value = '';
+    $('admNewPin').value = '';
+    toast(`${id} save ho gaya ✅`);
+    await syncAll();
+  } catch { toast('Save fail ho gaya! Net check karein.'); }
+});
+
+// Auto-register service worker & restore session
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+loadCache();
+try {
+  const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+  if (saved && saved.id) enterApp(saved);
+} catch {}
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Mayfair DSR App",
+  "short_name": "Mayfair DSR",
+  "description": "DSR Sales, Target, Zero Dukanain & Team Communication App — Rehman Enterprises BR2 Karachi",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1d4ed8",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
