@@ -306,7 +306,26 @@
 
       </div>
 
-
+      <div id="teamSummaryCard" class="card hidden" style="padding:10px 8px;overflow:hidden;">
+        <div class="card-title" style="padding:0 4px;">
+          <span>🏆 TSE / TSM Wise Leaderboard</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+            <thead>
+              <tr style="background:#0f172a;color:#fff;">
+                <th style="padding:7px 6px;text-align:left;">TSE / TSM</th>
+                <th style="padding:7px 4px;text-align:right;">TGT</th>
+                <th style="padding:7px 4px;text-align:right;">ACH</th>
+                <th style="padding:7px 4px;text-align:right;">%</th>
+                <th style="padding:7px 4px;text-align:right;">MTD%</th>
+                <th style="padding:7px 4px;text-align:right;">RPD</th>
+              </tr>
+            </thead>
+            <tbody id="teamSummaryTbody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- DSR TAB 2: ZERO DUKANAIN (SECTION + BRAND ZERO) -->
@@ -406,6 +425,72 @@
         </div>
         <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;">
           <span style="color:#64748b;">Throughput (Per Shop)</span><b id="kpiThroughput">Rs. 0</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- TSM / TSE TAB: TODAY PLAN -->
+    <section id="view-plan" class="tab-view hidden">
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:10px;">
+        <div class="kpi" style="padding:10px;">
+          <div class="kpi-label">Retail DSRs</div>
+          <div id="tpRetail" class="kpi-val" style="font-size:17px;color:#1d4ed8;">0.0</div>
+          <div id="tpRetailSub" class="kpi-sub">CTN Plan</div>
+        </div>
+        <div class="kpi" style="padding:10px;">
+          <div class="kpi-label">WS DSRs</div>
+          <div id="tpWs" class="kpi-val" style="font-size:17px;color:#7c3aed;">0.0</div>
+          <div id="tpWsSub" class="kpi-sub">CTN Plan</div>
+        </div>
+        <div class="kpi" style="padding:10px;">
+          <div class="kpi-label">Total Plan</div>
+          <div id="tpTotal" class="kpi-val" style="font-size:17px;color:#16a34a;">0.0</div>
+          <div id="tpTotalSub" class="kpi-sub">CTN Today</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:10px 8px;overflow:hidden;">
+        <div class="card-title" style="padding:0 4px;">
+          <span>📋 TSE / TSM Wise Today Plan</span>
+          <span id="tpMetaPill" class="pill pill-blue">Active</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead>
+              <tr style="background:#1e3a8a;color:#fff;">
+                <th style="padding:7px 5px;text-align:left;">TSE / TSM</th>
+                <th style="padding:7px 3px;text-align:right;">DSR</th>
+                <th style="padding:7px 4px;text-align:right;">TGT</th>
+                <th style="padding:7px 4px;text-align:right;">ACH</th>
+                <th style="padding:7px 3px;text-align:right;">%</th>
+                <th style="padding:7px 4px;text-align:right;">RPD</th>
+                <th style="padding:7px 4px;text-align:right;">PLAN</th>
+                <th style="padding:7px 4px;text-align:right;">RET</th>
+                <th style="padding:7px 4px;text-align:right;">WS</th>
+              </tr>
+            </thead>
+            <tbody id="tpGroupTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="padding:10px 8px;overflow:hidden;">
+        <div class="card-title" style="padding:0 4px;"><span>🧾 DSR Wise Today Plan</span></div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead>
+              <tr style="background:#0f172a;color:#fff;">
+                <th style="padding:7px 5px;text-align:left;">DSR NAME</th>
+                <th style="padding:7px 4px;text-align:right;">TGT</th>
+                <th style="padding:7px 4px;text-align:right;">ACH</th>
+                <th style="padding:7px 3px;text-align:right;">%</th>
+                <th style="padding:7px 4px;text-align:right;">RPD</th>
+                <th style="padding:7px 4px;text-align:right;">PLAN</th>
+                <th style="padding:7px 4px;text-align:right;">BOOK</th>
+              </tr>
+            </thead>
+            <tbody id="tpDsrTbody"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -517,6 +602,7 @@
     <button class="nav-btn active" data-tab="home" type="button"><span class="nav-ico">🏠</span><span>Scorecard</span></button>
     <button class="nav-btn" data-tab="zero" type="button"><span class="nav-ico">📍</span><span>Zero Dukan</span></button>
     <button class="nav-btn" data-tab="kpi" type="button"><span class="nav-ico">📈</span><span>KPI Report</span></button>
+    <button id="navPlanBtn" class="nav-btn hidden" data-tab="plan" type="button"><span class="nav-ico">📋</span><span>Plan</span></button>
     <button class="nav-btn" data-tab="stock" type="button"><span class="nav-ico">📦</span><span>Stock</span></button>
     <button class="nav-btn" data-tab="msgs" type="button"><span class="nav-ico">💬</span><span>Messages</span></button>
   </nav>
@@ -546,11 +632,13 @@ const stdPop = (val) => {
   return s.toUpperCase();
 };
 
-const TSE_DEFAULT_ROSTER = {
-  'TSE ASAD': {
-    label: 'TSE Asad Ali',
+const ACTIVE_TEAMS = [
+  {
+    key: 'GROUP:ASAD',
+    id: 'TSE ASAD',
+    label: 'TSE: ASAD ALI',
+    shortLabel: 'TSE Asad Ali',
     pin: '1122',
-    matchKey: 'ASAD',
     dsrs: [
       'OB10-RAFI ALI AHMED-CONF-(A)',
       'OB10-ZIA-UL-HAQ-BISC-(A)',
@@ -559,17 +647,61 @@ const TSE_DEFAULT_ROSTER = {
       'OB14-SHAMS TABRAIZ-Merge-(A)'
     ]
   },
-  'TSE WAQAS': {
-    label: 'TSE Waqas Khan',
+  {
+    key: 'GROUP:DANISH',
+    id: 'TSM DANISH',
+    label: 'TSM: DANISH RAEES',
+    shortLabel: 'TSM Danish Raees',
+    pin: '2211',
+    dsrs: [
+      'OB09-M QASIM CHISHTI-Merge-(A)',
+      'OB09-M.DANISH-Merge-(A)',
+      'OB25-MSR FAIZAN UL HASSAN-WS-(G)'
+    ]
+  },
+  {
+    key: 'GROUP:WAQAS',
+    id: 'TSE WAQAS',
+    label: 'TSE: WAQAS KHAN',
+    shortLabel: 'TSE Waqas Khan',
     pin: '3344',
-    matchKey: 'WAQAS',
     dsrs: [
       'OB07-MOHSIN QURESHI-Merge-(A)',
-      'OB08-MSR SAJJAD HUSSAIN-MERGE-(A)',
       'OB08-MUHAMMAD HUSSAIN-MERGE-T/W-(A)',
+      'OB08-MSR SAJJAD HUSSAIN-MERGE-(A)',
       'OB25-FAISAL AHMED-WS-(G)'
     ]
   }
+];
+
+const ACTIVE_12_DSRS = ACTIVE_TEAMS.flatMap((t) => t.dsrs);
+
+const LEGACY_DSR_MAP = {
+  'OB10-VACANT-CONF-(A)': 'OB10-RAFI ALI AHMED-CONF-(A)',
+  '0033': 'OB10-RAFI ALI AHMED-CONF-(A)',
+  'OB10-ZIA-UL-HAQ-MERGE-T/W-(A)': 'OB10-ZIA-UL-HAQ-BISC-(A)',
+  '0032': 'OB10-ZIA-UL-HAQ-BISC-(A)',
+  'OB14-ARSHAD IQBAL-MERGE-(A)': 'OB14-SHAMS TABRAIZ-Merge-(A)',
+  'OB08-FARHAN BAIG-MERGE-T/W-(A)': 'OB08-MUHAMMAD HUSSAIN-MERGE-T/W-(A)',
+  'OB08-MSR SAJJAD HUSSAIN-MERGE-T/W-(A)': 'OB08-MSR SAJJAD HUSSAIN-MERGE-(A)',
+  'OB25-SHAMS TABRREEZ-WS-(G)': 'OB25-FAISAL AHMED-WS-(G)'
+};
+
+function canonicalDsr(raw) {
+  const s = String(raw || '').trim();
+  const u = norm(s);
+  if (!u) return '';
+  if (LEGACY_DSR_MAP[u]) return LEGACY_DSR_MAP[u];
+  for (const [oldK, target] of Object.entries(LEGACY_DSR_MAP)) {
+    if (u.includes(oldK)) return target;
+  }
+  const exact = ACTIVE_12_DSRS.find((d) => norm(d) === u);
+  return exact || s;
+}
+
+const TSE_DEFAULT_ROSTER = {
+  'TSE ASAD': { label: 'TSE Asad Ali', pin: '1122', matchKey: 'ASAD', dsrs: ACTIVE_TEAMS[0].dsrs },
+  'TSE WAQAS': { label: 'TSE Waqas Khan', pin: '3344', matchKey: 'WAQAS', dsrs: ACTIVE_TEAMS[2].dsrs }
 };
 
 let state = {
@@ -754,65 +886,72 @@ function switchTab(tab) {
 }
 
 function dsrMatches(rowDsr, targetDsr) {
-  const a = norm(rowDsr);
-  const b = norm(targetDsr);
+  const a = norm(canonicalDsr(rowDsr));
+  const b = norm(canonicalDsr(targetDsr));
   if (!a || !b) return false;
   return a === b || a.includes(b) || b.includes(a);
-}
-
-function getDynamicTseDsrs(matchKey) {
-  const set = new Set();
-  const base = Object.values(TSE_DEFAULT_ROSTER).find((t) => norm(t.matchKey) === norm(matchKey));
-  if (base) base.dsrs.forEach((d) => set.add(d));
-  const map = state.cloud?.tsoMapping || {};
-  Object.entries(map).forEach(([k, arr]) => {
-    if (norm(k).includes(norm(matchKey)) && Array.isArray(arr)) {
-      arr.forEach((d) => { if (d) set.add(String(d).trim()); });
-    }
-  });
-  return Array.from(set).sort();
 }
 
 function isTeamRole() {
   return state.session && (state.session.role === 'tsm' || state.session.role === 'tse');
 }
 
+function getVisibleTeams() {
+  if (!state.session) return [];
+  if (state.session.role === 'tsm') return ACTIVE_TEAMS;
+  if (state.session.role === 'tse') {
+    const matchKey = norm(state.session.matchKey || state.session.id || '');
+    return ACTIVE_TEAMS.filter((t) => norm(t.id).includes(matchKey) || norm(t.label).includes(matchKey));
+  }
+  return [];
+}
+
 function getAllowedDsrs() {
   if (!state.session) return [];
-  if (state.session.role === 'tsm') {
-    return state.allDsrs.length ? state.allDsrs.slice() : KNOWN_DSRS_FALLBACK.slice();
-  }
+  if (state.session.role === 'tsm') return ACTIVE_12_DSRS.slice();
   if (state.session.role === 'tse') {
-    const key = state.session.matchKey || state.session.id || '';
-    const dyn = getDynamicTseDsrs(key);
-    if (dyn.length) return dyn;
-    return Array.isArray(state.session.assignedDsrs) ? state.session.assignedDsrs.slice() : [];
+    return getVisibleTeams().flatMap((t) => t.dsrs);
   }
-  return [state.session.dsrName];
+  return [canonicalDsr(state.session.dsrName)];
 }
 
 function matchesSelectedDsr(rowDsr) {
   if (!state.session) return false;
   if (!isTeamRole()) return dsrMatches(rowDsr, state.session.dsrName);
   const sel = state.selectedDsr || 'ALL';
+  if (sel.startsWith('GROUP:')) {
+    const grp = ACTIVE_TEAMS.find((t) => t.key === sel);
+    return grp ? grp.dsrs.some((d) => dsrMatches(rowDsr, d)) : false;
+  }
   if (sel !== 'ALL') return dsrMatches(rowDsr, sel);
-  const allowed = getAllowedDsrs();
-  if (state.session.role === 'tsm' && !allowed.length) return true;
-  return allowed.some((d) => dsrMatches(rowDsr, d));
+  return getAllowedDsrs().some((d) => dsrMatches(rowDsr, d));
 }
 
 function syncDsrDropdowns() {
   const show = isTeamRole();
   const allowed = getAllowedDsrs();
+  const teams = getVisibleTeams();
   const allLabel = state.session?.role === 'tsm'
-    ? `🌐 All Setup (${allowed.length} DSRs)`
+    ? `🌐 All Setup (${allowed.length} Active DSRs)`
     : `👥 Mere Assigned DSRs (${allowed.length})`;
-  const optsHtml = `<option value="ALL">${esc(allLabel)}</option>` +
-    allowed.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
 
-  if (state.selectedDsr !== 'ALL' && !allowed.some((d) => dsrMatches(d, state.selectedDsr))) {
-    state.selectedDsr = 'ALL';
+  let optsHtml = `<option value="ALL">${esc(allLabel)}</option>`;
+  if (state.session?.role === 'tsm') {
+    optsHtml += '<optgroup label="TSE / TSM Groups">' +
+      teams.map((t) => `<option value="${esc(t.key)}">👔 ${esc(t.label)} (${t.dsrs.length} DSRs)</option>`).join('') +
+      '</optgroup>';
   }
+  optsHtml += teams.map((t) =>
+    `<optgroup label="${esc(t.label)}">` +
+    t.dsrs.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('') +
+    '</optgroup>'
+  ).join('');
+
+  const validSel = state.selectedDsr === 'ALL'
+    || (state.selectedDsr.startsWith('GROUP:') && teams.some((t) => t.key === state.selectedDsr))
+    || allowed.some((d) => dsrMatches(d, state.selectedDsr));
+  if (!validSel) state.selectedDsr = 'ALL';
+
   [['homeDsrWrap', 'homeDsrFilter'], ['zeroDsrWrap', 'zeroDsrFilter'], ['kpiDsrWrap', 'kpiDsrFilter']].forEach(([wrapId, selId]) => {
     const w = $(wrapId);
     const s = $(selId);
@@ -949,9 +1088,12 @@ function renderDsrDashboard() {
   // Update header sublabel for team roles
   if (isTeamRole()) {
     const sel = state.selectedDsr || 'ALL';
-    $('hdrSub').textContent = sel === 'ALL'
-      ? (state.session.role === 'tsm' ? `All Setup (${getAllowedDsrs().length} DSRs)` : `Assigned Team (${getAllowedDsrs().length} DSRs)`)
-      : sel;
+    const grpObj = sel.startsWith('GROUP:') ? ACTIVE_TEAMS.find((t) => t.key === sel) : null;
+    $('hdrSub').textContent = grpObj
+      ? `${grpObj.label} (${grpObj.dsrs.length} DSRs)`
+      : (sel === 'ALL'
+        ? (state.session.role === 'tsm' ? `All Setup (${getAllowedDsrs().length} Active DSRs)` : `Assigned Team (${getAllowedDsrs().length} DSRs)`)
+        : sel);
   }
 
   // Paint Leaderboard Scorecard KPIs
@@ -1417,8 +1559,8 @@ function renderAdmin() {
   // Populate DSR dropdown
   const dsrSel = $('admDsrSelect');
   const prev = dsrSel.value;
-  dsrSel.innerHTML = state.allDsrs.length
-    ? state.allDsrs.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')
+  dsrSel.innerHTML = ACTIVE_12_DSRS.length
+    ? ACTIVE_12_DSRS.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')
     : '<option value="">Pehle Desktop App se Firebase sync karein</option>';
   if (prev && state.allDsrs.includes(prev)) dsrSel.value = prev;
   if (!$('admNewId').value && dsrSel.value) {
@@ -1489,6 +1631,166 @@ function renderAdmin() {
   renderMessages();
 }
 
+
+function computeDsrMetrics(dsrName) {
+  const bd = state.cloud?.bookingData || {};
+  const settings = state.cloud?.settings || { workingDays: 26, dayPassed: 14 };
+  const totalDays = Math.max(1, Number(settings.workingDays) || 26);
+  const daysPassed = Math.max(0, Number(settings.dayPassed) || 1);
+  const daysLeft = Math.max(0, totalDays - daysPassed);
+  const timeGone = totalDays > 0 ? (daysPassed / totalDays) : 0;
+
+  let target = 0, fallbackAch = 0, dumpAch = 0, dumpCnt = 0;
+  for (const r of (bd.targetRows || [])) {
+    if (!dsrMatches(r.dsr, dsrName)) continue;
+    target += Number(r.mtdTarget ?? r.targetCtn ?? r.target ?? 0) || 0;
+    fallbackAch += Number(r.mtdSales ?? r.achivCtn ?? r.mtdCtn ?? 0) || 0;
+  }
+  for (const r of (bd.salesDumpRows || [])) {
+    if (!dsrMatches(r.dsr, dsrName)) continue;
+    dumpCnt++;
+    dumpAch += Number(r.qtyCtn || 0) || 0;
+  }
+  const ach = dumpCnt > 0 ? dumpAch : fallbackAch;
+  const achPct = target > 0 ? (ach / target) * 100 : 0;
+  const mtdPct = timeGone > 0 ? (achPct / (timeGone * 100)) * 100 : 0;
+  const btg = target - ach;
+  const rpd = daysLeft > 0 ? (btg / daysLeft) : 0;
+
+  const exeDates = new Set();
+  for (const r of (bd.orderExeRows || [])) {
+    for (const dt of Object.keys(r.dates || {})) exeDates.add(dt);
+  }
+  const sortedDates = Array.from(exeDates).sort();
+  const latestDt = sortedDates.length ? sortedDates[sortedDates.length - 1] : null;
+  let todayBooking = 0;
+  for (const r of (bd.orderExeRows || [])) {
+    if (!dsrMatches(r.dsr, dsrName)) continue;
+    if (latestDt && r.dates?.[latestDt]) todayBooking += Number(r.dates[latestDt].ordered || 0) || 0;
+  }
+  if (todayBooking === 0 && (bd.bookingRows || []).length) {
+    for (const r of bd.bookingRows) {
+      if (dsrMatches(r.dsr, dsrName)) todayBooking += Number(r.ctn ?? r.qtyCtn ?? 0) || 0;
+    }
+  }
+  const isWs = norm(dsrName).includes('-WS-') || norm(dsrName).endsWith('(G)');
+  const todayPlan = Math.max(0, Math.round(rpd * 1.05));
+  return { dsrName, target, ach, achPct, mtdPct, btg, rpd, todayBooking, todayPlan, isWs };
+}
+
+function renderTeamSummaryAndPlan() {
+  const card = $('teamSummaryCard');
+  const tbody = $('teamSummaryTbody');
+  const teams = getVisibleTeams();
+  const showTeam = isTeamRole();
+  if (card) card.classList.toggle('hidden', !showTeam);
+  if (!showTeam) return;
+
+  const settings = state.cloud?.settings || { workingDays: 26, dayPassed: 14 };
+  const totalDays = Math.max(1, Number(settings.workingDays) || 26);
+  const daysPassed = Math.max(0, Number(settings.dayPassed) || 1);
+  const daysLeft = Math.max(0, totalDays - daysPassed);
+  const timeGone = totalDays > 0 ? (daysPassed / totalDays) : 0;
+
+  let grandTgt = 0, grandAch = 0, grandPlan = 0, grandRetPlan = 0, grandWsPlan = 0, grandDsrs = 0;
+  const sumRows = [];
+  const tpGroupRows = [];
+  const tpDsrRows = [];
+
+  for (const t of teams) {
+    let tTgt = 0, tAch = 0, tRetPlan = 0, tWsPlan = 0, tBook = 0;
+    const dsrMetrics = t.dsrs.map(computeDsrMetrics);
+    dsrMetrics.forEach((m) => {
+      tTgt += m.target;
+      tAch += m.ach;
+      tBook += m.todayBooking;
+      if (m.isWs) tWsPlan += m.todayPlan;
+      else tRetPlan += m.todayPlan;
+    });
+    const tAchPct = tTgt > 0 ? (tAch / tTgt) * 100 : 0;
+    const tMtdPct = timeGone > 0 ? (tAchPct / (timeGone * 100)) * 100 : 0;
+    const tBtg = tTgt - tAch;
+    const tRpd = daysLeft > 0 ? (tBtg / daysLeft) : 0;
+    const tPlan = tRetPlan + tWsPlan;
+
+    grandTgt += tTgt; grandAch += tAch; grandPlan += tPlan;
+    grandRetPlan += tRetPlan; grandWsPlan += tWsPlan; grandDsrs += t.dsrs.length;
+
+    const pctColor = tAchPct >= (timeGone * 100) ? '#15803d' : '#dc2626';
+    sumRows.push(`
+      <tr style="background:#eff6ff;border-bottom:1.5px solid #cbd5e1;font-weight:800;">
+        <td style="padding:7px 6px;color:#0f172a;">${esc(t.label)}</td>
+        <td style="padding:7px 4px;text-align:right;">${Math.round(tTgt).toLocaleString()}</td>
+        <td style="padding:7px 4px;text-align:right;">${Math.round(tAch).toLocaleString()}</td>
+        <td style="padding:7px 4px;text-align:right;color:${pctColor};">${Math.round(tAchPct)}%</td>
+        <td style="padding:7px 4px;text-align:right;color:${tMtdPct >= 100 ? '#15803d' : '#dc2626'};">${Math.round(tMtdPct)}%</td>
+        <td style="padding:7px 4px;text-align:right;color:#1d4ed8;">${Math.round(tRpd)}</td>
+      </tr>`);
+
+    tpGroupRows.push(`
+      <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;font-weight:700;">
+        <td style="padding:7px 5px;color:#0f172a;white-space:nowrap;">${esc(t.label)}</td>
+        <td style="padding:7px 3px;text-align:right;">${t.dsrs.length}</td>
+        <td style="padding:7px 4px;text-align:right;">${Math.round(tTgt).toLocaleString()}</td>
+        <td style="padding:7px 4px;text-align:right;">${Math.round(tAch).toLocaleString()}</td>
+        <td style="padding:7px 3px;text-align:right;color:${pctColor};">${Math.round(tAchPct)}%</td>
+        <td style="padding:7px 4px;text-align:right;">${Math.round(tRpd)}</td>
+        <td style="padding:7px 4px;text-align:right;font-weight:800;color:#1e3a8a;">${Math.round(tPlan)}</td>
+        <td style="padding:7px 4px;text-align:right;color:#1d4ed8;">${Math.round(tRetPlan)}</td>
+        <td style="padding:7px 4px;text-align:right;color:#7c3aed;">${Math.round(tWsPlan)}</td>
+      </tr>`);
+
+    tpDsrRows.push(`<tr style="background:#e0e7ff;"><td colspan="7" style="padding:5px 6px;font-weight:800;color:#1e3a8a;font-size:10.5px;">${esc(t.label)} (${t.dsrs.length} DSRs)</td></tr>`);
+    dsrMetrics.forEach((m, i) => {
+      tpDsrRows.push(`
+        <tr style="background:${i % 2 ? '#f8fafc' : '#fff'};border-bottom:1px solid #e2e8f0;">
+          <td style="padding:6px 5px;color:#0f172a;font-weight:600;max-width:135px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(extractShortDsrName(m.dsrName))}${m.isWs ? ' <span style="font-size:9px;color:#7c3aed;">WS</span>' : ''}</td>
+          <td style="padding:6px 4px;text-align:right;">${Math.round(m.target).toLocaleString()}</td>
+          <td style="padding:6px 4px;text-align:right;">${Math.round(m.ach).toLocaleString()}</td>
+          <td style="padding:6px 3px;text-align:right;color:${m.achPct >= (timeGone * 100) ? '#15803d' : '#dc2626'};font-weight:700;">${Math.round(m.achPct)}%</td>
+          <td style="padding:6px 4px;text-align:right;">${Math.round(m.rpd)}</td>
+          <td style="padding:6px 4px;text-align:right;font-weight:800;color:#1e3a8a;">${Math.round(m.todayPlan)}</td>
+          <td style="padding:6px 4px;text-align:right;font-weight:700;color:#16a34a;">${m.todayBooking.toFixed(1)}</td>
+        </tr>`);
+    });
+  }
+
+  const gPct = grandTgt > 0 ? (grandAch / grandTgt) * 100 : 0;
+  const gMtd = timeGone > 0 ? (gPct / (timeGone * 100)) * 100 : 0;
+  const gRpd = daysLeft > 0 ? ((grandTgt - grandAch) / daysLeft) : 0;
+
+  sumRows.push(`
+    <tr style="background:#0f172a;color:#fff;font-weight:800;">
+      <td style="padding:7px 6px;">GRAND TOTAL</td>
+      <td style="padding:7px 4px;text-align:right;">${Math.round(grandTgt).toLocaleString()}</td>
+      <td style="padding:7px 4px;text-align:right;">${Math.round(grandAch).toLocaleString()}</td>
+      <td style="padding:7px 4px;text-align:right;">${Math.round(gPct)}%</td>
+      <td style="padding:7px 4px;text-align:right;">${Math.round(gMtd)}%</td>
+      <td style="padding:7px 4px;text-align:right;">${Math.round(gRpd)}</td>
+    </tr>`);
+  if (tbody) tbody.innerHTML = sumRows.join('');
+
+  tpGroupRows.push(`
+    <tr style="background:#0f172a;color:#fff;font-weight:800;">
+      <td style="padding:7px 5px;">TOTAL DIST</td>
+      <td style="padding:7px 3px;text-align:right;">${grandDsrs}</td>
+      <td style="padding:7px 4px;text-align:right;">${Math.round(grandTgt).toLocaleString()}</td>
+      <td style="padding:7px 4px;text-align:right;">${Math.round(grandAch).toLocaleString()}</td>
+      <td style="padding:7px 3px;text-align:right;">${Math.round(gPct)}%</td>
+      <td style="padding:7px 4px;text-align:right;">${Math.round(gRpd)}</td>
+      <td style="padding:7px 4px;text-align:right;">${Math.round(grandPlan)}</td>
+      <td style="padding:7px 4px;text-align:right;">${Math.round(grandRetPlan)}</td>
+      <td style="padding:7px 4px;text-align:right;">${Math.round(grandWsPlan)}</td>
+    </tr>`);
+
+  if ($('tpRetail')) $('tpRetail').textContent = `${Math.round(grandRetPlan)} CTN`;
+  if ($('tpWs')) $('tpWs').textContent = `${Math.round(grandWsPlan)} CTN`;
+  if ($('tpTotal')) $('tpTotal').textContent = `${Math.round(grandPlan)} CTN`;
+  if ($('tpMetaPill')) $('tpMetaPill').textContent = `${grandDsrs} Active DSRs`;
+  if ($('tpGroupTbody')) $('tpGroupTbody').innerHTML = tpGroupRows.join('');
+  if ($('tpDsrTbody')) $('tpDsrTbody').innerHTML = tpDsrRows.join('');
+}
+
 function renderActiveView() {
   if (!state.session) return;
   if (state.session.role === 'admin') {
@@ -1496,6 +1798,7 @@ function renderActiveView() {
   } else {
     syncDsrDropdowns();
     renderDsrDashboard();
+    renderTeamSummaryAndPlan();
     renderZeroShops();
     renderKpiTab();
     renderStockTab();
@@ -1521,6 +1824,7 @@ function enterApp(session) {
     $('hdrSub').textContent = session.dsrName;
     $('adminNav').classList.add('hidden');
     $('dsrNav').classList.remove('hidden');
+    if ($('navPlanBtn')) $('navPlanBtn').classList.toggle('hidden', !(session.role === 'tsm' || session.role === 'tse'));
     switchTab('home');
   }
   syncAll();
