@@ -191,51 +191,91 @@
   <main class="container">
     <div id="syncBar" class="sync-bar">Data load ho raha hai...</div>
 
-    <!-- DSR TAB 1: SCORECARD -->
+    <!-- DSR TAB 1: SCORECARD (DSR LEADERBOARD SYNC) -->
     <section id="view-home" class="tab-view hidden">
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-label">Monthly Target</div>
-          <div id="kTarget" class="kpi-val">0</div>
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="kpi" style="padding:10px;">
+          <div class="kpi-label">Target</div>
+          <div id="kTarget" class="kpi-val" style="font-size:18px;">0</div>
           <div class="kpi-sub">CTN</div>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">MTD Sale (Achiv)</div>
-          <div id="kAchiv" class="kpi-val" style="color:#16a34a;">0</div>
-          <div id="kAchivPct" class="kpi-sub">0% poora</div>
+        <div class="kpi" style="padding:10px;">
+          <div class="kpi-label">Achiv</div>
+          <div id="kAchiv" class="kpi-val" style="font-size:18px;color:#16a34a;">0</div>
+          <div id="kAchivPct" class="kpi-sub">0%</div>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">Baqi Target</div>
-          <div id="kRem" class="kpi-val" style="color:#dc2626;">0</div>
+        <div class="kpi" style="padding:10px;">
+          <div class="kpi-label">MTD %</div>
+          <div id="kMtdPct" class="kpi-val" style="font-size:18px;color:#2563eb;">0%</div>
+          <div class="kpi-sub">Pace</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="kpi" style="padding:10px;">
+          <div class="kpi-label">BTG (Baqi Target)</div>
+          <div id="kRem" class="kpi-val" style="font-size:18px;color:#dc2626;">0</div>
           <div id="kDaysLeft" class="kpi-sub">0 din baqi</div>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">Rozana Darkar (RPD)</div>
-          <div id="kRpd" class="kpi-val" style="color:#1d4ed8;">0</div>
+        <div class="kpi" style="padding:10px;">
+          <div class="kpi-label">RPD (Rozana Darkar)</div>
+          <div id="kRpd" class="kpi-val" style="font-size:18px;color:#1d4ed8;">0</div>
           <div class="kpi-sub">CTN / din</div>
+        </div>
+        <div class="kpi" style="padding:10px;">
+          <div class="kpi-label">Today Booking</div>
+          <div id="kTodayBook" class="kpi-val" style="font-size:18px;color:#0f172a;">0</div>
+          <div id="kTodayBookDate" class="kpi-sub">CTN</div>
+        </div>
+        <div class="kpi" style="padding:10px;">
+          <div class="kpi-label">Yest RTG</div>
+          <div id="kYestRtg" class="kpi-val" style="font-size:18px;color:#d97706;">0</div>
+          <div id="kYestRtgSub" class="kpi-sub">Pending CTN</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="kpi" style="padding:10px;">
+          <div class="kpi-label">Total Shops</div>
+          <div id="kTotShops" class="kpi-val" style="font-size:18px;">0</div>
+          <div class="kpi-sub">Outlets</div>
+        </div>
+        <div class="kpi" style="padding:10px;">
+          <div class="kpi-label">Unique Shops</div>
+          <div id="kUniqShops" class="kpi-val" style="font-size:18px;color:#16a34a;">0</div>
+          <div class="kpi-sub">Active</div>
+        </div>
+        <div class="kpi" style="padding:10px;">
+          <div class="kpi-label">Unique %</div>
+          <div id="kUniqPct" class="kpi-val" style="font-size:18px;color:#2563eb;">0%</div>
+          <div class="kpi-sub">Coverage</div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>Target Progress</span>
+          <span>📊 Division Wise (BAK / BIS / CONF)</span>
           <span id="kStatusPill" class="pill pill-blue">—</span>
         </div>
+        <div id="kDivGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px;">
+            <div style="font-size:10px;font-weight:800;color:#1e40af;">BAKERY (BAK)</div>
+            <div id="dBakPct" style="font-size:17px;font-weight:800;color:#1d4ed8;">0%</div>
+            <div id="dBakMeta" style="font-size:10px;color:#475569;">0 / 0</div>
+          </div>
+          <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px;">
+            <div style="font-size:10px;font-weight:800;color:#166534;">BISCUITS (BIS)</div>
+            <div id="dBisPct" style="font-size:17px;font-weight:800;color:#16a34a;">0%</div>
+            <div id="dBisMeta" style="font-size:10px;color:#475569;">0 / 0</div>
+          </div>
+          <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px;">
+            <div style="font-size:10px;font-weight:800;color:#92400e;">CONFECT (CONF)</div>
+            <div id="dConfPct" style="font-size:17px;font-weight:800;color:#d97706;">0%</div>
+            <div id="dConfMeta" style="font-size:10px;color:#475569;">0 / 0</div>
+          </div>
+        </div>
         <div class="prog-wrap"><div id="kProgBar" class="prog-bar" style="width:0%"></div></div>
-        <div id="kDaysMeta" style="font-size:11.5px;color:#64748b;margin-top:8px;">—</div>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-label">Aaj Ke Bills</div>
-          <div id="kBills" class="kpi-val">0</div>
-          <div id="kPcs" class="kpi-sub">0 Pcs / Boxes</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Aaj Ki Value (Gross)</div>
-          <div id="kVal" class="kpi-val" style="font-size:17px;">Rs. 0</div>
-          <div id="kAvgBill" class="kpi-sub">Avg: Rs. 0 / bill</div>
-        </div>
+        <div id="kDaysMeta" style="font-size:11px;color:#64748b;margin-top:6px;">—</div>
       </div>
 
       <div class="card">
@@ -247,21 +287,31 @@
       </div>
     </section>
 
-    <!-- DSR TAB 2: ZERO DUKANAIN -->
+    <!-- DSR TAB 2: ZERO DUKANAIN (SECTION + BRAND ZERO) -->
     <section id="view-zero" class="tab-view hidden">
       <div class="card">
         <div class="card-title">
           <span>📍 Zero Purchase Dukanain</span>
           <span id="zeroCountPill" class="pill pill-red">0</span>
         </div>
-        <div class="field" style="margin-bottom:8px;">
-          <input id="zeroSearch" type="text" placeholder="Dukan ka naam ya code talash karein..." />
+        <div class="kpi-grid" style="margin-bottom:8px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>Section Chunein</label>
+            <select id="zeroSectionFilter">
+              <option value="ALL">Saare Sections</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Brand Zero</label>
+            <select id="zeroBrandFilter">
+              <option value="ALL">Saare Brands (Overall)</option>
+            </select>
+          </div>
         </div>
         <div class="field" style="margin-bottom:0;">
-          <select id="zeroSectionFilter">
-            <option value="ALL">Saare Sections</option>
-          </select>
+          <input id="zeroSearch" type="text" placeholder="Dukan ka naam ya code talash karein..." />
         </div>
+        <div id="zeroSubMeta" style="font-size:11px;color:#64748b;margin-top:7px;">—</div>
       </div>
       <div id="zeroList"></div>
     </section>
@@ -562,69 +612,166 @@ function dsrMatches(rowDsr, myDsr) {
   return a === b || a.includes(b) || b.includes(a);
 }
 
+function buildBrandDivMapFromCloud() {
+  const map = {};
+  const bd = state.cloud?.bookingData || {};
+  for (const r of (bd.salesDumpRows || [])) {
+    if (r.brand && r.division) map[String(r.brand).trim().toUpperCase()] = String(r.division).trim().toUpperCase();
+  }
+  for (const r of (bd.targetRows || [])) {
+    if (r.brand && r.division && !map[String(r.brand).trim().toUpperCase()]) {
+      map[String(r.brand).trim().toUpperCase()] = String(r.division).trim().toUpperCase();
+    }
+  }
+  return map;
+}
+
+function normDivKey(div, brand) {
+  const d = String(div || '').toUpperCase();
+  if (d.includes('BAK')) return 'BAKERY';
+  if (d.includes('BIS')) return 'BISCUITS';
+  if (d.includes('CONF')) return 'CONFECTIONERY';
+  const b = String(brand || '').toUpperCase();
+  if (b.includes('CAKE') || b.includes('RUSK') || b.includes('BUN') || b.includes('BREAD') || b.includes('CUP')) return 'BAKERY';
+  if (b.includes('BIS') || b.includes('COOK') || b.includes('WAFER') || b.includes('CRACK')) return 'BISCUITS';
+  return 'CONFECTIONERY';
+}
+
 function renderDsrDashboard() {
   const myDsr = state.session.dsrName;
   const bd = state.cloud?.bookingData || {};
   const settings = state.cloud?.settings || { workingDays: 26, dayPassed: 14 };
-  const workDays = Number(settings.workingDays) || 26;
-  const dayPassed = Number(settings.dayPassed) || 1;
-  const daysLeft = Math.max(0, workDays - dayPassed);
+  const totalDays = Math.max(1, Number(settings.workingDays) || 26);
+  const daysPassed = Math.max(0, Number(settings.dayPassed) || 1);
+  const daysLeft = Math.max(0, totalDays - daysPassed);
+  const timeGone = totalDays > 0 ? (daysPassed / totalDays) : 0;
 
-  let target = 0;
-  let achiv = 0;
+  const brandDivMap = buildBrandDivMapFromCloud();
+
+  // 1. Outlets & Unique Shops
+  const outletSet = new Set();
+  for (const r of (bd.outletRows || [])) {
+    if (dsrMatches(r.dsr, myDsr) && (r.popCode || r.popLongCode)) {
+      outletSet.add(stdPop(r.popCode || r.popLongCode));
+    }
+  }
+  let fallbackOutlets = 0;
+  for (const r of (bd.prodRows || [])) {
+    if (dsrMatches(r.dsr, myDsr)) fallbackOutlets = Math.max(fallbackOutlets, Number(r.totalOutlets) || 0);
+  }
+  const totalShops = outletSet.size > 0 ? outletSet.size : fallbackOutlets;
+
+  // 2. Targets & Division Targets
+  let totalTarget = 0;
+  let fallbackAchiv = 0;
+  const divTarget = { BAKERY: 0, BISCUITS: 0, CONFECTIONERY: 0 };
+  const divFallbackAchiv = { BAKERY: 0, BISCUITS: 0, CONFECTIONERY: 0 };
   for (const r of (bd.targetRows || [])) {
-    if (dsrMatches(r.dsr, myDsr)) {
-      target += Number(r.mtdTarget ?? r.targetCtn ?? r.target ?? 0) || 0;
-      achiv += Number(r.mtdSales ?? r.achivCtn ?? r.mtdCtn ?? 0) || 0;
-    }
+    if (!dsrMatches(r.dsr, myDsr)) continue;
+    const rawDiv = brandDivMap[String(r.brand || '').trim().toUpperCase()] || r.division || '';
+    const div = normDivKey(rawDiv, r.brand);
+    const t = Number(r.mtdTarget ?? r.targetCtn ?? r.target ?? 0) || 0;
+    const s = Number(r.mtdSales ?? r.achivCtn ?? r.mtdCtn ?? 0) || 0;
+    totalTarget += t;
+    fallbackAchiv += s;
+    divTarget[div] += t;
+    divFallbackAchiv[div] += s;
   }
+
+  // 3. Sales Dump (exact DSR Leaderboard Achiv + Unique Shops + Division Achiv)
+  const salesDumpRows = bd.salesDumpRows || [];
+  let dumpAchiv = 0;
+  let dumpRowCount = 0;
+  const uniqueShopSet = new Set();
+  const divAchiv = { BAKERY: 0, BISCUITS: 0, CONFECTIONERY: 0 };
+  for (const r of salesDumpRows) {
+    if (!dsrMatches(r.dsr, myDsr)) continue;
+    dumpRowCount++;
+    const qty = Number(r.qtyCtn || 0) || 0;
+    dumpAchiv += qty;
+    if (r.pop && qty > 0) uniqueShopSet.add(stdPop(r.pop));
+    const div = normDivKey(r.division, r.brand);
+    divAchiv[div] += qty;
+  }
+
+  const useFallback = dumpRowCount === 0;
+  const totalAchiv = useFallback ? fallbackAchiv : dumpAchiv;
+  const achivPct = totalTarget > 0 ? (totalAchiv / totalTarget) : 0;
+  const mtdPct = timeGone > 0 ? (achivPct / timeGone) : 0;
+  const btg = totalTarget - totalAchiv;
+  const rpd = daysLeft > 0 ? (btg / daysLeft) : 0;
+  const uniqueShops = uniqueShopSet.size;
+  const uniquePct = totalShops > 0 ? (uniqueShops / totalShops) : 0;
+
+  // 4. Today Booking & Yesterday RTG from orderExeRows (exact Desktop Leaderboard formula)
+  const exeDateSet = new Set();
+  for (const r of (bd.orderExeRows || [])) {
+    for (const dt of Object.keys(r.dates || {})) exeDateSet.add(dt);
+  }
+  const allExeDates = Array.from(exeDateSet).sort();
+  const todayExeDate = allExeDates.length >= 1 ? allExeDates[allExeDates.length - 1] : null;
+  const yestExeDate = allExeDates.length >= 2 ? allExeDates[allExeDates.length - 2] : null;
   let todayBooking = 0;
-  for (const r of (bd.bookingRows || [])) {
-    if (dsrMatches(r.dsr, myDsr)) {
-      todayBooking += Number(r.ctn ?? r.qtyCtn ?? 0) || 0;
+  let yestRtg = 0;
+  let yestOrd = 0;
+  for (const r of (bd.orderExeRows || [])) {
+    if (!dsrMatches(r.dsr, myDsr)) continue;
+    if (todayExeDate && r.dates?.[todayExeDate]) {
+      todayBooking += Number(r.dates[todayExeDate].ordered || 0) || 0;
+    }
+    if (yestExeDate && r.dates?.[yestExeDate]) {
+      const ord = Number(r.dates[yestExeDate].ordered || 0) || 0;
+      const del = Number(r.dates[yestExeDate].delivered || 0) || 0;
+      yestOrd += ord;
+      yestRtg += (ord - del);
     }
   }
-  // Fallback: sum salesDumpRows if targetRows didn't carry mtdSales
-  if (achiv === 0) {
-    for (const r of (bd.salesDumpRows || [])) {
-      if (dsrMatches(r.dsr, myDsr)) achiv += Number(r.qtyCtn || 0) || 0;
+  // Fallback for todayBooking if orderExeRows wasn't loaded
+  if (todayBooking === 0 && (bd.bookingRows || []).length) {
+    for (const r of bd.bookingRows) {
+      if (dsrMatches(r.dsr, myDsr)) todayBooking += Number(r.ctn ?? r.qtyCtn ?? 0) || 0;
     }
   }
-  if (achiv === 0 && todayBooking > 0) achiv = todayBooking;
 
-  const pct = target > 0 ? (achiv / target) * 100 : 0;
-  const rem = Math.max(0, target - achiv);
-  const rpd = daysLeft > 0 ? (rem / daysLeft) : rem;
-  const timeGone = workDays > 0 ? (dayPassed / workDays) * 100 : 0;
-
-  $('kTarget').textContent = target.toFixed(1);
-  $('kAchiv').textContent = achiv.toFixed(1);
-  $('kAchivPct').textContent = `${pct.toFixed(1)}% poora`;
-  $('kRem').textContent = rem.toFixed(1);
+  // Paint Leaderboard Scorecard KPIs
+  $('kTarget').textContent = totalTarget.toFixed(1);
+  $('kAchiv').textContent = totalAchiv.toFixed(1);
+  $('kAchivPct').textContent = `${(achivPct * 100).toFixed(1)}%`;
+  $('kMtdPct').textContent = `${(mtdPct * 100).toFixed(1)}%`;
+  $('kRem').textContent = btg.toFixed(1);
   $('kDaysLeft').textContent = `${daysLeft} din baqi`;
   $('kRpd').textContent = rpd.toFixed(1);
-  $('kProgBar').style.width = `${Math.min(100, pct)}%`;
-  $('kDaysMeta').textContent = `Working Days: ${dayPassed} / ${workDays} guzre (${timeGone.toFixed(0)}%)${todayBooking > 0 ? ` • Today Booking: ${todayBooking.toFixed(2)} CTN` : ''}`;
+  $('kTodayBook').textContent = todayBooking.toFixed(2);
+  $('kTodayBookDate').textContent = todayExeDate ? todayExeDate : 'CTN';
+  $('kYestRtg').textContent = yestRtg.toFixed(2);
+  $('kYestRtgSub').textContent = yestExeDate ? `${yestExeDate} (Ord ${yestOrd.toFixed(1)})` : 'Pending CTN';
+  $('kTotShops').textContent = String(totalShops);
+  $('kUniqShops').textContent = String(uniqueShops);
+  $('kUniqPct').textContent = `${(uniquePct * 100).toFixed(1)}%`;
+
+  // Division wise BAK / BIS / CONF
+  const setDiv = (div, pctId, metaId) => {
+    const tgt = divTarget[div] || 0;
+    const ach = useFallback ? (divFallbackAchiv[div] || 0) : (divAchiv[div] || 0);
+    const pct = tgt > 0 ? (ach / tgt) * 100 : 0;
+    $(pctId).textContent = `${pct.toFixed(1)}%`;
+    $(metaId).textContent = `${ach.toFixed(1)} / ${tgt.toFixed(1)}`;
+  };
+  setDiv('BAKERY', 'dBakPct', 'dBakMeta');
+  setDiv('BISCUITS', 'dBisPct', 'dBisMeta');
+  setDiv('CONFECTIONERY', 'dConfPct', 'dConfMeta');
+
+  $('kProgBar').style.width = `${Math.min(100, achivPct * 100)}%`;
+  $('kDaysMeta').textContent = `Working Days: ${daysPassed} / ${totalDays} (${(timeGone * 100).toFixed(0)}% Time Gone)`;
 
   const pill = $('kStatusPill');
-  if (pct >= timeGone && target > 0) {
-    pill.textContent = '🟢 Pace Sahi Hai'; pill.className = 'pill pill-green';
-  } else if (pct >= timeGone * 0.75) {
-    pill.textContent = '🟠 Thoda Tez Karein'; pill.className = 'pill pill-amber';
+  if (achivPct >= timeGone && totalTarget > 0) {
+    pill.textContent = '🟢 Pace Sahi'; pill.className = 'pill pill-green';
+  } else if (achivPct >= timeGone * 0.75) {
+    pill.textContent = '🟠 Tez Karein'; pill.className = 'pill pill-amber';
   } else {
-    pill.textContent = '🔴 Focus Zaroori'; pill.className = 'pill pill-red';
+    pill.textContent = '🔴 Focus'; pill.className = 'pill pill-red';
   }
-
-  // Bills summary (STRICTLY this DSR only)
-  const myBills = getMyBills();
-  const totPcs = myBills.reduce((s, b) => s + b.pcs, 0);
-  const totVal = myBills.reduce((s, b) => s + b.val, 0);
-  const avgVal = myBills.length ? (totVal / myBills.length) : 0;
-
-  $('kBills').textContent = String(myBills.length);
-  $('kPcs').textContent = `${totPcs} Pcs / Boxes`;
-  $('kVal').textContent = `Rs. ${Math.round(totVal).toLocaleString()}`;
-  $('kAvgBill').textContent = `Avg: Rs. ${Math.round(avgVal).toLocaleString()} / bill`;
 
   // Latest message
   const msgs = getMyMessages();
@@ -636,65 +783,111 @@ function renderDsrDashboard() {
   }
 }
 
-function getMyZeroShops() {
+function getZeroContext() {
   const myDsr = state.session.dsrName;
   const bd = state.cloud?.bookingData || {};
-  const activePops = new Set();
+  const allBrands = new Set();
+  const overallActive = new Set();
+  const activeByBrand = new Map(); // brandUpper -> Set(pop)
+
+  for (const r of (bd.targetRows || [])) {
+    if (r.brand && dsrMatches(r.dsr, myDsr)) allBrands.add(String(r.brand).trim());
+  }
   for (const r of (bd.salesDumpRows || [])) {
-    if (dsrMatches(r.dsr, myDsr) && (Number(r.qtyCtn) || 0) > 0) activePops.add(stdPop(r.pop));
+    if (!dsrMatches(r.dsr, myDsr)) continue;
+    const b = String(r.brand || '').trim();
+    if (b) allBrands.add(b);
+    if ((Number(r.qtyCtn) || 0) <= 0) continue;
+    const pc = stdPop(r.pop);
+    if (!pc) continue;
+    overallActive.add(pc);
+    if (b) {
+      const bu = b.toUpperCase();
+      if (!activeByBrand.has(bu)) activeByBrand.set(bu, new Set());
+      activeByBrand.get(bu).add(pc);
+    }
   }
   for (const r of (state.cloud?.cashMemoStore?.rows || [])) {
-    if (dsrMatches(r.dsr, myDsr)) activePops.add(stdPop(r.popCode));
+    if (!dsrMatches(r.dsr, myDsr)) continue;
+    const pc = stdPop(r.popCode);
+    if (!pc) continue;
+    overallActive.add(pc);
+    // Match brand name inside SKU description
+    const descU = String(r.skuDescription || r.sku || '').toUpperCase();
+    for (const b of allBrands) {
+      const bu = b.toUpperCase();
+      if (bu.length >= 3 && descU.includes(bu)) {
+        if (!activeByBrand.has(bu)) activeByBrand.set(bu, new Set());
+        activeByBrand.get(bu).add(pc);
+      }
+    }
   }
+
+  // Build unique outlets list for this DSR
   const seen = new Set();
-  const zeros = [];
+  const outlets = [];
   for (const r of (bd.outletRows || [])) {
     if (!dsrMatches(r.dsr, myDsr)) continue;
     const pc = stdPop(r.popCode || r.popLongCode || '');
-    if (!pc || seen.has(pc) || activePops.has(pc)) continue;
+    if (!pc || seen.has(pc)) continue;
     seen.add(pc);
-    zeros.push({
+    outlets.push({
       popCode: String(r.popCode || pc).trim(),
+      stdCode: pc,
       popName: String(r.popName || 'Unknown Shop').trim(),
       section: String(r.section || 'General').trim()
     });
   }
-  return zeros.sort((a, b) => a.section.localeCompare(b.section) || a.popName.localeCompare(b.popName));
+  outlets.sort((a, b) => a.section.localeCompare(b.section) || a.popName.localeCompare(b.popName));
+  return { outlets, overallActive, activeByBrand, brands: Array.from(allBrands).sort() };
 }
 
 function renderZeroShops() {
-  const zeros = getMyZeroShops();
+  const { outlets, overallActive, activeByBrand, brands } = getZeroContext();
+
+  // Populate Section dropdown
   const secSel = $('zeroSectionFilter');
   const prevSec = secSel.value || 'ALL';
-  const secs = Array.from(new Set(zeros.map((z) => z.section))).sort();
+  const secs = Array.from(new Set(outlets.map((o) => o.section))).sort();
   secSel.innerHTML = '<option value="ALL">Saare Sections</option>' + secs.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
   if (secs.includes(prevSec)) secSel.value = prevSec;
 
-  const q = ($('zeroSearch').value || '').trim().toUpperCase();
+  // Populate Brand Zero dropdown
+  const brSel = $('zeroBrandFilter');
+  const prevBr = brSel.value || 'ALL';
+  brSel.innerHTML = '<option value="ALL">Saare Brands (Overall)</option>' + brands.map((b) => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+  if (brands.includes(prevBr)) brSel.value = prevBr;
+
   const secFilter = secSel.value;
-  const filtered = zeros.filter((z) =>
-    (secFilter === 'ALL' || z.section === secFilter) &&
-    (!q || z.popName.toUpperCase().includes(q) || z.popCode.includes(q))
-  );
+  const brFilter = brSel.value;
+  const q = ($('zeroSearch').value || '').trim().toUpperCase();
+
+  const secOutlets = secFilter === 'ALL' ? outlets : outlets.filter((o) => o.section === secFilter);
+  const activeSet = brFilter === 'ALL' ? overallActive : (activeByBrand.get(brFilter.toUpperCase()) || new Set());
+  const zeros = secOutlets.filter((o) => !activeSet.has(o.stdCode));
+  const filtered = zeros.filter((z) => !q || z.popName.toUpperCase().includes(q) || z.popCode.includes(q));
+
+  const activeCount = secOutlets.length - zeros.length;
   $('zeroCountPill').textContent = `${filtered.length} Zero`;
+  $('zeroSubMeta').textContent = `${secFilter === 'ALL' ? 'Saare Sections' : secFilter} • ${brFilter === 'ALL' ? 'Overall' : brFilter}: Total ${secOutlets.length} dukanain | Active ${activeCount} | Zero ${zeros.length}`;
 
   $('zeroList').innerHTML = filtered.length
-    ? filtered.slice(0, 120).map((z) => `
+    ? filtered.slice(0, 150).map((z) => `
       <div class="list-item">
         <div class="list-top">
           <div>
             <div class="list-name">${esc(z.popName)}</div>
             <div class="list-meta">Code: ${esc(z.popCode)} • ${esc(z.section)}</div>
           </div>
-          <span class="pill pill-red">Zero</span>
+          <span class="pill pill-red">${brFilter === 'ALL' ? 'Zero' : `${esc(brFilter)} Zero`}</span>
         </div>
         <div class="quick-row">
-          <button class="chip-btn" type="button" data-shop-note="Dukan band thi: ${esc(z.popName)} (${esc(z.popCode)})">Dukan Band</button>
-          <button class="chip-btn" type="button" data-shop-note="Kal order lega: ${esc(z.popName)} (${esc(z.popCode)})">Kal Order</button>
-          <button class="chip-btn" type="button" data-shop-note="Stock short: ${esc(z.popName)} (${esc(z.popCode)})">Stock Short</button>
+          <button class="chip-btn" type="button" data-shop-note="Dukan band thi: ${esc(z.popName)} (${esc(z.popCode)}) [${esc(brFilter)}]">Dukan Band</button>
+          <button class="chip-btn" type="button" data-shop-note="Kal order lega: ${esc(z.popName)} (${esc(z.popCode)}) [${esc(brFilter)}]">Kal Order</button>
+          <button class="chip-btn" type="button" data-shop-note="Stock short: ${esc(z.popName)} (${esc(z.popCode)}) [${esc(brFilter)}]">Stock Short</button>
         </div>
       </div>`).join('')
-    : '<div class="card" style="text-align:center;color:#64748b;">Shabash! Is filter mein koi Zero dukan nahi hai 🎉</div>';
+    : '<div class="card" style="text-align:center;color:#64748b;">Shabash! Is section/brand mein koi Zero dukan nahi hai 🎉</div>';
 
   $('zeroList').querySelectorAll('[data-shop-note]').forEach((btn) => {
     btn.addEventListener('click', () => sendMessage(btn.dataset.shopNote, 'ADMIN'));
@@ -720,7 +913,7 @@ function getMyBills() {
       });
     }
     const b = map.get(key);
-    const pcs = Number(r.soldPcs ?? r.qty ?? r.pcs ?? 0) || 0;
+    const pcs = Number(r.soldPcs ?? r.soldQty ?? r.qty ?? r.pcs ?? 0) || 0;
     const val = (Number(r.skuValue) || 0) > 0 ? Number(r.skuValue) : (Number(r.skuDiscount) || 0);
     b.pcs += pcs;
     b.val += val;
@@ -1000,6 +1193,7 @@ document.querySelectorAll('[data-go]').forEach((btn) => {
 
 $('zeroSearch').addEventListener('input', renderZeroShops);
 $('zeroSectionFilter').addEventListener('change', renderZeroShops);
+$('zeroBrandFilter').addEventListener('change', renderZeroShops);
 
 document.querySelectorAll('[data-quick]').forEach((btn) => {
   btn.addEventListener('click', () => { $('dsrMsgText').value = btn.dataset.quick; });
