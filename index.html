@@ -326,6 +326,15 @@
           <span>📈 Meri KPI Report</span>
           <span id="kpiStatusPill" class="pill pill-blue">—</span>
         </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Division Chunein</label>
+          <select id="kpiDivFilter">
+            <option value="ALL">Saare Divisions (All)</option>
+            <option value="BAKERY">BAK — Bakery</option>
+            <option value="BISCUITS">BIS — Biscuits</option>
+            <option value="CONFECTIONERY">CONF — Confectionery</option>
+          </select>
+        </div>
         <div class="kpi-grid" style="grid-template-columns:1fr 1fr;margin-bottom:10px;">
           <div id="kpiCardLm" class="kpi" style="padding:12px;background:#f8fafc;">
             <div class="kpi-label">SKU / Bill (LM)</div>
@@ -370,6 +379,36 @@
         </div>
         <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;">
           <span style="color:#64748b;">Throughput (Per Shop)</span><b id="kpiThroughput">Rs. 0</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- DSR TAB 4: UPDATE STOCK (SKU CODE | PRODUCT NAME | TOTAL QTY) -->
+    <section id="view-stock" class="tab-view hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>📦 Update Stock</span>
+          <span id="stockCountPill" class="pill pill-blue">0 SKUs</span>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <input id="stockSearch" type="text" placeholder="SKU code ya product naam talash karein..." />
+        </div>
+        <div id="stockTotalMeta" style="font-size:11.5px;color:#64748b;font-weight:700;">Total Qty: 0.00 CTN</div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+            <thead>
+              <tr style="background:#1e3a8a;color:#fff;text-align:left;">
+                <th style="padding:9px 8px;width:66px;">SKU CODE</th>
+                <th style="padding:9px 8px;">PRODUCT NAME</th>
+                <th style="padding:9px 10px;text-align:right;width:82px;">TOTAL QTY</th>
+              </tr>
+            </thead>
+            <tbody id="stockTbody">
+              <tr><td colspan="3" style="text-align:center;padding:18px;color:#64748b;">Stock data load ho raha hai...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -451,6 +490,7 @@
     <button class="nav-btn active" data-tab="home" type="button"><span class="nav-ico">🏠</span><span>Scorecard</span></button>
     <button class="nav-btn" data-tab="zero" type="button"><span class="nav-ico">📍</span><span>Zero Dukan</span></button>
     <button class="nav-btn" data-tab="kpi" type="button"><span class="nav-ico">📈</span><span>KPI Report</span></button>
+    <button class="nav-btn" data-tab="stock" type="button"><span class="nav-ico">📦</span><span>Stock</span></button>
     <button class="nav-btn" data-tab="msgs" type="button"><span class="nav-ico">💬</span><span>Paigham</span></button>
   </nav>
 
@@ -959,9 +999,13 @@ function renderKpiTab() {
   const productiveSet = new Set();
   let cmRawLines = 0;
   let cmNetSale = 0;
+  const divFilter = String($('kpiDivFilter')?.value || 'ALL').toUpperCase();
+  const matchesDiv = (r) => divFilter === 'ALL' || normDivKey(r.division, r.brand) === divFilter;
+
   for (const r of salesDumpRows) {
     if (!dsrMatches(r.dsr, myDsr)) continue;
     if (!r.pop || (Number(r.qtyCtn) || 0) <= 0) continue;
+    if (!matchesDiv(r)) continue;
     const cleanCode = stdPop(r.pop);
     const dt = String(r.fullDate || '').slice(0, 10);
     const billKey = `${cleanCode}|${dt}`;
@@ -979,6 +1023,7 @@ function renderKpiTab() {
   for (const r of lmSalesDumpRows) {
     if (!dsrMatches(r.dsr, myDsr)) continue;
     if (!r.pop || (Number(r.qtyCtn) || 0) <= 0) continue;
+    if (!matchesDiv(r)) continue;
     const cleanCode = stdPop(r.pop);
     const dt = String(r.fullDate || '').slice(0, 10);
     const billKey = `${cleanCode}|${dt}`;
@@ -1060,6 +1105,85 @@ function renderKpiTab() {
   $('kpiProdPct').textContent = `${prodPct.toFixed(1)}%`;
   $('kpiCmBills').textContent = String(cmBills);
   $('kpiThroughput').textContent = `Rs. ${Math.round(throughput).toLocaleString()}`;
+}
+
+function parsePackPerCtn(desc) {
+  const s = String(desc || '').trim();
+  const allParens = [...s.matchAll(/\([^)]*[xX×]\s*(\d+)\s*\)/g)];
+  if (allParens.length) return Number(allParens[allParens.length - 1][1]) || 0;
+  const tailMatch = s.match(/[xX×]\s*(\d+)\s*$/);
+  return tailMatch ? (Number(tailMatch[1]) || 0) : 0;
+}
+
+function renderStockTab() {
+  const tbody = $('stockTbody');
+  if (!tbody) return;
+  const bd = state.cloud?.bookingData || {};
+  const stockRows = bd.stockDataRows || [];
+  const dispRows = bd.stockDispatchRows || [];
+  const stockMap = state.cloud?.stockMap || {};
+  const hiddenSet = new Set((state.cloud?.stockHide || []).map((x) => String(x || '').trim()));
+
+  // Build material -> skuCode lookup from stockMap (same structure as Desktop)
+  const matToSku = {};
+  for (const [k, v] of Object.entries(stockMap)) {
+    if (k && v) matToSku[String(k).trim()] = String(v).trim();
+  }
+
+  const dispBySku = {};
+  const dispNameBySku = {};
+  for (const d of dispRows) {
+    const mat = String(d.matCode || '').trim();
+    if (!mat) continue;
+    const mapped = matToSku[mat] || `M-${mat}`;
+    dispBySku[mapped] = (dispBySku[mapped] || 0) + (Number(d.dispQty) || 0);
+    if (d.prodName && !dispNameBySku[mapped]) dispNameBySku[mapped] = String(d.prodName).trim();
+  }
+
+  const skuMap = {};
+  for (const r of stockRows) {
+    const code = String(r.skuCode || '').trim();
+    if (!code) continue;
+    if (!skuMap[code]) {
+      skuMap[code] = { skuCode: code, prodName: String(r.prodName || '').trim(), ctn: 0, box: 0, disp: 0 };
+    }
+    skuMap[code].ctn += Number(r.ctn) || 0;
+    skuMap[code].box += Number(r.box) || 0;
+  }
+  for (const [sku, qty] of Object.entries(dispBySku)) {
+    if (!skuMap[sku]) {
+      skuMap[sku] = { skuCode: sku, prodName: dispNameBySku[sku] || sku, ctn: 0, box: 0, disp: 0 };
+    }
+    skuMap[sku].disp += qty;
+  }
+
+  let items = Object.values(skuMap)
+    .filter((it) => !hiddenSet.has(it.skuCode))
+    .map((it) => {
+      const pack = parsePackPerCtn(it.prodName);
+      const boxCtn = pack > 0 ? (it.box / pack) : 0;
+      const totalQty = it.ctn + boxCtn + it.disp;
+      return { skuCode: it.skuCode, prodName: it.prodName, totalQty };
+    })
+    .sort((a, b) => a.prodName.localeCompare(b.prodName));
+
+  const q = ($('stockSearch')?.value || '').trim().toUpperCase();
+  if (q) {
+    items = items.filter((it) => it.skuCode.toUpperCase().includes(q) || it.prodName.toUpperCase().includes(q));
+  }
+
+  const grandTotal = items.reduce((s, it) => s + it.totalQty, 0);
+  $('stockCountPill').textContent = `${items.length} SKUs`;
+  $('stockTotalMeta').textContent = `Total Qty: ${grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} CTN`;
+
+  tbody.innerHTML = items.length
+    ? items.map((it, idx) => `
+      <tr style="background:${idx % 2 ? '#f8fafc' : '#fff'};border-bottom:1px solid #e2e8f0;">
+        <td style="padding:8px;font-weight:700;color:#475569;">${esc(it.skuCode)}</td>
+        <td style="padding:8px;color:#0f172a;">${esc(it.prodName)}</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:800;color:${it.totalQty > 0 ? '#16a34a' : '#94a3b8'};">${it.totalQty.toFixed(2)}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="3" style="text-align:center;padding:18px;color:#64748b;">Koi stock data nahi mila.</td></tr>';
 }
 
 function getMyMessages() {
@@ -1197,6 +1321,7 @@ function renderActiveView() {
     renderDsrDashboard();
     renderZeroShops();
     renderKpiTab();
+    renderStockTab();
     renderMessages();
   }
 }
@@ -1295,6 +1420,8 @@ document.querySelectorAll('[data-go]').forEach((btn) => {
 $('zeroSearch').addEventListener('input', renderZeroShops);
 $('zeroSectionFilter').addEventListener('change', renderZeroShops);
 $('zeroBrandFilter').addEventListener('change', renderZeroShops);
+$('kpiDivFilter').addEventListener('change', renderKpiTab);
+$('stockSearch').addEventListener('input', renderStockTab);
 
 document.querySelectorAll('[data-quick]').forEach((btn) => {
   btn.addEventListener('click', () => { $('dsrMsgText').value = btn.dataset.quick; });
