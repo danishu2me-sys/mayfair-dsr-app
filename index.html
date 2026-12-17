@@ -493,6 +493,33 @@
           </table>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📩 Today Plan SMS Generator</span>
+          <span class="pill pill-green">Exact Format</span>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="tpSmsFilter">SMS Filter (TSE / TSM)</label>
+          <select id="tpSmsFilter"></select>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <b style="font-size:11.5px;color:#0f172a;">1. CATEGORY ASKING VS BOOKING SMS</b>
+            <button id="btnCopySms1" class="btn btn-primary btn-sm" type="button">📋 Copy SMS 1</button>
+          </div>
+          <textarea id="tpSms1Text" readonly rows="10" style="width:100%;font-size:12px;line-height:1.4;border:1px solid #e2e8f0;border-radius:8px;padding:8px;background:#fff;color:#0f172a;font-family:inherit;resize:vertical;"></textarea>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <b style="font-size:11.5px;color:#0f172a;">2. DIST / DSR SUMMARY SMS</b>
+            <button id="btnCopySms2" class="btn btn-primary btn-sm" type="button">📋 Copy SMS 2</button>
+          </div>
+          <textarea id="tpSms2Text" readonly rows="9" style="width:100%;font-size:12px;line-height:1.4;border:1px solid #e2e8f0;border-radius:8px;padding:8px;background:#fff;color:#0f172a;font-family:inherit;resize:vertical;"></textarea>
+        </div>
+      </div>
     </section>
 
     <!-- DSR TAB 4: UPDATE STOCK (SKU CODE | PRODUCT NAME | TOTAL QTY) -->
@@ -1789,6 +1816,190 @@ function renderTeamSummaryAndPlan() {
   if ($('tpMetaPill')) $('tpMetaPill').textContent = `${grandDsrs} Active DSRs`;
   if ($('tpGroupTbody')) $('tpGroupTbody').innerHTML = tpGroupRows.join('');
   if ($('tpDsrTbody')) $('tpDsrTbody').innerHTML = tpDsrRows.join('');
+  renderTodayPlanSms();
+}
+
+
+function formatTodayPlanDateMobile() {
+  const d = new Date();
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${String(d.getFullYear()).slice(-2)}`;
+}
+
+async function copyTextToClipboard(txt, label) {
+  try {
+    await navigator.clipboard.writeText(txt);
+    toast(`${label} copy ho gaya ✅`);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { document.execCommand('copy'); toast(`${label} copy ho gaya ✅`); }
+    catch { toast('Copy fail — text select karke copy karein'); }
+    document.body.removeChild(ta);
+  }
+}
+
+function renderTodayPlanSms() {
+  const smsSel = $('tpSmsFilter');
+  if (!smsSel || !isTeamRole()) return;
+
+  const teams = getVisibleTeams();
+  const prevVal = smsSel.value;
+  if (state.session.role === 'tsm') {
+    smsSel.innerHTML = `<option value="ALL">🌐 All Area (Rehman Enterprises BR2)</option>` +
+      teams.map((t) => `<option value="${esc(t.key)}">${esc(t.label)}</option>`).join('');
+  } else {
+    smsSel.innerHTML = teams.map((t) => `<option value="${esc(t.key)}">${esc(t.label)}</option>`).join('');
+  }
+  if (prevVal && Array.from(smsSel.options).some((o) => o.value === prevVal)) smsSel.value = prevVal;
+
+  const selKey = smsSel.value || 'ALL';
+  const activeGrp = selKey === 'ALL' ? null : ACTIVE_TEAMS.find((t) => t.key === selKey);
+  const scopeDsrs = activeGrp ? activeGrp.dsrs : getAllowedDsrs();
+
+  const bd = state.cloud?.bookingData || {};
+  const settings = state.cloud?.settings || { workingDays: 26, dayPassed: 14 };
+  const totalDays = Math.max(1, Number(settings.workingDays) || 26);
+  const daysPassed = Math.max(0, Number(settings.dayPassed) || 1);
+  const daysLeft = Math.max(0, totalDays - daysPassed);
+  const brandDivMap = buildBrandDivMapFromCloud();
+
+  // Category Asking (RPD * 1.05 per division) & Today Booking per division
+  const catStats = {
+    BISCUITS: { asking: 0, booking: 0 },
+    CONFECTIONERY: { asking: 0, booking: 0 },
+    BAKERY: { asking: 0, booking: 0 }
+  };
+
+  // Build divTarget & divAch per division across scopeDsrs
+  const divTgt = { BISCUITS: 0, CONFECTIONERY: 0, BAKERY: 0 };
+  const divAch = { BISCUITS: 0, CONFECTIONERY: 0, BAKERY: 0 };
+  const divFallbackAch = { BISCUITS: 0, CONFECTIONERY: 0, BAKERY: 0 };
+  let dumpCnt = 0;
+
+  for (const r of (bd.targetRows || [])) {
+    if (!scopeDsrs.some((d) => dsrMatches(r.dsr, d))) continue;
+    const rawDiv = brandDivMap[String(r.brand || '').trim().toUpperCase()] || r.division || '';
+    const dk = normDivKey(rawDiv, r.brand);
+    divTgt[dk] += Number(r.mtdTarget ?? r.targetCtn ?? r.target ?? 0) || 0;
+    divFallbackAch[dk] += Number(r.mtdSales ?? r.achivCtn ?? r.mtdCtn ?? 0) || 0;
+  }
+  for (const r of (bd.salesDumpRows || [])) {
+    if (!scopeDsrs.some((d) => dsrMatches(r.dsr, d))) continue;
+    dumpCnt++;
+    const rawDiv = brandDivMap[String(r.brand || '').trim().toUpperCase()] || r.division || '';
+    const dk = normDivKey(rawDiv, r.brand);
+    divAch[dk] += Number(r.qtyCtn || 0) || 0;
+  }
+
+  ['BISCUITS', 'CONFECTIONERY', 'BAKERY'].forEach((dk) => {
+    const ach = dumpCnt > 0 ? divAch[dk] : divFallbackAch[dk];
+    const rpd = daysLeft > 0 ? ((divTgt[dk] - ach) / daysLeft) : 0;
+    catStats[dk].asking = Math.max(0, rpd * 1.05);
+  });
+
+  // Today Booking by division from bookingRows (preferred) or orderExeRows fallback
+  let retailBooking = 0, wsBooking = 0, segBooking = 0;
+  let retailDsrCount = 0, wsDsrCount = 0, segDsrCount = 0;
+  const bookingByDsr = new Map();
+  let hasBookingRows = false;
+
+  for (const r of (bd.bookingRows || [])) {
+    if (!scopeDsrs.some((d) => dsrMatches(r.dsr, d))) continue;
+    hasBookingRows = true;
+    const ctn = Number(r.ctn ?? r.qtyCtn ?? 0) || 0;
+    const rawDiv = brandDivMap[String(r.brand || '').trim().toUpperCase()] || r.division || '';
+    const dk = normDivKey(rawDiv, r.brand);
+    catStats[dk].booking += ctn;
+    const cd = canonicalDsr(r.dsr);
+    bookingByDsr.set(cd, (bookingByDsr.get(cd) || 0) + ctn);
+  }
+
+  // Fallback to orderExeRows if bookingRows empty
+  if (!hasBookingRows) {
+    const exeDates = new Set();
+    for (const r of (bd.orderExeRows || [])) {
+      for (const dt of Object.keys(r.dates || {})) exeDates.add(dt);
+    }
+    const sorted = Array.from(exeDates).sort();
+    const latestDt = sorted.length ? sorted[sorted.length - 1] : null;
+    for (const r of (bd.orderExeRows || [])) {
+      if (!scopeDsrs.some((d) => dsrMatches(r.dsr, d))) continue;
+      const ord = latestDt && r.dates?.[latestDt] ? (Number(r.dates[latestDt].ordered || 0) || 0) : 0;
+      const cd = canonicalDsr(r.dsr);
+      bookingByDsr.set(cd, (bookingByDsr.get(cd) || 0) + ord);
+    }
+  }
+
+  scopeDsrs.forEach((d) => {
+    const u = norm(d);
+    const bVal = bookingByDsr.get(canonicalDsr(d)) || 0;
+    const isWs = u.includes('-WS-') || u.endsWith('(G)');
+    const isSeg = u.includes('-BISC-') || u.includes('-CONF-');
+    if (isWs) {
+      wsDsrCount++;
+      wsBooking += bVal;
+    } else {
+      retailDsrCount++;
+      retailBooking += bVal;
+      if (isSeg) {
+        segDsrCount++;
+        segBooking += bVal;
+      }
+    }
+  });
+
+  const totalBooking = retailBooking + wsBooking;
+  const dateVal = formatTodayPlanDateMobile();
+  const distName = 'Rehman Enterprises BR2 - Karachi';
+
+  // SMS 1: Category Asking vs Booking (exact Desktop template)
+  const b = catStats.BISCUITS, c = catStats.CONFECTIONERY, k = catStats.BAKERY;
+  const totAsk = Math.round(b.asking) + Math.round(c.asking) + Math.round(k.asking);
+  const totBok = Math.round(b.booking) + Math.round(c.booking) + Math.round(k.booking);
+  const sms1Lines = [`Date: ${dateVal}`, `Dist Name: ${distName}`];
+  if (activeGrp) sms1Lines.push(activeGrp.label);
+  sms1Lines.push(
+    'Booking',
+    '',
+    'Bisc category',
+    `Today asking: ${Math.round(b.asking)}`,
+    `Today booking: ${Math.round(b.booking)}`,
+    '',
+    'Confi category',
+    `Today asking: ${Math.round(c.asking)}`,
+    `Today booking: ${Math.round(c.booking)}`,
+    '',
+    "Bakery category's",
+    `Today asking: ${Math.round(k.asking)}`,
+    `Today booking: ${Math.round(k.booking)}`,
+    '',
+    `Today asking: ${totAsk}`,
+    `Today booking: ${totBok}`
+  );
+  if ($('tpSms1Text')) $('tpSms1Text').value = sms1Lines.join('\n');
+
+  // SMS 2: Dist / DSR Summary (exact Desktop template)
+  const sms2Lines = [`Date: ${dateVal}`, `Dist Name: ${distName}`];
+  if (activeGrp) sms2Lines.push(activeGrp.label);
+  sms2Lines.push(
+    '',
+    `Retail DSRs: ${retailDsrCount}`,
+    `Retail Booking: ${Math.round(retailBooking)} ctn`,
+    '',
+    `WS DSRs: ${wsDsrCount}`,
+    `WS Booking: ${Math.round(wsBooking)} ctn`,
+    '',
+    `Segregation DSRs: ${segDsrCount}`,
+    `Segregation Booking: ${Math.round(segBooking)} ctn`,
+    '',
+    `Total Dist Booking: ${Math.round(totalBooking)} ctn`
+  );
+  if ($('tpSms2Text')) $('tpSms2Text').value = sms2Lines.join('\n');
 }
 
 function renderActiveView() {
@@ -2005,6 +2216,9 @@ async function clearMessages(allMode) {
 
 $('btnClearDsrMsgs')?.addEventListener('click', () => clearMessages(false));
 $('btnClearAdmMsgs')?.addEventListener('click', () => clearMessages(true));
+$('tpSmsFilter')?.addEventListener('change', renderTodayPlanSms);
+$('btnCopySms1')?.addEventListener('click', () => copyTextToClipboard($('tpSms1Text')?.value || '', 'SMS 1'));
+$('btnCopySms2')?.addEventListener('click', () => copyTextToClipboard($('tpSms2Text')?.value || '', 'SMS 2'));
 
 // Auto-register service worker & restore session
 if ('serviceWorker' in navigator) {
