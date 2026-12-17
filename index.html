@@ -429,96 +429,88 @@
       </div>
     </section>
 
-    <!-- TSM / TSE TAB: TODAY PLAN -->
+    <!-- TSM / TSE TAB: TODAY PLAN (4 CARDS + FILTER DROPDOWNS + 5 SMS) -->
     <section id="view-plan" class="tab-view hidden">
-      <div class="kpi-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:10px;">
-        <div class="kpi" style="padding:10px;">
-          <div class="kpi-label">Retail DSRs</div>
-          <div id="tpRetail" class="kpi-val" style="font-size:17px;color:#1d4ed8;">0.0</div>
-          <div id="tpRetailSub" class="kpi-sub">CTN Plan</div>
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr;margin-bottom:10px;">
+        <div class="kpi" style="padding:11px;">
+          <div id="tpRetLabel" class="kpi-label">Retail DSRs (0)</div>
+          <div id="tpRetVal" class="kpi-val" style="font-size:19px;color:#0f172a;">0.00 CTN</div>
+          <div id="tpRetSub" class="kpi-sub">Merge + Seg</div>
         </div>
-        <div class="kpi" style="padding:10px;">
-          <div class="kpi-label">WS DSRs</div>
-          <div id="tpWs" class="kpi-val" style="font-size:17px;color:#7c3aed;">0.0</div>
-          <div id="tpWsSub" class="kpi-sub">CTN Plan</div>
+        <div class="kpi" style="padding:11px;">
+          <div id="tpWsLabel" class="kpi-label">WS DSRs (0)</div>
+          <div id="tpWsVal" class="kpi-val" style="font-size:19px;color:#0f172a;">0.00 CTN</div>
+          <div id="tpWsSub" class="kpi-sub">Wholesale DSRs</div>
         </div>
-        <div class="kpi" style="padding:10px;">
-          <div class="kpi-label">Total Plan</div>
-          <div id="tpTotal" class="kpi-val" style="font-size:17px;color:#16a34a;">0.0</div>
-          <div id="tpTotalSub" class="kpi-sub">CTN Today</div>
+        <div class="kpi" style="padding:11px;">
+          <div id="tpSegLabel" class="kpi-label">Segregation DSRs (0)</div>
+          <div id="tpSegVal" class="kpi-val" style="font-size:19px;color:#0f172a;">0.00 CTN</div>
+          <div id="tpSegSub" class="kpi-sub">Zia BISC + Rafi CONF</div>
         </div>
-      </div>
-
-      <div class="card" style="padding:10px 8px;overflow:hidden;">
-        <div class="card-title" style="padding:0 4px;">
-          <span>📋 TSE / TSM Wise Today Plan</span>
-          <span id="tpMetaPill" class="pill pill-blue">Active</span>
-        </div>
-        <div style="overflow-x:auto;">
-          <table style="width:100%;border-collapse:collapse;font-size:11px;">
-            <thead>
-              <tr style="background:#1e3a8a;color:#fff;">
-                <th style="padding:7px 5px;text-align:left;">TSE / TSM</th>
-                <th style="padding:7px 3px;text-align:right;">DSR</th>
-                <th style="padding:7px 4px;text-align:right;">TGT</th>
-                <th style="padding:7px 4px;text-align:right;">ACH</th>
-                <th style="padding:7px 3px;text-align:right;">%</th>
-                <th style="padding:7px 4px;text-align:right;">RPD</th>
-                <th style="padding:7px 4px;text-align:right;">PLAN</th>
-                <th style="padding:7px 4px;text-align:right;">RET</th>
-                <th style="padding:7px 4px;text-align:right;">WS</th>
-              </tr>
-            </thead>
-            <tbody id="tpGroupTbody"></tbody>
-          </table>
+        <div class="kpi" style="padding:11px;">
+          <div class="kpi-label">Total Dist Booking</div>
+          <div id="tpTotVal" class="kpi-val" style="font-size:19px;color:#16a34a;">0.00 CTN</div>
+          <div id="tpTotSub" class="kpi-sub">Retail + WS</div>
         </div>
       </div>
 
-      <div class="card" style="padding:10px 8px;overflow:hidden;">
-        <div class="card-title" style="padding:0 4px;"><span>🧾 DSR Wise Today Plan</span></div>
-        <div style="overflow-x:auto;">
-          <table style="width:100%;border-collapse:collapse;font-size:11px;">
-            <thead>
-              <tr style="background:#0f172a;color:#fff;">
-                <th style="padding:7px 5px;text-align:left;">DSR NAME</th>
-                <th style="padding:7px 4px;text-align:right;">TGT</th>
-                <th style="padding:7px 4px;text-align:right;">ACH</th>
-                <th style="padding:7px 3px;text-align:right;">%</th>
-                <th style="padding:7px 4px;text-align:right;">RPD</th>
-                <th style="padding:7px 4px;text-align:right;">PLAN</th>
-                <th style="padding:7px 4px;text-align:right;">BOOK</th>
-              </tr>
-            </thead>
-            <tbody id="tpDsrTbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>📩 Today Plan SMS Generator</span>
-          <span class="pill pill-green">Exact Format</span>
-        </div>
-        <div class="field" style="margin-bottom:10px;">
-          <label for="tpSmsFilter">SMS Filter (TSE / TSM)</label>
+      <div class="card" style="padding:12px;">
+        <div class="field" style="margin-bottom:8px;">
+          <label for="tpSmsFilter">TSE / TSM Filter</label>
           <select id="tpSmsFilter"></select>
         </div>
-
-        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-bottom:10px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-            <b style="font-size:11.5px;color:#0f172a;">1. CATEGORY ASKING VS BOOKING SMS</b>
-            <button id="btnCopySms1" class="btn btn-primary btn-sm" type="button">📋 Copy SMS 1</button>
+        <div class="kpi-grid" style="grid-template-columns:1fr 1fr;margin-bottom:0;gap:8px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="tpSampleBrand">Sampling Brand (SMS 3)</label>
+            <select id="tpSampleBrand"></select>
           </div>
-          <textarea id="tpSms1Text" readonly rows="10" style="width:100%;font-size:12px;line-height:1.4;border:1px solid #e2e8f0;border-radius:8px;padding:8px;background:#fff;color:#0f172a;font-family:inherit;resize:vertical;"></textarea>
-        </div>
-
-        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-            <b style="font-size:11.5px;color:#0f172a;">2. DIST / DSR SUMMARY SMS</b>
-            <button id="btnCopySms2" class="btn btn-primary btn-sm" type="button">📋 Copy SMS 2</button>
+          <div class="field" style="margin-bottom:0;">
+            <label for="tpSampleSku">Sampling SKU</label>
+            <select id="tpSampleSku">
+              <option value="ALL SKUS">ALL SKUS</option>
+            </select>
           </div>
-          <textarea id="tpSms2Text" readonly rows="9" style="width:100%;font-size:12px;line-height:1.4;border:1px solid #e2e8f0;border-radius:8px;padding:8px;background:#fff;color:#0f172a;font-family:inherit;resize:vertical;"></textarea>
         </div>
+      </div>
+
+      <div class="card" style="padding:10px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;background:#0f172a;color:#fff;padding:7px 10px;border-radius:9px;">
+          <b style="font-size:11px;">1. CATEGORY ASKING VS BOOKING SMS</b>
+          <button id="btnCopySms1" class="btn btn-primary btn-sm" type="button" style="padding:5px 9px;font-size:11px;">Copy SMS 1</button>
+        </div>
+        <textarea id="tpSms1Text" readonly rows="10" style="width:100%;font-size:12px;line-height:1.4;border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:#f8fafc;color:#0f172a;font-family:inherit;resize:vertical;"></textarea>
+      </div>
+
+      <div class="card" style="padding:10px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;background:#0f172a;color:#fff;padding:7px 10px;border-radius:9px;">
+          <b style="font-size:11px;">2. DIST / DSR SUMMARY SMS</b>
+          <button id="btnCopySms2" class="btn btn-primary btn-sm" type="button" style="padding:5px 9px;font-size:11px;">Copy SMS 2</button>
+        </div>
+        <textarea id="tpSms2Text" readonly rows="9" style="width:100%;font-size:12px;line-height:1.4;border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:#f8fafc;color:#0f172a;font-family:inherit;resize:vertical;"></textarea>
+      </div>
+
+      <div class="card" style="padding:10px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;background:#0f172a;color:#fff;padding:7px 10px;border-radius:9px;">
+          <b style="font-size:11px;">3. SAMPLING BRAND SMS</b>
+          <button id="btnCopySms3" class="btn btn-primary btn-sm" type="button" style="padding:5px 9px;font-size:11px;">Copy SMS 3</button>
+        </div>
+        <textarea id="tpSms3Text" readonly rows="6" style="width:100%;font-size:12px;line-height:1.4;border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:#f8fafc;color:#0f172a;font-family:inherit;resize:vertical;"></textarea>
+      </div>
+
+      <div class="card" style="padding:10px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;background:#0f172a;color:#fff;padding:7px 10px;border-radius:9px;">
+          <b style="font-size:11px;">4. TSE / TSM TODAY BOOKING SMS</b>
+          <button id="btnCopySms4" class="btn btn-primary btn-sm" type="button" style="padding:5px 9px;font-size:11px;">Copy SMS 4</button>
+        </div>
+        <textarea id="tpSms4Text" readonly rows="11" style="width:100%;font-size:12px;line-height:1.4;border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:#f8fafc;color:#0f172a;font-family:inherit;resize:vertical;"></textarea>
+      </div>
+
+      <div class="card" style="padding:10px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;background:#0f172a;color:#fff;padding:7px 10px;border-radius:9px;">
+          <b style="font-size:11px;">5. TSE / TSM TODAY PLAN SMS (FROM BRAND TRACKER)</b>
+          <button id="btnCopySms5" class="btn btn-primary btn-sm" type="button" style="padding:5px 9px;font-size:11px;">Copy SMS 5</button>
+        </div>
+        <textarea id="tpSms5Text" readonly rows="11" style="width:100%;font-size:12px;line-height:1.4;border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:#f8fafc;color:#0f172a;font-family:inherit;resize:vertical;"></textarea>
       </div>
     </section>
 
@@ -857,9 +849,15 @@ async function decompressBase64ToString(b64) {
   return await new Response(stream).text();
 }
 
-async function fetchFullCloudState() {
+async function fetchFullCloudState(forceRefresh = false) {
   const stateObj = await fbGet('state');
   if (!stateObj) return null;
+  const remoteTs = stateObj.meta?.updatedAt || stateObj.updatedAt || '';
+  const localTs = state.cloud?.meta?.updatedAt || '';
+  // Speed boost: if Firebase hasn't updated since our cached copy, skip downloading heavy chunks!
+  if (!forceRefresh && remoteTs && localTs && remoteTs === localTs && state.cloud?.bookingData) {
+    return state.cloud;
+  }
   if (stateObj.compressed && Number(stateObj.chunkCount) > 0) {
     const n = Number(stateObj.chunkCount);
     const parts = await Promise.all(
@@ -875,28 +873,36 @@ async function fetchFullCloudState() {
   return stateObj;
 }
 
-async function syncAll() {
-  $('syncBar').textContent = '🔄 Live data update ho raha hai...';
+async function syncAll(forceRefresh = false) {
+  // Instant render from cache while checking Firebase in background
+  if (state.cloud?.bookingData) {
+    extractAllDsrs();
+    renderActiveView();
+    const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
+    $('syncBar').textContent = `⚡ Fast Loaded (${cachedTs}) • Checking live...`;
+  } else {
+    $('syncBar').textContent = '🔄 Live data update ho raha hai...';
+  }
   try {
     const [cloud, accounts, messages] = await Promise.all([
-      fetchFullCloudState(),
+      fetchFullCloudState(forceRefresh),
       fbGet('dsr_app/accounts'),
       fbGet('dsr_app/messages')
     ]);
+    const changed = cloud && cloud !== state.cloud;
     if (cloud) state.cloud = cloud;
     state.accounts = accounts && typeof accounts === 'object' ? accounts : {};
     state.messages = messages && typeof messages === 'object' ? messages : {};
-    saveCache();
+    if (changed) saveCache();
     extractAllDsrs();
     const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
     const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-    const billCount = (state.cloud?.cashMemoStore?.rows || []).length;
-    $('syncBar').textContent = `✅ Connected • ${ts} • (${tgtCount} targets, ${billCount} rows)`;
+    $('syncBar').textContent = `✅ Connected • ${ts} • (${tgtCount} targets)`;
   } catch (err) {
     console.warn('Sync error:', err);
-    loadCache();
+    if (!state.cloud) loadCache();
     extractAllDsrs();
-    $('syncBar').textContent = '⚠️ Offline / sync error — aakhri saved data dikh raha hai';
+    $('syncBar').textContent = '⚠️ Offline — aakhri saved data dikh raha hai';
   }
   renderActiveView();
 }
@@ -1845,6 +1851,8 @@ async function copyTextToClipboard(txt, label) {
 
 function renderTodayPlanSms() {
   const smsSel = $('tpSmsFilter');
+  const brandSel = $('tpSampleBrand');
+  const skuSel = $('tpSampleSku');
   if (!smsSel || !isTeamRole()) return;
 
   const teams = getVisibleTeams();
@@ -1859,6 +1867,7 @@ function renderTodayPlanSms() {
 
   const selKey = smsSel.value || 'ALL';
   const activeGrp = selKey === 'ALL' ? null : ACTIVE_TEAMS.find((t) => t.key === selKey);
+  const scopeTeams = activeGrp ? [activeGrp] : teams;
   const scopeDsrs = activeGrp ? activeGrp.dsrs : getAllowedDsrs();
 
   const bd = state.cloud?.bookingData || {};
@@ -1866,7 +1875,41 @@ function renderTodayPlanSms() {
   const totalDays = Math.max(1, Number(settings.workingDays) || 26);
   const daysPassed = Math.max(0, Number(settings.dayPassed) || 1);
   const daysLeft = Math.max(0, totalDays - daysPassed);
+  const timeGone = totalDays > 0 ? (daysPassed / totalDays) : 0;
   const brandDivMap = buildBrandDivMapFromCloud();
+
+  // Populate Sampling Brand & SKU dropdowns (from bookingRows or salesDumpRows)
+  const sampleSrc = (bd.bookingRows && bd.bookingRows.length) ? bd.bookingRows : (bd.salesDumpRows || []);
+  const brandsSet = new Set();
+  for (const r of sampleSrc) {
+    if (r.brand) brandsSet.add(String(r.brand).trim().toUpperCase());
+  }
+  const brandsList = Array.from(brandsSet).sort();
+  if (brandSel) {
+    const prevBr = brandSel.value;
+    brandSel.innerHTML = brandsList.length
+      ? brandsList.map((b) => `<option value="${esc(b)}">${esc(b)}</option>`).join('')
+      : '<option value="BUTTER SCOTCH">BUTTER SCOTCH</option>';
+    if (prevBr && brandsList.includes(prevBr)) brandSel.value = prevBr;
+    else if (brandsList.includes('BUTTER SCOTCH')) brandSel.value = 'BUTTER SCOTCH';
+  }
+  const selBrand = brandSel?.value || 'BUTTER SCOTCH';
+
+  const skusSet = new Set();
+  for (const r of sampleSrc) {
+    if (String(r.brand || '').trim().toUpperCase() === selBrand && r.sku) {
+      skusSet.add(String(r.sku).trim());
+    }
+  }
+  const skusList = Array.from(skusSet).sort();
+  if (skuSel) {
+    const prevSku = skuSel.value || 'ALL SKUS';
+    skuSel.innerHTML = '<option value="ALL SKUS">ALL SKUS</option>' +
+      skusList.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    if (skusList.includes(prevSku)) skuSel.value = prevSku;
+    else skuSel.value = 'ALL SKUS';
+  }
+  const selSku = skuSel?.value || 'ALL SKUS';
 
   // Category Asking (RPD * 1.05 per division) & Today Booking per division
   const catStats = {
@@ -1874,8 +1917,6 @@ function renderTodayPlanSms() {
     CONFECTIONERY: { asking: 0, booking: 0 },
     BAKERY: { asking: 0, booking: 0 }
   };
-
-  // Build divTarget & divAch per division across scopeDsrs
   const divTgt = { BISCUITS: 0, CONFECTIONERY: 0, BAKERY: 0 };
   const divAch = { BISCUITS: 0, CONFECTIONERY: 0, BAKERY: 0 };
   const divFallbackAch = { BISCUITS: 0, CONFECTIONERY: 0, BAKERY: 0 };
@@ -1895,18 +1936,18 @@ function renderTodayPlanSms() {
     const dk = normDivKey(rawDiv, r.brand);
     divAch[dk] += Number(r.qtyCtn || 0) || 0;
   }
-
   ['BISCUITS', 'CONFECTIONERY', 'BAKERY'].forEach((dk) => {
     const ach = dumpCnt > 0 ? divAch[dk] : divFallbackAch[dk];
     const rpd = daysLeft > 0 ? ((divTgt[dk] - ach) / daysLeft) : 0;
     catStats[dk].asking = Math.max(0, rpd * 1.05);
   });
 
-  // Today Booking by division from bookingRows (preferred) or orderExeRows fallback
+  // Booking by DSR
   let retailBooking = 0, wsBooking = 0, segBooking = 0;
   let retailDsrCount = 0, wsDsrCount = 0, segDsrCount = 0;
   const bookingByDsr = new Map();
   let hasBookingRows = false;
+  let totalBills = 0;
 
   for (const r of (bd.bookingRows || [])) {
     if (!scopeDsrs.some((d) => dsrMatches(r.dsr, d))) continue;
@@ -1917,9 +1958,9 @@ function renderTodayPlanSms() {
     catStats[dk].booking += ctn;
     const cd = canonicalDsr(r.dsr);
     bookingByDsr.set(cd, (bookingByDsr.get(cd) || 0) + ctn);
+    totalBills += Number(r.bills || 0) || 0;
   }
 
-  // Fallback to orderExeRows if bookingRows empty
   if (!hasBookingRows) {
     const exeDates = new Set();
     for (const r of (bd.orderExeRows || [])) {
@@ -1940,66 +1981,133 @@ function renderTodayPlanSms() {
     const bVal = bookingByDsr.get(canonicalDsr(d)) || 0;
     const isWs = u.includes('-WS-') || u.endsWith('(G)');
     const isSeg = u.includes('-BISC-') || u.includes('-CONF-');
-    if (isWs) {
-      wsDsrCount++;
-      wsBooking += bVal;
-    } else {
-      retailDsrCount++;
-      retailBooking += bVal;
-      if (isSeg) {
-        segDsrCount++;
-        segBooking += bVal;
-      }
+    if (isWs) { wsDsrCount++; wsBooking += bVal; }
+    else {
+      retailDsrCount++; retailBooking += bVal;
+      if (isSeg) { segDsrCount++; segBooking += bVal; }
     }
   });
-
   const totalBooking = retailBooking + wsBooking;
+
+  // Update 4 Top Cards
+  if ($('tpRetLabel')) $('tpRetLabel').textContent = `Retail DSRs (${retailDsrCount})`;
+  if ($('tpRetVal')) $('tpRetVal').textContent = `${retailBooking.toFixed(2)} CTN`;
+  if ($('tpWsLabel')) $('tpWsLabel').textContent = `WS DSRs (${wsDsrCount})`;
+  if ($('tpWsVal')) $('tpWsVal').textContent = `${wsBooking.toFixed(2)} CTN`;
+  if ($('tpSegLabel')) $('tpSegLabel').textContent = `Segregation DSRs (${segDsrCount})`;
+  if ($('tpSegVal')) $('tpSegVal').textContent = `${segBooking.toFixed(2)} CTN`;
+  if ($('tpTotVal')) $('tpTotVal').textContent = `${totalBooking.toFixed(2)} CTN`;
+  if ($('tpTotSub')) $('tpTotSub').textContent = totalBills > 0 ? `Bills: ${totalBills.toLocaleString()} | Retail + WS` : 'Retail + WS';
+
   const dateVal = formatTodayPlanDateMobile();
   const distName = 'Rehman Enterprises BR2 - Karachi';
 
-  // SMS 1: Category Asking vs Booking (exact Desktop template)
+  // SMS 1: Category Asking vs Booking
   const b = catStats.BISCUITS, c = catStats.CONFECTIONERY, k = catStats.BAKERY;
   const totAsk = Math.round(b.asking) + Math.round(c.asking) + Math.round(k.asking);
   const totBok = Math.round(b.booking) + Math.round(c.booking) + Math.round(k.booking);
   const sms1Lines = [`Date: ${dateVal}`, `Dist Name: ${distName}`];
   if (activeGrp) sms1Lines.push(activeGrp.label);
   sms1Lines.push(
-    'Booking',
-    '',
-    'Bisc category',
-    `Today asking: ${Math.round(b.asking)}`,
-    `Today booking: ${Math.round(b.booking)}`,
-    '',
-    'Confi category',
-    `Today asking: ${Math.round(c.asking)}`,
-    `Today booking: ${Math.round(c.booking)}`,
-    '',
-    "Bakery category's",
-    `Today asking: ${Math.round(k.asking)}`,
-    `Today booking: ${Math.round(k.booking)}`,
-    '',
-    `Today asking: ${totAsk}`,
-    `Today booking: ${totBok}`
+    'Booking', '',
+    'Bisc category', `Today asking: ${Math.round(b.asking)}`, `Today booking: ${Math.round(b.booking)}`, '',
+    'Confi category', `Today asking: ${Math.round(c.asking)}`, `Today booking: ${Math.round(c.booking)}`, '',
+    "Bakery category's", `Today asking: ${Math.round(k.asking)}`, `Today booking: ${Math.round(k.booking)}`, '',
+    `Today asking: ${totAsk}`, `Today booking: ${totBok}`
   );
   if ($('tpSms1Text')) $('tpSms1Text').value = sms1Lines.join('\n');
 
-  // SMS 2: Dist / DSR Summary (exact Desktop template)
+  // SMS 2: Dist / DSR Summary
   const sms2Lines = [`Date: ${dateVal}`, `Dist Name: ${distName}`];
   if (activeGrp) sms2Lines.push(activeGrp.label);
   sms2Lines.push(
     '',
-    `Retail DSRs: ${retailDsrCount}`,
-    `Retail Booking: ${Math.round(retailBooking)} ctn`,
-    '',
-    `WS DSRs: ${wsDsrCount}`,
-    `WS Booking: ${Math.round(wsBooking)} ctn`,
-    '',
-    `Segregation DSRs: ${segDsrCount}`,
-    `Segregation Booking: ${Math.round(segBooking)} ctn`,
-    '',
+    `Retail DSRs: ${retailDsrCount}`, `Retail Booking: ${Math.round(retailBooking)} ctn`, '',
+    `WS DSRs: ${wsDsrCount}`, `WS Booking: ${Math.round(wsBooking)} ctn`, '',
+    `Segregation DSRs: ${segDsrCount}`, `Segregation Booking: ${Math.round(segBooking)} ctn`, '',
     `Total Dist Booking: ${Math.round(totalBooking)} ctn`
   );
   if ($('tpSms2Text')) $('tpSms2Text').value = sms2Lines.join('\n');
+
+  // SMS 3: Sampling Brand SMS
+  const sampDsrs = new Set();
+  let sampCtn = 0;
+  let sampBills = 0;
+  const sampBillSet = new Set();
+  for (const r of sampleSrc) {
+    if (!scopeDsrs.some((d) => dsrMatches(r.dsr, d))) continue;
+    if (String(r.brand || '').trim().toUpperCase() !== selBrand) continue;
+    if (selSku !== 'ALL SKUS' && String(r.sku || '').trim() !== selSku) continue;
+    const qty = Number(r.ctn ?? r.qtyCtn ?? 0) || 0;
+    if (qty <= 0) continue;
+    sampDsrs.add(canonicalDsr(r.dsr));
+    sampCtn += qty;
+    if (r.bills !== undefined) sampBills += Number(r.bills) || 0;
+    else if (r.pop) sampBillSet.add(`${stdPop(r.pop)}|${String(r.fullDate || '').slice(0, 10)}`);
+  }
+  const finalBills = sampBills > 0 ? sampBills : sampBillSet.size;
+  const sms3Lines = [activeGrp ? activeGrp.label : 'TSM: Danish Raees (All Area)'];
+  sms3Lines.push(`Sampling brand name: ${selBrand}`);
+  if (selSku !== 'ALL SKUS') sms3Lines.push(`Sampling SKU: ${selSku}`);
+  sms3Lines.push(
+    `No. Of DSRs who did sampling : ${String(sampDsrs.size).padStart(2, '0')}`,
+    `Total Ctns booked : ${sampCtn.toFixed(2)}`,
+    `Total number of bills : ${Math.round(finalBills)}`
+  );
+  if ($('tpSms3Text')) $('tpSms3Text').value = sms3Lines.join('\n');
+
+  // Build TSE / TSM rows for SMS 4 (Booking) & SMS 5 (Plan)
+  let tTgt = 0, tAch = 0, tRpd = 0, tBook = 0, tRetBok = 0, tWsBok = 0, tPlan = 0, tRetPlan = 0, tWsPlan = 0, tDsrCnt = 0;
+  const sms4Lines = [`Date: ${dateVal}`, `Dist Name: ${distName}`, 'TSM: Danish Raees', `Time Gone: ${(timeGone * 100).toFixed(1)}%`, ''];
+  const sms5Lines = [`Date: ${dateVal}`, `Dist Name: ${distName}`, 'TSM: Danish Raees', `Time Gone: ${(timeGone * 100).toFixed(1)}%`, ''];
+
+  for (const t of scopeTeams) {
+    const metrics = t.dsrs.map(computeDsrMetrics);
+    let gTgt = 0, gAch = 0, gBok = 0, gRetBok = 0, gWsBok = 0, gRetPlan = 0, gWsPlan = 0;
+    metrics.forEach((m) => {
+      gTgt += m.target; gAch += m.ach;
+      const bVal = bookingByDsr.get(canonicalDsr(m.dsrName)) || m.todayBooking || 0;
+      gBok += bVal;
+      if (m.isWs) { gWsBok += bVal; gWsPlan += m.todayPlan; }
+      else { gRetBok += bVal; gRetPlan += m.todayPlan; }
+    });
+    const gPct = gTgt > 0 ? (gAch / gTgt) * 100 : 0;
+    const gRpd = daysLeft > 0 ? ((gTgt - gAch) / daysLeft) : 0;
+    const gPlan = gRetPlan + gWsPlan;
+
+    tTgt += gTgt; tAch += gAch; tRpd += gRpd; tBook += gBok;
+    tRetBok += gRetBok; tWsBok += gWsBok; tPlan += gPlan; tRetPlan += gRetPlan; tWsPlan += gWsPlan; tDsrCnt += t.dsrs.length;
+
+    sms4Lines.push(
+      `${t.label} (DSRs: ${t.dsrs.length})`,
+      `TGT: ${Math.round(gTgt).toLocaleString()} | ACH: ${Math.round(gAch).toLocaleString()} (${Math.round(gPct)}%)`,
+      `RPD: ${Math.round(gRpd)} | Today Booking: ${Math.round(gBok)}`,
+      `Retail Booking: ${Math.round(gRetBok)} | W/S Booking: ${Math.round(gWsBok)}`, ''
+    );
+    sms5Lines.push(
+      `${t.label} (DSRs: ${t.dsrs.length})`,
+      `TGT: ${Math.round(gTgt).toLocaleString()} | ACH: ${Math.round(gAch).toLocaleString()} (${Math.round(gPct)}%)`,
+      `RPD: ${Math.round(gRpd)} | Today Plan: ${Math.round(gPlan)}`,
+      `Retail Plan: ${Math.round(gRetPlan)} | W/S Plan: ${Math.round(gWsPlan)}`, ''
+    );
+  }
+  if (scopeTeams.length > 1) {
+    const gPctAll = tTgt > 0 ? (tAch / tTgt) * 100 : 0;
+    sms4Lines.push(
+      `TOTAL DIST (DSRs: ${tDsrCnt})`,
+      `TGT: ${Math.round(tTgt).toLocaleString()} | ACH: ${Math.round(tAch).toLocaleString()} (${Math.round(gPctAll)}%)`,
+      `RPD: ${Math.round(tRpd)} | Today Booking: ${Math.round(tBook)}`,
+      `Retail Booking: ${Math.round(tRetBok)} | W/S Booking: ${Math.round(tWsBok)}`
+    );
+    sms5Lines.push(
+      `TOTAL DIST (DSRs: ${tDsrCnt})`,
+      `TGT: ${Math.round(tTgt).toLocaleString()} | ACH: ${Math.round(tAch).toLocaleString()} (${Math.round(gPctAll)}%)`,
+      `RPD: ${Math.round(tRpd)} | Today Plan: ${Math.round(tPlan)}`,
+      `Retail Plan: ${Math.round(tRetPlan)} | W/S Plan: ${Math.round(tWsPlan)}`
+    );
+  }
+  if ($('tpSms4Text')) $('tpSms4Text').value = sms4Lines.join('\n').trim();
+  if ($('tpSms5Text')) $('tpSms5Text').value = sms5Lines.join('\n').trim();
 }
 
 function renderActiveView() {
@@ -2125,7 +2233,7 @@ async function handleLogin() {
 // Event Wiring
 $('btnLogin').addEventListener('click', handleLogin);
 $('loginPin').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin(); });
-$('btnRefresh').addEventListener('click', syncAll);
+$('btnRefresh').addEventListener('click', () => syncAll(true));
 $('btnLogout').addEventListener('click', () => {
   localStorage.removeItem(SESSION_KEY);
   state.session = null;
@@ -2219,6 +2327,11 @@ $('btnClearAdmMsgs')?.addEventListener('click', () => clearMessages(true));
 $('tpSmsFilter')?.addEventListener('change', renderTodayPlanSms);
 $('btnCopySms1')?.addEventListener('click', () => copyTextToClipboard($('tpSms1Text')?.value || '', 'SMS 1'));
 $('btnCopySms2')?.addEventListener('click', () => copyTextToClipboard($('tpSms2Text')?.value || '', 'SMS 2'));
+$('btnCopySms3')?.addEventListener('click', () => copyTextToClipboard($('tpSms3Text')?.value || '', 'SMS 3'));
+$('btnCopySms4')?.addEventListener('click', () => copyTextToClipboard($('tpSms4Text')?.value || '', 'SMS 4'));
+$('btnCopySms5')?.addEventListener('click', () => copyTextToClipboard($('tpSms5Text')?.value || '', 'SMS 5'));
+$('tpSampleBrand')?.addEventListener('change', renderTodayPlanSms);
+$('tpSampleSku')?.addEventListener('change', renderTodayPlanSms);
 
 // Auto-register service worker & restore session
 if ('serviceWorker' in navigator) {
