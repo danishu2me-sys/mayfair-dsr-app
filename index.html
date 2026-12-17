@@ -87,9 +87,9 @@
     background: #fff; border-radius: 14px; padding: 12px; border: 1px solid var(--border);
     box-shadow: 0 1px 4px rgba(15,23,42,0.05);
   }
-  .kpi-label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+  .kpi-label { font-size: 10.5px; font-weight: 800; color: #334155; text-transform: uppercase; letter-spacing: 0.3px; }
   .kpi-val { font-size: 20px; font-weight: 800; margin-top: 3px; color: var(--text); }
-  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .kpi-sub { font-size: 11.5px; font-weight: 700; color: #0f172a; margin-top: 2px; }
   .prog-wrap { background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; margin-top: 8px; }
   .prog-bar { height: 100%; background: linear-gradient(90deg, #2563eb, #16a34a); border-radius: 999px; transition: width 0.3s; }
   .pill {
@@ -193,6 +193,17 @@
 
     <!-- DSR TAB 1: SCORECARD (DSR LEADERBOARD SYNC) -->
     <section id="view-home" class="tab-view hidden">
+      <div id="timeGoneCard" class="card" style="padding:11px 13px;margin-bottom:10px;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;border:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <div id="kTimeGoneTop" style="font-size:12.5px;font-weight:800;">⏱ Time Gone: 0% (0 / 0 Din)</div>
+          <span id="kStatusPill" class="pill pill-green" style="white-space:nowrap;">—</span>
+        </div>
+        <div class="prog-wrap" style="background:rgba(255,255,255,0.22);margin-top:0;height:9px;">
+          <div id="kProgBar" class="prog-bar" style="width:0%;background:linear-gradient(90deg,#facc15,#22c55e);"></div>
+        </div>
+        <div id="kDaysMeta" style="font-size:11px;font-weight:600;color:#e2e8f0;margin-top:6px;">—</div>
+      </div>
+
       <div class="kpi-grid" style="grid-template-columns:1fr 1fr 1fr;">
         <div class="kpi" style="padding:10px;">
           <div class="kpi-label">Target</div>
@@ -215,7 +226,7 @@
         <div class="kpi" style="padding:10px;">
           <div class="kpi-label">MTD % (Pace)</div>
           <div id="kMtdPct" class="kpi-val" style="font-size:18px;color:#2563eb;">0%</div>
-          <div id="kMtdSub" class="kpi-sub" style="font-size:10.5px;color:#475569;line-height:1.35;">CM MTD: 0.0 • Avg: 0.0/d</div>
+          <div id="kMtdSub" class="kpi-sub" style="font-size:10.5px;color:#0f172a;font-weight:700;line-height:1.35;">CM MTD: 0.0 • Avg: 0.0/d</div>
         </div>
         <div class="kpi" style="padding:10px;">
           <div class="kpi-label">RPD (Rozana Darkar)</div>
@@ -255,39 +266,31 @@
       <div class="card">
         <div class="card-title">
           <span>📊 Division Wise (BAK / BIS / CONF)</span>
-          <span id="kStatusPill" class="pill pill-blue">—</span>
         </div>
         <div id="kDivGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;">
           <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:11px 10px;">
             <div style="font-size:12px;font-weight:800;color:#1e40af;margin-bottom:6px;border-bottom:1px solid #bfdbfe;padding-bottom:4px;">BAKERY (BAK)</div>
             <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">Target</span><b id="dBakTgt">0.0</b></div>
             <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">Achiv</span><b id="dBakAch" style="color:#16a34a;">0.0</b></div>
-            <div style="display:flex;justify-content:space-between;font-size:14.5px;margin-top:5px;padding-top:4px;border-top:1px dashed #93c5fd;"><span style="color:#1e40af;font-weight:700;">Achiv %</span><b id="dBakPct" style="color:#1d4ed8;">0%</b></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12.5px;margin-top:5px;padding-top:4px;border-top:1px dashed #93c5fd;white-space:nowrap;"><span style="color:#1e40af;font-weight:700;">Ach %</span><b id="dBakPct" style="color:#1d4ed8;">0%</b></div>
           </div>
           <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:11px 10px;">
             <div style="font-size:12px;font-weight:800;color:#166534;margin-bottom:6px;border-bottom:1px solid #bbf7d0;padding-bottom:4px;">BISCUITS (BIS)</div>
             <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">Target</span><b id="dBisTgt">0.0</b></div>
             <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">Achiv</span><b id="dBisAch" style="color:#16a34a;">0.0</b></div>
-            <div style="display:flex;justify-content:space-between;font-size:14.5px;margin-top:5px;padding-top:4px;border-top:1px dashed #86efac;"><span style="color:#166534;font-weight:700;">Achiv %</span><b id="dBisPct" style="color:#16a34a;">0%</b></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12.5px;margin-top:5px;padding-top:4px;border-top:1px dashed #86efac;white-space:nowrap;"><span style="color:#166534;font-weight:700;">Ach %</span><b id="dBisPct" style="color:#16a34a;">0%</b></div>
           </div>
           <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:11px 10px;">
             <div style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:6px;border-bottom:1px solid #fde68a;padding-bottom:4px;">CONFECT (CONF)</div>
             <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">Target</span><b id="dConfTgt">0.0</b></div>
             <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">Achiv</span><b id="dConfAch" style="color:#16a34a;">0.0</b></div>
-            <div style="display:flex;justify-content:space-between;font-size:14.5px;margin-top:5px;padding-top:4px;border-top:1px dashed #fcd34d;"><span style="color:#92400e;font-weight:700;">Achiv %</span><b id="dConfPct" style="color:#d97706;">0%</b></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12.5px;margin-top:5px;padding-top:4px;border-top:1px dashed #fcd34d;white-space:nowrap;"><span style="color:#92400e;font-weight:700;">Ach %</span><b id="dConfPct" style="color:#d97706;">0%</b></div>
           </div>
         </div>
-        <div class="prog-wrap"><div id="kProgBar" class="prog-bar" style="width:0%"></div></div>
-        <div id="kDaysMeta" style="font-size:11px;color:#64748b;margin-top:6px;">—</div>
+
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <span>📢 Aakhri Paigham</span>
-          <button class="btn btn-light btn-sm" type="button" data-go="msgs">Sab Dekhein</button>
-        </div>
-        <div id="homeLatestMsg" style="font-size:13px;color:#334155;">Koi naya paigham nahi.</div>
-      </div>
+
     </section>
 
     <!-- DSR TAB 2: ZERO DUKANAIN (SECTION + BRAND ZERO) -->
@@ -424,12 +427,12 @@
           <button type="button" class="chip-btn" data-quick="Rate / Discount issue aa raha hai, call karein">Rate Issue</button>
         </div>
         <div class="field" style="margin-bottom:8px;">
-          <textarea id="dsrMsgText" rows="2" placeholder="Apna paigham ya masla likhein..."></textarea>
+          <textarea id="dsrMsgText" rows="2" placeholder="Write your message..."></textarea>
         </div>
-        <button id="btnDsrSendMsg" class="btn btn-green btn-block" type="button">📩 Paigham Bhejein</button>
+        <button id="btnDsrSendMsg" class="btn btn-green btn-block" type="button">📩 Send Message</button>
       </div>
       <div class="card">
-        <div class="card-title">📨 Notice Board &amp; Guftagu</div>
+        <div class="card-title"><span>📨 Messages &amp; Notice Board</span><button id="btnClearDsrMsgs" class="btn btn-red btn-sm" type="button">🗑️ Clear Msg</button></div>
         <div id="dsrMsgList"></div>
       </div>
     </section>
@@ -480,7 +483,7 @@
         <button id="btnAdmSendMsg" class="btn btn-green btn-block" type="button">🚀 Paigham Bhejein</button>
       </div>
       <div class="card">
-        <div class="card-title">📥 Saare Paigham Aur DSR Replies</div>
+        <div class="card-title"><span>📥 All Messages &amp; Replies</span><button id="btnClearAdmMsgs" class="btn btn-red btn-sm" type="button">🗑️ Clear All</button></div>
         <div id="admMsgList"></div>
       </div>
     </section>
@@ -491,7 +494,7 @@
     <button class="nav-btn" data-tab="zero" type="button"><span class="nav-ico">📍</span><span>Zero Dukan</span></button>
     <button class="nav-btn" data-tab="kpi" type="button"><span class="nav-ico">📈</span><span>KPI Report</span></button>
     <button class="nav-btn" data-tab="stock" type="button"><span class="nav-ico">📦</span><span>Stock</span></button>
-    <button class="nav-btn" data-tab="msgs" type="button"><span class="nav-ico">💬</span><span>Paigham</span></button>
+    <button class="nav-btn" data-tab="msgs" type="button"><span class="nav-ico">💬</span><span>Messages</span></button>
   </nav>
 
   <nav id="adminNav" class="bottom-nav hidden">
@@ -858,7 +861,8 @@ function renderDsrDashboard() {
   setDiv('CONFECTIONERY', 'dConfTgt', 'dConfAch', 'dConfPct');
 
   $('kProgBar').style.width = `${Math.min(100, achivPct * 100)}%`;
-  $('kDaysMeta').textContent = `Working Days: ${daysPassed} / ${totalDays} (${(timeGone * 100).toFixed(0)}% Time Gone)`;
+  if ($('kTimeGoneTop')) $('kTimeGoneTop').textContent = `⏱ Time Gone: ${(timeGone * 100).toFixed(1)}% (${daysPassed} / ${totalDays} Din)`;
+  if ($('kDaysMeta')) $('kDaysMeta').textContent = `Target Progress: ${(achivPct * 100).toFixed(1)}% | Baqi Din: ${daysLeft}`;
 
   const pill = $('kStatusPill');
   if (achivPct >= timeGone && totalTarget > 0) {
@@ -869,14 +873,7 @@ function renderDsrDashboard() {
     pill.textContent = '🔴 Focus'; pill.className = 'pill pill-red';
   }
 
-  // Latest message
-  const msgs = getMyMessages();
-  if (msgs.length) {
-    const m = msgs[0];
-    $('homeLatestMsg').innerHTML = `<b>${m.senderRole === 'admin' ? 'TSM / Admin' : 'Aap'}:</b> ${esc(m.text)}<div style="font-size:10.5px;color:#64748b;margin-top:4px;">${fmtTime(m.ts)}</div>`;
-  } else {
-    $('homeLatestMsg').textContent = 'Koi naya paigham nahi.';
-  }
+
 }
 
 function getZeroContext() {
@@ -1500,6 +1497,36 @@ $('btnAdmSaveAccount').addEventListener('click', async () => {
     await syncAll();
   } catch { toast('Save fail ho gaya! Net check karein.'); }
 });
+
+
+async function clearMessages(allMode) {
+  const promptTxt = allMode
+    ? 'Saare messages delete karne hain?'
+    : 'Apne bheje hue messages clear karne hain?';
+  if (!confirm(promptTxt)) return;
+  try {
+    if (allMode) {
+      await fbDelete('dsr_app/messages');
+      state.messages = {};
+    } else {
+      const myId = norm(state.session.id);
+      const keysToDel = Object.entries(state.messages || {})
+        .filter(([, m]) => norm(m?.fromId) === myId)
+        .map(([k]) => k);
+      for (const k of keysToDel) {
+        await fbDelete(`dsr_app/messages/${encodeURIComponent(k)}`);
+        delete state.messages[k];
+      }
+    }
+    toast('Messages clear ho gaye ✅');
+    await syncAll();
+  } catch {
+    toast('Clear fail ho gaya! Net check karein.');
+  }
+}
+
+$('btnClearDsrMsgs')?.addEventListener('click', () => clearMessages(false));
+$('btnClearAdmMsgs')?.addEventListener('click', () => clearMessages(true));
 
 // Auto-register service worker & restore session
 if ('serviceWorker' in navigator) {
