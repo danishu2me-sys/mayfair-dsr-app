@@ -21,9 +21,15 @@
     --amber: #d97706;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: var(--bg); color: var(--text); min-height: 100vh;
+  html, body {
+    margin: 0; padding: 0; height: 100%; height: 100dvh; overflow: hidden;
+    overscroll-behavior: none;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+  #appScreen {
+    display: flex; flex-direction: column;
+    height: 100%; height: 100dvh; width: 100%; overflow: hidden;
   }
   .hidden { display: none !important; }
 
@@ -65,7 +71,7 @@
 
   /* App Shell */
   .topbar {
-    position: sticky; top: 0; z-index: 20; background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    flex: 0 0 auto; z-index: 20; background: linear-gradient(135deg, #1e3a8a, #2563eb);
     color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
     box-shadow: 0 2px 10px rgba(15,23,42,0.18);
   }
@@ -76,7 +82,11 @@
     background: rgba(255,255,255,0.18); color: #fff; border: none; border-radius: 9px;
     padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  .container { padding: 12px 12px 84px; max-width: 680px; margin: 0 auto; }
+  .container {
+    flex: 1 1 auto; width: 100%; max-width: 680px; margin: 0 auto;
+    padding: 12px 12px 24px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
   .card {
     background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px;
     box-shadow: 0 1px 4px rgba(15,23,42,0.06); border: 1px solid var(--border);
@@ -123,9 +133,9 @@
   .msg-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
   .msg-text { font-size: 13.5px; color: var(--text); white-space: pre-wrap; }
 
-  /* Bottom Nav */
+  /* Bottom Nav (locked flex footer — never jumps on scroll) */
   .bottom-nav {
-    position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+    flex: 0 0 auto; position: relative; width: 100%; z-index: 20;
     background: #fff; border-top: 1px solid var(--border); display: flex;
     box-shadow: 0 -2px 10px rgba(15,23,42,0.06); padding-bottom: env(safe-area-inset-bottom);
   }
@@ -160,8 +170,8 @@
     </div>
     <div id="loginError" class="err-box hidden"></div>
     <div class="field">
-      <label for="loginId">DSR Name</label>
-      <input id="loginId" type="text" placeholder="Maslan: Qasim" autocapitalize="words" autocomplete="username" />
+      <label for="loginId">DSR / TSE / TSM Name</label>
+      <input id="loginId" type="text" placeholder="Maslan: Qasim, TSE Asad, TSE Waqas, TSM Danish" autocapitalize="words" autocomplete="username" />
     </div>
     <div class="field">
       <label for="loginPin">4-Digit PIN</label>
@@ -193,6 +203,12 @@
 
     <!-- DSR TAB 1: SCORECARD (DSR LEADERBOARD SYNC) -->
     <section id="view-home" class="tab-view hidden">
+      <div id="homeDsrWrap" class="card hidden" style="padding:10px 12px;margin-bottom:10px;background:#eff6ff;border-color:#93c5fd;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="homeDsrFilter" style="color:#1e40af;">👥 DSR / Setup Chunein</label>
+          <select id="homeDsrFilter"></select>
+        </div>
+      </div>
       <div id="timeGoneCard" class="card" style="padding:11px 13px;margin-bottom:10px;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;border:none;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
           <div id="kTimeGoneTop" style="font-size:12.5px;font-weight:800;">⏱ Time Gone: 0% (0 / 0 Din)</div>
@@ -300,6 +316,10 @@
           <span>📍 Zero Purchase Dukanain</span>
           <span id="zeroCountPill" class="pill pill-red">0</span>
         </div>
+        <div id="zeroDsrWrap" class="field hidden" style="margin-bottom:8px;">
+          <label for="zeroDsrFilter" style="color:#1e40af;">👥 DSR Chunein</label>
+          <select id="zeroDsrFilter"></select>
+        </div>
         <div class="kpi-grid" style="margin-bottom:8px;">
           <div class="field" style="margin-bottom:0;">
             <label>Section Chunein</label>
@@ -328,6 +348,10 @@
         <div class="card-title">
           <span>📈 Meri KPI Report</span>
           <span id="kpiStatusPill" class="pill pill-blue">—</span>
+        </div>
+        <div id="kpiDsrWrap" class="field hidden" style="margin-bottom:8px;">
+          <label for="kpiDsrFilter" style="color:#1e40af;">👥 DSR Chunein</label>
+          <select id="kpiDsrFilter"></select>
         </div>
         <div class="field" style="margin-bottom:10px;">
           <label>Division Chunein</label>
@@ -522,12 +546,39 @@ const stdPop = (val) => {
   return s.toUpperCase();
 };
 
+const TSE_DEFAULT_ROSTER = {
+  'TSE ASAD': {
+    label: 'TSE Asad Ali',
+    pin: '1122',
+    matchKey: 'ASAD',
+    dsrs: [
+      'OB10-RAFI ALI AHMED-CONF-(A)',
+      'OB10-ZIA-UL-HAQ-BISC-(A)',
+      'OB11-NOMAN BARI KHAN-MERGE-T/W-(A)',
+      'OB14-MSR WAQAR AHMED-Merge-(A)',
+      'OB14-SHAMS TABRAIZ-Merge-(A)'
+    ]
+  },
+  'TSE WAQAS': {
+    label: 'TSE Waqas Khan',
+    pin: '3344',
+    matchKey: 'WAQAS',
+    dsrs: [
+      'OB07-MOHSIN QURESHI-Merge-(A)',
+      'OB08-MSR SAJJAD HUSSAIN-MERGE-(A)',
+      'OB08-MUHAMMAD HUSSAIN-MERGE-T/W-(A)',
+      'OB25-FAISAL AHMED-WS-(G)'
+    ]
+  }
+};
+
 let state = {
-  session: null,      // { role: 'admin'|'dsr', id, dsrName, pin }
+  session: null,      // { role: 'admin'|'tsm'|'tse'|'dsr', id, dsrName, assignedDsrs? }
   cloud: null,        // main /state.json
   accounts: {},       // /dsr_app/accounts.json
   messages: {},       // /dsr_app/messages.json
   allDsrs: [],
+  selectedDsr: 'ALL',
   expandedBill: null
 };
 
@@ -698,13 +749,80 @@ function switchTab(tab) {
   document.querySelectorAll('.nav-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.tab === tab);
   });
+  const mainEl = document.querySelector('main.container');
+  if (mainEl) mainEl.scrollTop = 0;
 }
 
-function dsrMatches(rowDsr, myDsr) {
+function dsrMatches(rowDsr, targetDsr) {
   const a = norm(rowDsr);
-  const b = norm(myDsr);
+  const b = norm(targetDsr);
   if (!a || !b) return false;
   return a === b || a.includes(b) || b.includes(a);
+}
+
+function getDynamicTseDsrs(matchKey) {
+  const set = new Set();
+  const base = Object.values(TSE_DEFAULT_ROSTER).find((t) => norm(t.matchKey) === norm(matchKey));
+  if (base) base.dsrs.forEach((d) => set.add(d));
+  const map = state.cloud?.tsoMapping || {};
+  Object.entries(map).forEach(([k, arr]) => {
+    if (norm(k).includes(norm(matchKey)) && Array.isArray(arr)) {
+      arr.forEach((d) => { if (d) set.add(String(d).trim()); });
+    }
+  });
+  return Array.from(set).sort();
+}
+
+function isTeamRole() {
+  return state.session && (state.session.role === 'tsm' || state.session.role === 'tse');
+}
+
+function getAllowedDsrs() {
+  if (!state.session) return [];
+  if (state.session.role === 'tsm') {
+    return state.allDsrs.length ? state.allDsrs.slice() : KNOWN_DSRS_FALLBACK.slice();
+  }
+  if (state.session.role === 'tse') {
+    const key = state.session.matchKey || state.session.id || '';
+    const dyn = getDynamicTseDsrs(key);
+    if (dyn.length) return dyn;
+    return Array.isArray(state.session.assignedDsrs) ? state.session.assignedDsrs.slice() : [];
+  }
+  return [state.session.dsrName];
+}
+
+function matchesSelectedDsr(rowDsr) {
+  if (!state.session) return false;
+  if (!isTeamRole()) return dsrMatches(rowDsr, state.session.dsrName);
+  const sel = state.selectedDsr || 'ALL';
+  if (sel !== 'ALL') return dsrMatches(rowDsr, sel);
+  const allowed = getAllowedDsrs();
+  if (state.session.role === 'tsm' && !allowed.length) return true;
+  return allowed.some((d) => dsrMatches(rowDsr, d));
+}
+
+function syncDsrDropdowns() {
+  const show = isTeamRole();
+  const allowed = getAllowedDsrs();
+  const allLabel = state.session?.role === 'tsm'
+    ? `🌐 All Setup (${allowed.length} DSRs)`
+    : `👥 Mere Assigned DSRs (${allowed.length})`;
+  const optsHtml = `<option value="ALL">${esc(allLabel)}</option>` +
+    allowed.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+
+  if (state.selectedDsr !== 'ALL' && !allowed.some((d) => dsrMatches(d, state.selectedDsr))) {
+    state.selectedDsr = 'ALL';
+  }
+  [['homeDsrWrap', 'homeDsrFilter'], ['zeroDsrWrap', 'zeroDsrFilter'], ['kpiDsrWrap', 'kpiDsrFilter']].forEach(([wrapId, selId]) => {
+    const w = $(wrapId);
+    const s = $(selId);
+    if (!w || !s) return;
+    w.classList.toggle('hidden', !show);
+    if (show) {
+      s.innerHTML = optsHtml;
+      s.value = state.selectedDsr;
+    }
+  });
 }
 
 function buildBrandDivMapFromCloud() {
@@ -746,13 +864,13 @@ function renderDsrDashboard() {
   // 1. Outlets & Unique Shops
   const outletSet = new Set();
   for (const r of (bd.outletRows || [])) {
-    if (dsrMatches(r.dsr, myDsr) && (r.popCode || r.popLongCode)) {
+    if (matchesSelectedDsr(r.dsr) && (r.popCode || r.popLongCode)) {
       outletSet.add(stdPop(r.popCode || r.popLongCode));
     }
   }
   let fallbackOutlets = 0;
   for (const r of (bd.prodRows || [])) {
-    if (dsrMatches(r.dsr, myDsr)) fallbackOutlets = Math.max(fallbackOutlets, Number(r.totalOutlets) || 0);
+    if (matchesSelectedDsr(r.dsr)) fallbackOutlets = Math.max(fallbackOutlets, Number(r.totalOutlets) || 0);
   }
   const totalShops = outletSet.size > 0 ? outletSet.size : fallbackOutlets;
 
@@ -762,7 +880,7 @@ function renderDsrDashboard() {
   const divTarget = { BAKERY: 0, BISCUITS: 0, CONFECTIONERY: 0 };
   const divFallbackAchiv = { BAKERY: 0, BISCUITS: 0, CONFECTIONERY: 0 };
   for (const r of (bd.targetRows || [])) {
-    if (!dsrMatches(r.dsr, myDsr)) continue;
+    if (!matchesSelectedDsr(r.dsr)) continue;
     const rawDiv = brandDivMap[String(r.brand || '').trim().toUpperCase()] || r.division || '';
     const div = normDivKey(rawDiv, r.brand);
     const t = Number(r.mtdTarget ?? r.targetCtn ?? r.target ?? 0) || 0;
@@ -780,7 +898,7 @@ function renderDsrDashboard() {
   const uniqueShopSet = new Set();
   const divAchiv = { BAKERY: 0, BISCUITS: 0, CONFECTIONERY: 0 };
   for (const r of salesDumpRows) {
-    if (!dsrMatches(r.dsr, myDsr)) continue;
+    if (!matchesSelectedDsr(r.dsr)) continue;
     dumpRowCount++;
     const qty = Number(r.qtyCtn || 0) || 0;
     dumpAchiv += qty;
@@ -810,7 +928,7 @@ function renderDsrDashboard() {
   let yestRtg = 0;
   let yestOrd = 0;
   for (const r of (bd.orderExeRows || [])) {
-    if (!dsrMatches(r.dsr, myDsr)) continue;
+    if (!matchesSelectedDsr(r.dsr)) continue;
     if (todayExeDate && r.dates?.[todayExeDate]) {
       todayBooking += Number(r.dates[todayExeDate].ordered || 0) || 0;
     }
@@ -824,8 +942,16 @@ function renderDsrDashboard() {
   // Fallback for todayBooking if orderExeRows wasn't loaded
   if (todayBooking === 0 && (bd.bookingRows || []).length) {
     for (const r of bd.bookingRows) {
-      if (dsrMatches(r.dsr, myDsr)) todayBooking += Number(r.ctn ?? r.qtyCtn ?? 0) || 0;
+      if (matchesSelectedDsr(r.dsr)) todayBooking += Number(r.ctn ?? r.qtyCtn ?? 0) || 0;
     }
+  }
+
+  // Update header sublabel for team roles
+  if (isTeamRole()) {
+    const sel = state.selectedDsr || 'ALL';
+    $('hdrSub').textContent = sel === 'ALL'
+      ? (state.session.role === 'tsm' ? `All Setup (${getAllowedDsrs().length} DSRs)` : `Assigned Team (${getAllowedDsrs().length} DSRs)`)
+      : sel;
   }
 
   // Paint Leaderboard Scorecard KPIs
@@ -884,10 +1010,10 @@ function getZeroContext() {
   const activeByBrand = new Map(); // brandUpper -> Set(pop)
 
   for (const r of (bd.targetRows || [])) {
-    if (r.brand && dsrMatches(r.dsr, myDsr)) allBrands.add(String(r.brand).trim());
+    if (r.brand && matchesSelectedDsr(r.dsr)) allBrands.add(String(r.brand).trim());
   }
   for (const r of (bd.salesDumpRows || [])) {
-    if (!dsrMatches(r.dsr, myDsr)) continue;
+    if (!matchesSelectedDsr(r.dsr)) continue;
     const b = String(r.brand || '').trim();
     if (b) allBrands.add(b);
     if ((Number(r.qtyCtn) || 0) <= 0) continue;
@@ -903,7 +1029,7 @@ function getZeroContext() {
   // Keep today's S&D Cash Memo bills separate so Zero list matches Desktop "Zero Purchase" 100%
   const todayBilledSet = new Set();
   for (const r of (state.cloud?.cashMemoStore?.rows || [])) {
-    if (!dsrMatches(r.dsr, myDsr)) continue;
+    if (!matchesSelectedDsr(r.dsr)) continue;
     const pc = stdPop(r.popCode);
     if (pc) todayBilledSet.add(pc);
   }
@@ -912,7 +1038,7 @@ function getZeroContext() {
   const seen = new Set();
   const outlets = [];
   for (const r of (bd.outletRows || [])) {
-    if (!dsrMatches(r.dsr, myDsr)) continue;
+    if (!matchesSelectedDsr(r.dsr)) continue;
     const pc = stdPop(r.popCode || r.popLongCode || '');
     if (!pc || seen.has(pc)) continue;
     seen.add(pc);
@@ -988,7 +1114,7 @@ function renderKpiTab() {
   // Covered outlets
   const coveredSet = new Set();
   for (const r of (bd.outletRows || [])) {
-    if (dsrMatches(r.dsr, myDsr) && (r.popCode || r.popLongCode)) {
+    if (matchesSelectedDsr(r.dsr) && (r.popCode || r.popLongCode)) {
       coveredSet.add(stdPop(r.popCode || r.popLongCode));
     }
   }
@@ -1003,7 +1129,7 @@ function renderKpiTab() {
   const matchesDiv = (r) => divFilter === 'ALL' || normDivKey(r.division, r.brand) === divFilter;
 
   for (const r of salesDumpRows) {
-    if (!dsrMatches(r.dsr, myDsr)) continue;
+    if (!matchesSelectedDsr(r.dsr)) continue;
     if (!r.pop || (Number(r.qtyCtn) || 0) <= 0) continue;
     if (!matchesDiv(r)) continue;
     const cleanCode = stdPop(r.pop);
@@ -1021,7 +1147,7 @@ function renderKpiTab() {
   const lmSkuLineSet = new Set();
   let lmRawLines = 0;
   for (const r of lmSalesDumpRows) {
-    if (!dsrMatches(r.dsr, myDsr)) continue;
+    if (!matchesSelectedDsr(r.dsr)) continue;
     if (!r.pop || (Number(r.qtyCtn) || 0) <= 0) continue;
     if (!matchesDiv(r)) continue;
     const cleanCode = stdPop(r.pop);
@@ -1236,7 +1362,12 @@ function getMyMessages() {
   const list = Object.entries(state.messages || {}).map(([k, v]) => ({ key: k, ...v }));
   return list
     .filter((m) => {
-      if (state.session.role === 'admin') return true;
+      if (state.session.role === 'admin' || state.session.role === 'tsm') return true;
+      if (state.session.role === 'tse') {
+        const assigned = getAllowedDsrs();
+        const fromAssigned = assigned.some((d) => dsrMatches(m.fromName || m.fromId, d));
+        return m.to === 'ALL' || norm(m.to) === norm(myId) || norm(m.fromId) === norm(myId) || fromAssigned;
+      }
       return m.to === 'ALL' || norm(m.to) === norm(myId) || norm(m.fromId) === norm(myId);
     })
     .sort((a, b) => (b.ts || 0) - (a.ts || 0));
@@ -1363,6 +1494,7 @@ function renderActiveView() {
   if (state.session.role === 'admin') {
     renderAdmin();
   } else {
+    syncDsrDropdowns();
     renderDsrDashboard();
     renderZeroShops();
     renderKpiTab();
@@ -1384,6 +1516,7 @@ function enterApp(session) {
     $('adminNav').classList.remove('hidden');
     switchTab('admin-ids');
   } else {
+    state.selectedDsr = 'ALL';
     $('hdrTitle').textContent = session.id;
     $('hdrSub').textContent = session.dsrName;
     $('adminNav').classList.add('hidden');
@@ -1411,15 +1544,46 @@ async function handleLogin() {
     const cloudPin = String(state.cloud?.portalsPin || '').trim();
     const adminPin = (cloudPin && cloudPin !== '3269') ? cloudPin : DEFAULT_ADMIN_PIN;
 
+    const accounts = (await fbGet('dsr_app/accounts').catch(() => null)) || state.accounts || {};
+    state.accounts = accounts;
+
     if (id === 'ADMIN') {
       if (pin === adminPin || pin === DEFAULT_ADMIN_PIN) {
-        enterApp({ role: 'admin', id: 'ADMIN', dsrName: 'Admin / TSM' });
+        enterApp({ role: 'admin', id: 'ADMIN', dsrName: 'Admin Panel' });
         return;
       }
       throw new Error('Admin PIN ghalat hai.');
     }
 
-    const accounts = (await fbGet('dsr_app/accounts')) || {};
+    // TSM DANISH (All Setup report + DSR dropdown)
+    if (id === 'TSM DANISH' || id === 'DANISH RAIS' || id === 'DANISH' || id === 'TSM') {
+      const custom = accounts['TSM DANISH'] || accounts[id];
+      const expectedPin = custom?.pin ? String(custom.pin).trim() : adminPin;
+      if (pin === expectedPin || pin === DEFAULT_ADMIN_PIN) {
+        enterApp({ role: 'tsm', id: 'TSM DANISH', dsrName: 'TSM Danish Rais (All Setup)' });
+        return;
+      }
+      throw new Error('TSM Danish ka PIN ghalat hai.');
+    }
+
+    // TSE ASAD & TSE WAQAS (Assigned DSRs + Team report + DSR dropdown)
+    const tseMatch = (id.includes('ASAD')) ? 'TSE ASAD' : (id.includes('WAQAS') ? 'TSE WAQAS' : null);
+    if (tseMatch) {
+      const cfg = TSE_DEFAULT_ROSTER[tseMatch];
+      const custom = accounts[tseMatch] || accounts[id];
+      const expectedPin = custom?.pin ? String(custom.pin).trim() : cfg.pin;
+      if (pin === expectedPin) {
+        enterApp({
+          role: 'tse',
+          id: tseMatch,
+          matchKey: cfg.matchKey,
+          dsrName: cfg.label,
+          assignedDsrs: cfg.dsrs
+        });
+        return;
+      }
+      throw new Error(`${tseMatch} ka PIN ghalat hai.`);
+    }
     state.accounts = accounts;
     let matchedId = id;
     let acc = accounts[id];
@@ -1466,6 +1630,16 @@ $('zeroSearch').addEventListener('input', renderZeroShops);
 $('zeroSectionFilter').addEventListener('change', renderZeroShops);
 $('zeroBrandFilter').addEventListener('change', renderZeroShops);
 $('kpiDivFilter').addEventListener('change', renderKpiTab);
+['homeDsrFilter', 'zeroDsrFilter', 'kpiDsrFilter'].forEach((sid) => {
+  const el = $(sid);
+  if (el) el.addEventListener('change', () => {
+    state.selectedDsr = el.value || 'ALL';
+    syncDsrDropdowns();
+    renderDsrDashboard();
+    renderZeroShops();
+    renderKpiTab();
+  });
+});
 $('stockSearch').addEventListener('input', renderStockTab);
 
 document.querySelectorAll('[data-quick]').forEach((btn) => {
