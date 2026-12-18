@@ -1,4 +1,4 @@
-const CACHE = 'mayfair-dsr-v18';
+const CACHE = 'mayfair-dsr-v19';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -14,14 +14,19 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const url = e.request.url;
-  if (url.includes('firebasedatabase.app')) return; // always live for Firebase
+  if (url.includes('firebasedatabase.app')) return;
   e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, clone)).catch(() => {});
+    caches.match(e.request).then((cached) => {
+      if (cached) {
+        fetch(e.request).then((res) => {
+          if (res && res.ok) caches.open(CACHE).then((c) => c.put(e.request, res.clone()));
+        }).catch(() => {});
+        return cached;
+      }
+      return fetch(e.request).then((res) => {
+        if (res && res.ok) caches.open(CACHE).then((c) => c.put(e.request, res.clone()));
         return res;
-      })
-      .catch(() => caches.match(e.request))
+      }).catch(() => caches.match('./index.html'));
+    })
   );
 });

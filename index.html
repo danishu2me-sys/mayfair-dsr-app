@@ -154,6 +154,100 @@
     font-size: 12.5px; font-weight: 700; z-index: 50; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
   }
   .sync-bar { font-size: 11px; color: var(--muted); text-align: center; margin-bottom: 10px; }
+
+  /* Price List Tab (scoped to #view-price) */
+  #view-price .ps-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff; border-radius: 14px; padding: 11px 13px; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  #view-price .ps-hero h3 { font-size: 14px; font-weight: 800; margin: 0; }
+  #view-price .ps-hero-sub { font-size: 10.5px; color: #cbd5e1; margin-top: 2px; }
+  #view-price .ps-sync-pill {
+    font-size: 10px; font-weight: 700; background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22); color: #e0f2fe; padding: 4px 8px;
+    border-radius: 999px; white-space: nowrap;
+  }
+  #view-price .ps-div-pills { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; }
+  #view-price .ps-div-pill {
+    border: 1px solid #e2e8f0; background: #f8fafc; color: #334155;
+    font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+    cursor: pointer; white-space: nowrap;
+  }
+  #view-price .ps-div-pill.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  #view-price .ps-search {
+    width: 100%; height: 38px; border: 1px solid #cbd5e1; border-radius: 10px;
+    padding: 0 11px; font-size: 13px; background: #f8fafc; color: #0f172a;
+    outline: none; margin-bottom: 8px;
+  }
+  #view-price .ps-nav-row { display: flex; gap: 6px; align-items: center; }
+  #view-price .ps-trigger {
+    flex: 1; min-width: 0; height: 40px; border: 1.5px solid #1e3a8a; border-radius: 10px;
+    padding: 0 10px; font-size: 12px; font-weight: 700; background: #fff; color: #0f172a;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; text-align: left;
+  }
+  #view-price .ps-trigger-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #view-price .ps-step {
+    height: 40px; width: 38px; border: 1px solid #cbd5e1; border-radius: 10px;
+    background: #f8fafc; color: #0f172a; font-size: 14px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+  }
+  #view-price .ps-menu {
+    display: none; margin-top: 6px; max-height: 260px; overflow-y: auto;
+    border: 1px solid #cbd5e1; border-radius: 12px; background: #fff;
+    box-shadow: 0 10px 24px rgba(15,23,42,0.14);
+  }
+  #view-price .ps-menu.open { display: block; }
+  #view-price .ps-menu-grp {
+    position: sticky; top: 0; background: #f1f5f9; color: #334155;
+    font-size: 10px; font-weight: 800; padding: 5px 10px; border-bottom: 1px solid #e2e8f0;
+    text-transform: uppercase;
+  }
+  #view-price .ps-menu-item {
+    display: flex; align-items: center; gap: 8px; width: 100%; border: none;
+    border-bottom: 1px solid #f1f5f9; background: #fff; padding: 8px 10px;
+    text-align: left; cursor: pointer; font-size: 12px; color: #0f172a;
+  }
+  #view-price .ps-menu-item.active { background: #dbeafe; font-weight: 800; }
+  #view-price .ps-menu-code {
+    background: #1e293b; color: #fff; font-size: 10px; font-weight: 800;
+    padding: 2px 6px; border-radius: 6px; flex-shrink: 0;
+  }
+  #view-price .ps-menu-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  #view-price .ps-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  #view-price .ps-kpi-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 6px 4px; text-align: center;
+  }
+  #view-price .ps-kpi-lbl { font-size: 9px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+  #view-price .ps-kpi-val { font-size: 12.5px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+  #view-price .ps-scheme-row { display: flex; gap: 6px; margin-top: 8px; }
+  #view-price .ps-scheme-pill {
+    flex: 1; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+    border-radius: 8px; padding: 5px 6px; font-size: 11px; font-weight: 700; text-align: center;
+  }
+  #view-price .ps-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  #view-price .ps-col { border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0; background: #fff; }
+  #view-price .ps-col.nf { border-color: #fecaca; background: #fff5f5; }
+  #view-price .ps-col.f { border-color: #bbf7d0; background: #f0fdf4; }
+  #view-price .ps-col-h { padding: 7px 6px; text-align: center; color: #fff; }
+  #view-price .ps-col.nf .ps-col-h { background: #b91c1c; }
+  #view-price .ps-col.f .ps-col-h { background: #15803d; }
+  #view-price .ps-list { padding: 7px; display: flex; flex-direction: column; gap: 6px; }
+  #view-price .ps-rate { background: #fff; border: 1px solid rgba(15,23,42,0.08); border-radius: 10px; padding: 7px 8px; }
+  #view-price .ps-rate.ws { border-width: 1.5px; }
+  #view-price .ps-col.nf .ps-rate.ws { border-color: #f59e0b; background: #fffbeb; }
+  #view-price .ps-col.f .ps-rate.ws { border-color: #2563eb; background: #eff6ff; }
+  #view-price .ps-rate-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  #view-price .ps-tag { font-size: 10px; font-weight: 800; color: #334155; }
+  #view-price .ps-m { font-size: 9.5px; font-weight: 800; padding: 2px 5px; border-radius: 999px; }
+  #view-price .ps-col.nf .ps-m { background: #fee2e2; color: #991b1b; }
+  #view-price .ps-col.f .ps-m { background: #dcfce7; color: #166534; }
+  #view-price .ps-val { font-size: 16.5px; font-weight: 900; color: #0f172a; margin-top: 2px; }
+  #view-price .ps-val span { font-size: 10px; font-weight: 700; color: #64748b; margin-right: 2px; }
+  #view-price .ps-diff {
+    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 10px;
+    padding: 8px 10px; font-size: 12px; font-weight: 800; text-align: center; margin-bottom: 8px;
+  }
+
 </style>
 </head>
 <body>
@@ -171,7 +265,7 @@
     <div id="loginError" class="err-box hidden"></div>
     <div class="field">
       <label for="loginId">DSR / TSE / TSM Name</label>
-      <input id="loginId" type="text" placeholder="Maslan: Qasim, TSE Asad, TSE Waqas, TSM Danish" autocapitalize="words" autocomplete="username" />
+      <input id="loginId" type="text" placeholder="Maslan: Qasim ya TSM" autocapitalize="words" autocomplete="username" />
     </div>
     <div class="field">
       <label for="loginPin">4-Digit PIN</label>
@@ -544,24 +638,87 @@
       </div>
     </section>
 
-    <!-- DSR TAB 4: PAIGHAM -->
-    <section id="view-msgs" class="tab-view hidden">
-      <div class="card">
-        <div class="card-title">💬 TSM Ko Report / Paigham Bhejein</div>
-        <div class="quick-row" style="margin-top:0;margin-bottom:8px;">
-          <button type="button" class="chip-btn" data-quick="Aaj ki booking start kar di hai ✅">Booking Start</button>
-          <button type="button" class="chip-btn" data-quick="Stock short hone ki wajah se order kam laga hai">Stock Short</button>
-          <button type="button" class="chip-btn" data-quick="Market mein dukanain band thin">Dukan Band</button>
-          <button type="button" class="chip-btn" data-quick="Rate / Discount issue aa raha hai, call karein">Rate Issue</button>
+    <!-- DSR TAB: PRICE LIST (AUTO-SYNCED WITH PC APP) -->
+    <section id="view-price" class="tab-view hidden">
+      <div class="ps-hero">
+        <div>
+          <h3>💰 MAYFAIR PRICE FINDER</h3>
+          <div class="ps-hero-sub">Rehman Enterprises BR2 — Karachi</div>
         </div>
-        <div class="field" style="margin-bottom:8px;">
-          <textarea id="dsrMsgText" rows="2" placeholder="Write your message..."></textarea>
-        </div>
-        <button id="btnDsrSendMsg" class="btn btn-green btn-block" type="button">📩 Send Message</button>
+        <div id="psUpdatedPill" class="ps-sync-pill">18-Dec-2026, 06:27 pm</div>
       </div>
-      <div class="card">
-        <div class="card-title"><span>📨 Messages &amp; Notice Board</span><button id="btnClearDsrMsgs" class="btn btn-red btn-sm" type="button">🗑️ Clear Msg</button></div>
-        <div id="dsrMsgList"></div>
+
+      <div class="card" style="padding:11px;">
+        <div class="ps-div-pills" id="psDivPills">
+          <button type="button" class="ps-div-pill active" data-ps-div="ALL">ALL</button>
+          <button type="button" class="ps-div-pill" data-ps-div="BAKERY">BAKERY</button>
+          <button type="button" class="ps-div-pill" data-ps-div="BISCUITS">BISCUITS</button>
+          <button type="button" class="ps-div-pill" data-ps-div="CONFECTIONERY">CONF</button>
+        </div>
+        <input id="psSearchInput" class="ps-search" type="search" placeholder="Search SKU code ya product name..." />
+        <label style="display:block;font-size:10px;font-weight:800;text-transform:uppercase;color:#64748b;margin-bottom:4px;">Select SKU (<span id="psCountLbl">0</span> items)</label>
+        <div class="ps-nav-row">
+          <button type="button" class="ps-step" id="psBtnPrev">&#9664;</button>
+          <button type="button" class="ps-trigger" id="psTrigger">
+            <span class="ps-trigger-txt" id="psTriggerTxt">Select SKU...</span>
+            <span style="font-size:11px;color:#1e3a8a;">&#9660;</span>
+          </button>
+          <button type="button" class="ps-step" id="psBtnNext">&#9654;</button>
+        </div>
+        <div class="ps-menu" id="psMenu"></div>
+      </div>
+
+      <div class="card" style="padding:11px;">
+        <div style="margin-bottom:8px;">
+          <span id="psSkuCode" style="display:inline-block;background:#1e293b;color:#fff;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:6px;margin-bottom:3px;">SKU --</span>
+          <div id="psSkuGrp" style="font-size:10.5px;color:#64748b;font-weight:600;">--</div>
+          <div id="psSkuDesc" style="font-size:13.5px;font-weight:800;color:#0f172a;margin-top:2px;">Select a SKU</div>
+        </div>
+        <div class="ps-kpi-grid">
+          <div class="ps-kpi-box"><div class="ps-kpi-lbl">Unit MRP</div><div class="ps-kpi-val" id="psUnitMrp">0.00</div></div>
+          <div class="ps-kpi-box"><div class="ps-kpi-lbl">Pack Pcs</div><div class="ps-kpi-val" id="psPackPcs">0</div></div>
+          <div class="ps-kpi-box"><div class="ps-kpi-lbl">Box MRP</div><div class="ps-kpi-val" id="psBoxMrp">0.00</div></div>
+          <div class="ps-kpi-box"><div class="ps-kpi-lbl">Base TP</div><div class="ps-kpi-val" id="psBaseTp">0.00</div></div>
+        </div>
+        <div class="ps-scheme-row">
+          <div class="ps-scheme-pill">Retail Scheme: Rs. <span id="psRetSch">0.00</span></div>
+          <div class="ps-scheme-pill">WS Scheme: Rs. <span id="psWsSch">0.00</span></div>
+        </div>
+      </div>
+
+      <div class="ps-cmp">
+        <div class="ps-col nf">
+          <div class="ps-col-h">
+            <div style="font-size:12px;font-weight:900;">NON-FILER</div>
+            <div style="font-size:9.5px;opacity:0.9;">2.5% Adv. Tax</div>
+          </div>
+          <div class="ps-list">
+            <div class="ps-rate"><div class="ps-rate-top"><span class="ps-tag">RET 3%</span><span class="ps-m" id="psMNf3">0%</span></div><div class="ps-val"><span>Rs.</span><b id="psRNf3">0.00</b></div></div>
+            <div class="ps-rate"><div class="ps-rate-top"><span class="ps-tag">RET 4%</span><span class="ps-m" id="psMNf4">0%</span></div><div class="ps-val"><span>Rs.</span><b id="psRNf4">0.00</b></div></div>
+            <div class="ps-rate"><div class="ps-rate-top"><span class="ps-tag">RET 5%</span><span class="ps-m" id="psMNf5">0%</span></div><div class="ps-val"><span>Rs.</span><b id="psRNf5">0.00</b></div></div>
+            <div class="ps-rate ws"><div class="ps-rate-top"><span class="ps-tag">WS 7% NET</span><span class="ps-m" id="psMNf7">0%</span></div><div class="ps-val"><span>Rs.</span><b id="psRNf7">0.00</b></div></div>
+          </div>
+        </div>
+        <div class="ps-col f">
+          <div class="ps-col-h">
+            <div style="font-size:12px;font-weight:900;">FILER</div>
+            <div style="font-size:9.5px;opacity:0.9;">0.5% Adv. Tax</div>
+          </div>
+          <div class="ps-list">
+            <div class="ps-rate"><div class="ps-rate-top"><span class="ps-tag">RET 3%</span><span class="ps-m" id="psMF3">0%</span></div><div class="ps-val"><span>Rs.</span><b id="psRF3">0.00</b></div></div>
+            <div class="ps-rate"><div class="ps-rate-top"><span class="ps-tag">RET 4%</span><span class="ps-m" id="psMF4">0%</span></div><div class="ps-val"><span>Rs.</span><b id="psRF4">0.00</b></div></div>
+            <div class="ps-rate"><div class="ps-rate-top"><span class="ps-tag">RET 5%</span><span class="ps-m" id="psMF5">0%</span></div><div class="ps-val"><span>Rs.</span><b id="psRF5">0.00</b></div></div>
+            <div class="ps-rate ws"><div class="ps-rate-top"><span class="ps-tag">WS 7% NET</span><span class="ps-m" id="psMF7">0%</span></div><div class="ps-val"><span>Rs.</span><b id="psRF7">0.00</b></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:11px;">
+        <div class="ps-diff">Filer WS Savings: Rs. <span id="psWsDiff">0.00</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-green btn-sm" id="psBtnCopyTxt" style="padding:10px 8px;font-size:12px;">📋 Copy Text</button>
+          <button type="button" class="btn btn-primary btn-sm" id="psBtnCopyImg" style="padding:10px 8px;font-size:12px;background:#0369a1;">📷 Share Image</button>
+        </div>
       </div>
     </section>
 
@@ -623,7 +780,7 @@
     <button class="nav-btn" data-tab="kpi" type="button"><span class="nav-ico">📈</span><span>KPI Report</span></button>
     <button id="navPlanBtn" class="nav-btn hidden" data-tab="plan" type="button"><span class="nav-ico">📋</span><span>Plan</span></button>
     <button class="nav-btn" data-tab="stock" type="button"><span class="nav-ico">📦</span><span>Stock</span></button>
-    <button class="nav-btn" data-tab="msgs" type="button"><span class="nav-ico">💬</span><span>Messages</span></button>
+    <button class="nav-btn" data-tab="price" type="button"><span class="nav-ico">💰</span><span>Price</span></button>
   </nav>
 
   <nav id="adminNav" class="bottom-nav hidden">
@@ -874,40 +1031,56 @@ async function fetchFullCloudState(forceRefresh = false) {
 }
 
 async function syncAll(forceRefresh = false) {
-  // Instant render from cache while checking Firebase in background
+  // 1. Always render saved offline data INSTANTLY (<50ms)
+  if (!state.cloud) loadCache();
+window.addEventListener('online', () => { if (state.session) syncAll(false); });
   if (state.cloud?.bookingData) {
     extractAllDsrs();
-    renderActiveView();
+    ensureFastDsrIndex();
+    renderActiveTabOnly();
     const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-    $('syncBar').textContent = `⚡ Fast Loaded (${cachedTs}) • Checking live...`;
+    if (navigator.onLine === false) {
+      $('syncBar').textContent = `📦 Offline — Saved Data (${cachedTs})`;
+      return;
+    }
+    $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
   } else {
-    $('syncBar').textContent = '🔄 Live data update ho raha hai...';
+    if (navigator.onLine === false) {
+      $('syncBar').textContent = '⚠️ Offline — pehli dafa internet se sync karein';
+      renderActiveTabOnly();
+      return;
+    }
+    $('syncBar').textContent = '🔄 Live data load ho raha hai...';
   }
+
+  // 2. If internet connected, silently check if Firebase has newer data
   try {
-    const [cloud, accounts, messages] = await Promise.all([
+    const [cloud, accounts] = await Promise.all([
       fetchFullCloudState(forceRefresh),
-      fbGet('dsr_app/accounts'),
-      fbGet('dsr_app/messages')
+      fbGet('dsr_app/accounts').catch(() => null)
     ]);
     const changed = cloud && cloud !== state.cloud;
     if (cloud) state.cloud = cloud;
-    state.accounts = accounts && typeof accounts === 'object' ? accounts : {};
-    state.messages = messages && typeof messages === 'object' ? messages : {};
-    if (changed) saveCache();
-    extractAllDsrs();
+    if (accounts && typeof accounts === 'object') state.accounts = accounts;
+    if (changed) {
+      _metricsCacheKey = null;
+      saveCache();
+      extractAllDsrs();
+      ensureFastDsrIndex();
+      renderActiveTabOnly();
+    }
     const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
     const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
     $('syncBar').textContent = `✅ Connected • ${ts} • (${tgtCount} targets)`;
   } catch (err) {
-    console.warn('Sync error:', err);
-    if (!state.cloud) loadCache();
-    extractAllDsrs();
-    $('syncBar').textContent = '⚠️ Offline — aakhri saved data dikh raha hai';
+    console.warn('Sync offline/skipped:', err);
+    const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
+    $('syncBar').textContent = `📦 Offline — Saved Data (${cachedTs})`;
   }
-  renderActiveView();
 }
 
 function switchTab(tab) {
+  state.activeTab = tab;
   document.querySelectorAll('.tab-view').forEach((el) => el.classList.add('hidden'));
   const target = $(`view-${tab}`);
   if (target) target.classList.remove('hidden');
@@ -916,6 +1089,22 @@ function switchTab(tab) {
   });
   const mainEl = document.querySelector('main.container');
   if (mainEl) mainEl.scrollTop = 0;
+  renderActiveTabOnly();
+}
+
+function renderActiveTabOnly() {
+  if (!state.session) return;
+  if (state.session.role === 'admin') {
+    renderAdmin();
+    return;
+  }
+  const tab = state.activeTab || 'home';
+  if (tab === 'home') { syncDsrDropdowns(); renderDsrDashboard(); renderTeamSummaryAndPlan(); }
+  else if (tab === 'zero') { syncDsrDropdowns(); renderZeroShops(); }
+  else if (tab === 'kpi') { syncDsrDropdowns(); renderKpiTab(); }
+  else if (tab === 'plan') { renderTodayPlanSms(); }
+  else if (tab === 'stock') { renderStockTab(); }
+  else if (tab === 'price') { renderPriceTab(); }
 }
 
 function dsrMatches(rowDsr, targetDsr) {
@@ -1665,7 +1854,86 @@ function renderAdmin() {
 }
 
 
+
+let _metricsCacheKey = null;
+let _dsrAggMap = new Map();
+
+function ensureFastDsrIndex() {
+  const bd = state.cloud?.bookingData || {};
+  const settings = state.cloud?.settings || { workingDays: 26, dayPassed: 14 };
+  const stamp = `${state.cloud?.meta?.updatedAt || ''}|${(bd.salesDumpRows || []).length}|${(bd.targetRows || []).length}|${settings.workingDays}|${settings.dayPassed}`;
+  if (_metricsCacheKey === stamp && _dsrAggMap.size > 0) return;
+
+  _metricsCacheKey = stamp;
+  _dsrAggMap = new Map();
+  const getBucket = (rawDsr) => {
+    const cd = canonicalDsr(rawDsr);
+    if (!cd) return null;
+    let b = _dsrAggMap.get(cd);
+    if (!b) {
+      b = { target: 0, fallbackAch: 0, dumpAch: 0, dumpCnt: 0, todayBooking: 0 };
+      _dsrAggMap.set(cd, b);
+    }
+    return b;
+  };
+  for (const r of (bd.targetRows || [])) {
+    const b = getBucket(r.dsr);
+    if (!b) continue;
+    b.target += Number(r.mtdTarget ?? r.targetCtn ?? r.target ?? 0) || 0;
+    b.fallbackAch += Number(r.mtdSales ?? r.achivCtn ?? r.mtdCtn ?? 0) || 0;
+  }
+  for (const r of (bd.salesDumpRows || [])) {
+    const b = getBucket(r.dsr);
+    if (!b) continue;
+    b.dumpCnt++;
+    b.dumpAch += Number(r.qtyCtn || 0) || 0;
+  }
+  const exeDates = new Set();
+  for (const r of (bd.orderExeRows || [])) {
+    for (const dt of Object.keys(r.dates || {})) exeDates.add(dt);
+  }
+  const sortedDates = Array.from(exeDates).sort();
+  const latestDt = sortedDates.length ? sortedDates[sortedDates.length - 1] : null;
+  for (const r of (bd.orderExeRows || [])) {
+    const b = getBucket(r.dsr);
+    if (!b) continue;
+    if (latestDt && r.dates?.[latestDt]) b.todayBooking += Number(r.dates[latestDt].ordered || 0) || 0;
+  }
+  if ((bd.bookingRows || []).length) {
+    const brAgg = new Map();
+    for (const r of bd.bookingRows) {
+      const cd = canonicalDsr(r.dsr);
+      if (cd) brAgg.set(cd, (brAgg.get(cd) || 0) + (Number(r.ctn ?? r.qtyCtn ?? 0) || 0));
+    }
+    brAgg.forEach((val, cd) => {
+      const b = _dsrAggMap.get(cd);
+      if (b && b.todayBooking === 0) b.todayBooking = val;
+    });
+  }
+}
+
 function computeDsrMetrics(dsrName) {
+  ensureFastDsrIndex();
+  const settings = state.cloud?.settings || { workingDays: 26, dayPassed: 14 };
+  const totalDays = Math.max(1, Number(settings.workingDays) || 26);
+  const daysPassed = Math.max(0, Number(settings.dayPassed) || 1);
+  const daysLeft = Math.max(0, totalDays - daysPassed);
+  const timeGone = totalDays > 0 ? (daysPassed / totalDays) : 0;
+
+  const cd = canonicalDsr(dsrName);
+  const b = _dsrAggMap.get(cd) || { target: 0, fallbackAch: 0, dumpAch: 0, dumpCnt: 0, todayBooking: 0 };
+  const target = b.target;
+  const ach = b.dumpCnt > 0 ? b.dumpAch : b.fallbackAch;
+  const achPct = target > 0 ? (ach / target) * 100 : 0;
+  const mtdPct = timeGone > 0 ? (achPct / (timeGone * 100)) * 100 : 0;
+  const btg = target - ach;
+  const rpd = daysLeft > 0 ? (btg / daysLeft) : 0;
+  const isWs = norm(dsrName).includes('-WS-') || norm(dsrName).endsWith('(G)');
+  const todayPlan = Math.max(0, Math.round(rpd * 1.05));
+  return { dsrName, target, ach, achPct, mtdPct, btg, rpd, todayBooking: b.todayBooking, todayPlan, isWs };
+}
+
+function _unused_old_computeDsrMetrics(dsrName) {
   const bd = state.cloud?.bookingData || {};
   const settings = state.cloud?.settings || { workingDays: 26, dayPassed: 14 };
   const totalDays = Math.max(1, Number(settings.workingDays) || 26);
@@ -2110,6 +2378,226 @@ function renderTodayPlanSms() {
   if ($('tpSms5Text')) $('tpSms5Text').value = sms5Lines.join('\n').trim();
 }
 
+
+const PS_EMBEDDED_DATA = [{"div":"BAKERY","divTitle":"1. BAKERY DIVISION","bg":"#e3f2fd","fg":"#0d47a1","group":"Mayfair Hearts Group","sku":"183","desc":"MAYFAIR HEARTS RS.10 (1X24X12)","wt":"10.0G","retTO":2.46,"wsTO":2.46,"displayTP":228.48,"invTPExcl":187.35,"fixedGst":31.6,"isBakery":true,"customUnitMRP":0,"customPackPcs":0},{"div":"BAKERY","divTitle":"1. BAKERY DIVISION","bg":"#e3f2fd","fg":"#0d47a1","group":"Mayfair Hearts Group","sku":"342","desc":"MAYFAIR HEARTS RS.20 (2X12X12)","wt":"11.0G","retTO":2.46,"wsTO":2.46,"displayTP":228.6,"invTPExcl":187.35,"fixedGst":31.6,"isBakery":true,"customUnitMRP":0,"customPackPcs":0},{"div":"BAKERY","divTitle":"1. BAKERY DIVISION","bg":"#e3f2fd","fg":"#0d47a1","group":"Mayfair Hearts Group","sku":"403","desc":"MAYFAIR HEARTS RS. 50 (6X12X12)","wt":"7.0G","retTO":0,"wsTO":0,"displayTP":571.43,"invTPExcl":468.38,"fixedGst":79.04,"isBakery":true,"customUnitMRP":0,"customPackPcs":0},{"div":"BAKERY","divTitle":"1. BAKERY DIVISION","bg":"#e3f2fd","fg":"#0d47a1","group":"Mayfair Delight & Baked Croissant Group","sku":"404","desc":"MAYFAIR DELIGHT (CHOCO) RS.50 (1X6X12)","wt":"38.0G","retTO":0,"wsTO":0,"displayTP":285.6,"invTPExcl":234.19,"fixedGst":40.04,"isBakery":true,"customUnitMRP":0,"customPackPcs":0},{"div":"BAKERY","divTitle":"1. BAKERY DIVISION","bg":"#e3f2fd","fg":"#0d47a1","group":"Mayfair Delight & Baked Croissant Group","sku":"419","desc":"MAYFAIR DELIGHT (CINNAMON) RS.50 (1X6X12)","wt":"38.0G","retTO":0,"wsTO":0,"displayTP":285.6,"invTPExcl":234.19,"fixedGst":40.04,"isBakery":true,"customUnitMRP":0,"customPackPcs":0},{"div":"BAKERY","divTitle":"1. BAKERY DIVISION","bg":"#e3f2fd","fg":"#0d47a1","group":"Mayfair Delight & Baked Croissant Group","sku":"420","desc":"MAYFAIR DELIGHT (CHOCO) RS.100 (1X5X12)","wt":"75.0G","retTO":0,"wsTO":0,"displayTP":476.19,"invTPExcl":390.32,"fixedGst":66.35,"isBakery":true,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Mayfair Bliss (Chunk) Group (Rs. 20 & Rs. 40)","sku":"421","desc":"MAYFAIR BLISS (CHUNK) RS.20 (4X16X18)","wt":"18.0G","retTO":5,"wsTO":5,"displayTP":304.76,"invTPExcl":255.95,"fixedGst":48.81,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Mayfair Bliss (Chunk) Group (Rs. 20 & Rs. 40)","sku":"422","desc":"MAYFAIR BLISS (CHUNK) RS.40 (8X8X18)","wt":"36.0G","retTO":5,"wsTO":15,"displayTP":304.76,"invTPExcl":255.95,"fixedGst":48.81,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Mayfair A1 Group (Rs. 10, Rs. 20, Rs. 40)","sku":"395","desc":"MAYFAIR A1 SP RS.10 (4X24X18)","wt":"4.5G","retTO":5,"wsTO":5,"displayTP":228.48,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Mayfair A1 Group (Rs. 10, Rs. 20, Rs. 40)","sku":"132","desc":"MAYFAIR A1 HR RS.20 (6X12X12)","wt":"6.0G","retTO":5,"wsTO":5,"displayTP":228.6,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Mayfair A1 Group (Rs. 10, Rs. 20, Rs. 40)","sku":"335","desc":"MAYFAIR A1 JR RS.40 (12X6+2SPX12)","wt":"5.0G","retTO":5,"wsTO":15,"displayTP":228.6,"invTPExcl":188.91,"fixedGst":39.66,"isBakery":false,"customUnitMRP":40,"customPackPcs":6},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Café Group (Rs. 10, Rs. 20, Rs. 30, Rs. 40)","sku":"287","desc":"CAFE SP RS.10 (4X24X18)","wt":"5.0G","retTO":0,"wsTO":6,"displayTP":228,"invTPExcl":194.56,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Café Group (Rs. 10, Rs. 20, Rs. 30, Rs. 40)","sku":"397","desc":"CAFE SP RS.10 (4X72+2X4)","wt":"4.8G","retTO":5,"wsTO":5,"displayTP":683.76,"invTPExcl":570.88,"fixedGst":112.88,"isBakery":false,"customUnitMRP":10,"customPackPcs":72},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Café Group (Rs. 10, Rs. 20, Rs. 30, Rs. 40)","sku":"164","desc":"CAFÉ HR PILE RS.20 (8X12X12)","wt":"5.0G","retTO":3,"wsTO":3,"displayTP":228.6,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Café Group (Rs. 10, Rs. 20, Rs. 30, Rs. 40)","sku":"134","desc":"CAFE JHR RS.30 (10X8X12)","wt":"6.0G","retTO":5,"wsTO":5,"displayTP":228.56,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Café Group (Rs. 10, Rs. 20, Rs. 30, Rs. 40)","sku":"338","desc":"CAFE JR RS.40 (13X6+2SPX12)","wt":"5.0G","retTO":5,"wsTO":15,"displayTP":228.6,"invTPExcl":188.91,"fixedGst":39.66,"isBakery":false,"customUnitMRP":40,"customPackPcs":6},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Special Classic Group (Rs. 10, Rs. 20, Rs. 30, Rs. 40)","sku":"286","desc":"SPECIAL CLASSIC SP RS.10 (4X24X18)","wt":"4.5G","retTO":0,"wsTO":6,"displayTP":233.04,"invTPExcl":194.56,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Special Classic Group (Rs. 10, Rs. 20, Rs. 30, Rs. 40)","sku":"396","desc":"SPECIAL CLASSIC SP RS.10 (4X72+2X4)","wt":"4.2G","retTO":5,"wsTO":5,"displayTP":699.03,"invTPExcl":586.15,"fixedGst":112.88,"isBakery":false,"customUnitMRP":10,"customPackPcs":72},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Special Classic Group (Rs. 10, Rs. 20, Rs. 30, Rs. 40)","sku":"160","desc":"SPECIAL CLASSIC HR RS.20 (8X12X12)","wt":"5.0G","retTO":3,"wsTO":3,"displayTP":228.6,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Special Classic Group (Rs. 10, Rs. 20, Rs. 30, Rs. 40)","sku":"171","desc":"SPECIAL CLASSIC JHR RS.30 (10X8X12)","wt":"6.0G","retTO":5,"wsTO":10,"displayTP":228.56,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Special Classic Group (Rs. 10, Rs. 20, Rs. 30, Rs. 40)","sku":"333","desc":"SPECIAL CLASSIC JR RS.40 (13X6+2SPX12)","wt":"5.5G","retTO":5,"wsTO":15,"displayTP":228.6,"invTPExcl":188.91,"fixedGst":39.66,"isBakery":false,"customUnitMRP":40,"customPackPcs":6},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Special Chocolate Group (Rs. 20 & Rs. 40)","sku":"354","desc":"SPECIAL CHOCOLATE HR RS.20 (6X12X12)","wt":"6.0G","retTO":5,"wsTO":5,"displayTP":228.6,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Special Chocolate Group (Rs. 20 & Rs. 40)","sku":"384","desc":"SPECIAL CHOCOLATE HR RS.20 (4X12X12)","wt":"5.0G","retTO":5,"wsTO":10,"displayTP":228.6,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Special Chocolate Group (Rs. 20 & Rs. 40)","sku":"371","desc":"SPECIAL CHOCOLATE JR RS.40 (11X6X12)","wt":"5.0G","retTO":5,"wsTO":15,"displayTP":228.6,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Special Choco Delight Group (Rs. 20 & Rs. 40)","sku":"392","desc":"SPECIAL CHOCO DELIGHT HR RS.20 (4X12X12)","wt":"6.0G","retTO":15,"wsTO":15,"displayTP":228.6,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Special Choco Delight Group (Rs. 20 & Rs. 40)","sku":"393","desc":"SPECIAL CHOCO DELIGHT JR RS.40 (9X6X12)","wt":"6.0G","retTO":15,"wsTO":15,"displayTP":228.6,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Cremo Group (Strawberry & Chocolate)","sku":"311","desc":"CREMO STRW SP RS.10 (2X24+1X12)","wt":"8.0G","retTO":0,"wsTO":0,"displayTP":228.48,"invTPExcl":190.44,"fixedGst":38.13,"isBakery":false,"customUnitMRP":10,"customPackPcs":24},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Cremo Group (Strawberry & Chocolate)","sku":"326","desc":"CREMO STRW HR RS.20 (4X12+1SPX12)","wt":"8.0G","retTO":0,"wsTO":0,"displayTP":228.6,"invTPExcl":190.44,"fixedGst":38.13,"isBakery":false,"customUnitMRP":20,"customPackPcs":12},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Cremo Group (Strawberry & Chocolate)","sku":"360","desc":"CREMO STRAW JR RS.40 (8X6+2SPX12)","wt":"7.5G","retTO":5,"wsTO":15,"displayTP":228.6,"invTPExcl":188.91,"fixedGst":39.66,"isBakery":false,"customUnitMRP":40,"customPackPcs":6},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Cremo Group (Strawberry & Chocolate)","sku":"400","desc":"CREMO CHOCOLATE SP RS.10 (1X24X12)","wt":"8.0G","retTO":10,"wsTO":10,"displayTP":228.48,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Cremo Group (Strawberry & Chocolate)","sku":"401","desc":"CREMO CHOCOLATE HR RS.20 (2X12X12)","wt":"8.0G","retTO":10,"wsTO":10,"displayTP":228.6,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Besto Group (Rs. 10, Rs. 20, Rs. 40)","sku":"328","desc":"BESTO SP RS.10 (4X24X18)","wt":"5.0G","retTO":5,"wsTO":5,"displayTP":228.48,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Besto Group (Rs. 10, Rs. 20, Rs. 40)","sku":"382","desc":"BESTO HR RS.20 (6X12X12)","wt":"6.0G","retTO":5,"wsTO":5,"displayTP":228.6,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Besto Group (Rs. 10, Rs. 20, Rs. 40)","sku":"334","desc":"BESTO JR RS.40 (12X6+2SPX12)","wt":"5.0G","retTO":5,"wsTO":15,"displayTP":228.6,"invTPExcl":188.91,"fixedGst":39.66,"isBakery":false,"customUnitMRP":40,"customPackPcs":6},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Wow Group","sku":"379","desc":"WOW C-TELA SP RS.10 (6X24X12)","wt":"5.0G","retTO":5,"wsTO":5,"displayTP":228.48,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Wow Group","sku":"356","desc":"WOW C-TELA TP 48 PCS (3X48X24)","wt":"5.0G","retTO":3,"wsTO":3,"displayTP":228.48,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":5,"customPackPcs":48},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Wow Group","sku":"357","desc":"WOW STRAWBELLA TP 48 PCS (3X48X24)","wt":"5.0G","retTO":3,"wsTO":3,"displayTP":228.48,"invTPExcl":191.96,"fixedGst":36.61,"isBakery":false,"customUnitMRP":5,"customPackPcs":48},{"div":"BISCUITS","divTitle":"2. BISCUITS DIVISION","bg":"#fff3e0","fg":"#e65100","group":"Wow Group","sku":"369","desc":"WOW C-TELA RS.50 POUCH (24X48)","wt":"48.0G","retTO":5,"wsTO":5,"displayTP":47.6,"invTPExcl":39.99,"fixedGst":7.63,"isBakery":false,"customUnitMRP":50,"customPackPcs":1},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Frebbles Group (All Flavours)","sku":"411/414","desc":"ALL FREBBLES BOX RS.10 (24X18)","wt":"8.0G","retTO":5,"wsTO":5,"displayTP":205.13,"invTPExcl":173,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Frebbles Group (All Flavours)","sku":"412/415","desc":"ALL FREBBLES BOX RS.20 (18X18)","wt":"19.0G","retTO":5,"wsTO":5,"displayTP":307.69,"invTPExcl":259.5,"fixedGst":54.91,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Frebbles Group (All Flavours)","sku":"413/416","desc":"ALL FREBBLES TRAY RS.50 (10X12)","wt":"35.0G","retTO":10,"wsTO":10,"displayTP":427.35,"invTPExcl":360.41,"fixedGst":76.27,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Fruit Gala Group (All Flavours)","sku":"263-269","desc":"ALL FRUIT GALA RS.2 BOX (100X30)","wt":"2.6G","retTO":2,"wsTO":0,"displayTP":170.94,"invTPExcl":140.43,"fixedGst":30.51,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Fruit Gala Group (All Flavours)","sku":"351/352","desc":"ALL FRUIT GALA RS.5 JAR (50X12)","wt":"5.5G","retTO":5,"wsTO":10,"displayTP":213.68,"invTPExcl":175.54,"fixedGst":38.14,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Fruit Gala Group (All Flavours)","sku":"250-256","desc":"ALL FRUIT GALA RS.2 JAR (250X12)","wt":"2.6G","retTO":0,"wsTO":0,"displayTP":434.78,"invTPExcl":358.51,"fixedGst":76.27,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Creamers Group (All Flavours)","sku":"232/300","desc":"ALL CREAMERS RS.2 POUCH (100X30)","wt":"2.4G","retTO":2,"wsTO":2,"displayTP":170.94,"invTPExcl":140.43,"fixedGst":30.51,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Creamers Group (All Flavours)","sku":"380","desc":"CREAMERS STRW RS.5 JAR (50X12)","wt":"4.8G","retTO":9,"wsTO":9,"displayTP":217.39,"invTPExcl":179.26,"fixedGst":38.14,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Creamers Group (All Flavours)","sku":"240","desc":"CREAMERS STRW RS.2 JAR (250X12)","wt":"2.6G","retTO":0,"wsTO":0,"displayTP":427.35,"invTPExcl":351.08,"fixedGst":76.27,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Chaska Group (All Flavours)","sku":"257","desc":"ALL CHASKA RS.2 BOX (100X30)","wt":"2.6G","retTO":2,"wsTO":2,"displayTP":170.94,"invTPExcl":140.43,"fixedGst":30.51,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Chaska Group (All Flavours)","sku":"359/394","desc":"ALL CHASKA RS.5 JAR (50X12)","wt":"5.0G","retTO":5,"wsTO":10,"displayTP":213.68,"invTPExcl":175.54,"fixedGst":38.14,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Chaska Group (All Flavours)","sku":"238","desc":"ALL CHASKA RS.2 JAR (250X12)","wt":"2.6G","retTO":0,"wsTO":0,"displayTP":427.35,"invTPExcl":351.08,"fixedGst":76.27,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Frooto Group (All Flavours)","sku":"241-248","desc":"ALL FROOTO RE.1 BOX (150X40)","wt":"1.6G","retTO":0,"wsTO":0,"displayTP":131.12,"invTPExcl":108.24,"fixedGst":22.88,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Frooto Group (All Flavours)","sku":"203-206","desc":"ALL FROOTO RE.1 BAG (60X60)","wt":"1.5G","retTO":0,"wsTO":0,"displayTP":52.45,"invTPExcl":43.3,"fixedGst":9.15,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Frooto Group (All Flavours)","sku":"409","desc":"FROOTO ORANGE BAG RE.1 (150X40)","wt":"1.6G","retTO":0,"wsTO":0,"displayTP":131.12,"invTPExcl":108.24,"fixedGst":22.88,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Frooto Group (All Flavours)","sku":"407/410","desc":"FROOTO LYCHEE / PEACH BAG RE.1 (150X40)","wt":"1.6G","retTO":0,"wsTO":0,"displayTP":131.12,"invTPExcl":108.24,"fixedGst":22.88,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Frooto Group (All Flavours)","sku":"344","desc":"ALL FROOTO RS.2 BOX (100X30)","wt":"2.6G","retTO":0,"wsTO":0,"displayTP":170.94,"invTPExcl":140.43,"fixedGst":30.51,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Frooto Group (All Flavours)","sku":"387-390","desc":"ALL FROOTO RS.5 JAR (50X12)","wt":"5.0G","retTO":5,"wsTO":10,"displayTP":213.68,"invTPExcl":175.54,"fixedGst":38.14,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Frooto Group (All Flavours)","sku":"347/348","desc":"ALL FROOTO RS.2 JAR (250X12)","wt":"2.6G","retTO":0,"wsTO":0,"displayTP":427.35,"invTPExcl":351.08,"fixedGst":76.27,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Wobbly Group (All Flavours)","sku":"275-277","desc":"ALL WOBBLY RS.10 (24X18) STRW/PEACH/AMROOD","wt":"9.6G","retTO":6,"wsTO":5,"displayTP":215.27,"invTPExcl":178.66,"fixedGst":36.61,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Tiger & Mayfair Bubbles","sku":"399","desc":"TIGER BUBBLE RE.1 BOX (200X27)","wt":"1.6G","retTO":0,"wsTO":0,"displayTP":182.82,"invTPExcl":152.31,"fixedGst":30.51,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Tiger & Mayfair Bubbles","sku":"398","desc":"TIGER BIG BUBBLE RS.2 BOX (85X40)","wt":"3.1G","retTO":0,"wsTO":0,"displayTP":135.42,"invTPExcl":123.78,"fixedGst":25.93,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Tiger & Mayfair Bubbles","sku":"222","desc":"TIGER BIG BUBBLE RS.2 JAR (250X12)","wt":"3.1G","retTO":0,"wsTO":0,"displayTP":457.25,"invTPExcl":380.98,"fixedGst":76.27,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Tiger & Mayfair Bubbles","sku":"361","desc":"MAYFAIR BUBBLE RS.5 BOX (50X12)","wt":"5.5G","retTO":15,"wsTO":15,"displayTP":217.39,"invTPExcl":179.26,"fixedGst":38.14,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Eclairs, Milko Toffee & Sours","sku":"162","desc":"MAYFAIR ECLAIRS POUCH (90X12)","wt":"5.0G","retTO":0,"wsTO":0,"displayTP":396.13,"invTPExcl":327.48,"fixedGst":68.64,"isBakery":false,"customUnitMRP":5,"customPackPcs":90},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Eclairs, Milko Toffee & Sours","sku":"341","desc":"MAYFAIR ECLAIRS BAG (45X24) 5.5G","wt":"5.5G","retTO":0,"wsTO":0,"displayTP":202.7,"invTPExcl":168.38,"fixedGst":34.32,"isBakery":false,"customUnitMRP":5,"customPackPcs":45},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Eclairs, Milko Toffee & Sours","sku":"324","desc":"MILKO TOFFEE RS.5 POUCH (90X12)","wt":"5.0G","retTO":0,"wsTO":0,"displayTP":384.94,"invTPExcl":316.3,"fixedGst":68.64,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Eclairs, Milko Toffee & Sours","sku":"249","desc":"RAGING SOURS BOX RE. 1 (150X40)","wt":"1.6G","retTO":0,"wsTO":0,"displayTP":131.12,"invTPExcl":108.24,"fixedGst":22.88,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Eclairs, Milko Toffee & Sours","sku":"365","desc":"RAGING SOURS RS.2 BOX (100X30)","wt":"2.6G","retTO":0,"wsTO":0,"displayTP":170.94,"invTPExcl":140.43,"fixedGst":30.51,"isBakery":false,"customUnitMRP":0,"customPackPcs":0},{"div":"CONFECTIONERY","divTitle":"3. CONFECTIONERY DIVISION","bg":"#e8f5e9","fg":"#1b5e20","group":"Sparkl'z Group","sku":"434","desc":"SPARKL'Z MIX FLAVOURS POUCH (25X20)","wt":"3.5G","retTO":0,"wsTO":0,"displayTP":131,"invTPExcl":108.12,"fixedGst":22.88,"isBakery":false,"customUnitMRP":5,"customPackPcs":25}];
+const PS_EMBEDDED_UPDATED = "18-Dec-2026, 06:27 pm";
+let psActiveDiv = 'ALL';
+let psFiltered = [];
+let psSelIdx = 0;
+let psWired = false;
+
+function getLivePriceData() {
+  const c = state.cloud || {};
+  if (Array.isArray(c.priceStructureRows) && c.priceStructureRows.length) return c.priceStructureRows;
+  if (Array.isArray(c.priceData) && c.priceData.length) return c.priceData;
+  if (Array.isArray(c.psData) && c.psData.length) return c.psData;
+  if (Array.isArray(c.bookingData?.priceStructureRows) && c.bookingData.priceStructureRows.length) return c.bookingData.priceStructureRows;
+  return PS_EMBEDDED_DATA;
+}
+
+const psRound2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+const psFmt2 = (v) => Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const psFmtPct = (v) => Number(v || 0).toFixed(2) + '%';
+
+function psExtractUnitMRP(desc) {
+  const m = String(desc || '').toUpperCase().match(/(?:RS\.|RE\.)\s*([0-9]+(?:\.[0-9]+)?)/);
+  return m ? Number(m[1]) : 5;
+}
+function psExtractPackPcs(desc) {
+  const u = String(desc || '').toUpperCase();
+  const s = u.lastIndexOf('('), e = u.lastIndexOf(')');
+  if (s < 0 || e <= s) return 0;
+  const parts = u.slice(s + 1, e).split('X');
+  const num = (x) => { const nm = String(x || '').trim().match(/^([0-9]+(?:\.[0-9]+)?)/); return nm ? Number(nm[1]) : 0; };
+  if (parts.length >= 3) return parts[1].includes('+') ? num(parts[1].split('+')[0]) : num(parts[1]);
+  if (parts.length === 2) return num(parts[0]);
+  return 0;
+}
+function psCompute(item) {
+  const unitMrp = item.customUnitMRP > 0 ? Number(item.customUnitMRP) : psExtractUnitMRP(item.desc);
+  const packPcs = item.customPackPcs > 0 ? Number(item.customPackPcs) : psExtractPackPcs(item.desc);
+  const totalMrp = psRound2(unitMrp * packPcs);
+  const retTO = Number(item.retTO || 0), wsTO = Number(item.wsTO || 0);
+  const invTP = Number(item.invTPExcl || 0), fixedGst = Number(item.fixedGst || 0);
+  const baseTP = Number(item.displayTP || 0) > 0 ? Number(item.displayTP) : (item.isBakery ? psRound2(invTP * 1.22) : psRound2(invTP + fixedGst));
+  const calc = (disc, sch, adv) => {
+    const net = psRound2(invTP * (1 - disc)) - sch;
+    return item.isBakery ? psRound2((net * 1.22) * adv) : psRound2((net + fixedGst) * adv);
+  };
+  const nfRet3 = calc(0.03, retTO, 1.025), nfRet4 = calc(0.04, retTO, 1.025), nfRet5 = calc(0.05, retTO, 1.025), nfWs7 = calc(0.07, wsTO, 1.025);
+  const fRet3 = calc(0.03, retTO, 1.005), fRet4 = calc(0.04, retTO, 1.005), fRet5 = calc(0.05, retTO, 1.005), fWs7 = calc(0.07, wsTO, 1.005);
+  const mrg = (r) => totalMrp > 0 ? ((totalMrp - r) / totalMrp) * 100 : 0;
+  return {
+    unitMrp, packPcs, totalMrp, baseTP, retTO, wsTO,
+    nfRet3, nfRet4, nfRet5, nfWs7, nfRet3M: mrg(nfRet3), nfRet4M: mrg(nfRet4), nfRet5M: mrg(nfRet5), nfWs7M: mrg(nfWs7),
+    fRet3, fRet4, fRet5, fWs7, fRet3M: mrg(fRet3), fRet4M: mrg(fRet4), fRet5M: mrg(fRet5), fWs7M: mrg(fWs7),
+    wsDiff: psRound2(nfWs7 - fWs7)
+  };
+}
+
+function psPopulate() {
+  const data = getLivePriceData();
+  const q = ($('psSearchInput')?.value || '').trim().toLowerCase();
+  const prevSku = psFiltered[psSelIdx] ? String(psFiltered[psSelIdx].sku) : '';
+  psFiltered = data.filter((r) => {
+    if (psActiveDiv !== 'ALL' && r.div !== psActiveDiv) return false;
+    if (!q) return true;
+    return String(r.sku || '').toLowerCase().includes(q) || String(r.desc || '').toLowerCase().includes(q) || String(r.group || '').toLowerCase().includes(q);
+  });
+  if ($('psCountLbl')) $('psCountLbl').textContent = psFiltered.length;
+  const menu = $('psMenu');
+  if (!menu) return;
+  menu.innerHTML = '';
+  if (!psFiltered.length) {
+    psSelIdx = -1;
+    if ($('psTriggerTxt')) $('psTriggerTxt').textContent = 'Koi SKU nahi mila';
+    menu.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:#64748b;">Koi SKU nahi mila</div>';
+    return;
+  }
+  const fi = prevSku ? psFiltered.findIndex((r) => String(r.sku) === prevSku) : -1;
+  psSelIdx = fi >= 0 ? fi : 0;
+  let curGrp = '';
+  psFiltered.forEach((item, idx) => {
+    const gl = `${item.div} — ${item.group}`;
+    if (gl !== curGrp) {
+      curGrp = gl;
+      const g = document.createElement('div');
+      g.className = 'ps-menu-grp'; g.textContent = gl;
+      menu.appendChild(g);
+    }
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ps-menu-item' + (idx === psSelIdx ? ' active' : '');
+    b.innerHTML = `<span class="ps-menu-code">${esc(item.sku)}</span><span class="ps-menu-desc">${esc(item.desc)}</span>`;
+    b.addEventListener('click', () => {
+      psSelIdx = idx;
+      menu.classList.remove('open');
+      psRenderSku();
+    });
+    menu.appendChild(b);
+  });
+  psRenderSku();
+}
+
+function psRenderSku() {
+  const item = psFiltered[psSelIdx];
+  if (!item) return;
+  const m = psCompute(item);
+  $('psTriggerTxt').textContent = `${item.sku} — ${item.desc}`;
+  $('psSkuCode').textContent = `SKU ${item.sku}`;
+  $('psSkuGrp').textContent = `${item.div} • ${item.group}`;
+  $('psSkuDesc').textContent = item.desc;
+  $('psUnitMrp').textContent = psFmt2(m.unitMrp);
+  $('psPackPcs').textContent = Math.round(m.packPcs);
+  $('psBoxMrp').textContent = psFmt2(m.totalMrp);
+  $('psBaseTp').textContent = psFmt2(m.baseTP);
+  $('psRetSch').textContent = psFmt2(m.retTO);
+  $('psWsSch').textContent = psFmt2(m.wsTO);
+  $('psRNf3').textContent = psFmt2(m.nfRet3); $('psMNf3').textContent = psFmtPct(m.nfRet3M);
+  $('psRNf4').textContent = psFmt2(m.nfRet4); $('psMNf4').textContent = psFmtPct(m.nfRet4M);
+  $('psRNf5').textContent = psFmt2(m.nfRet5); $('psMNf5').textContent = psFmtPct(m.nfRet5M);
+  $('psRNf7').textContent = psFmt2(m.nfWs7);  $('psMNf7').textContent = psFmtPct(m.nfWs7M);
+  $('psRF3').textContent = psFmt2(m.fRet3);   $('psMF3').textContent = psFmtPct(m.fRet3M);
+  $('psRF4').textContent = psFmt2(m.fRet4);   $('psMF4').textContent = psFmtPct(m.fRet4M);
+  $('psRF5').textContent = psFmt2(m.fRet5);   $('psMF5').textContent = psFmtPct(m.fRet5M);
+  $('psRF7').textContent = psFmt2(m.fWs7);    $('psMF7').textContent = psFmtPct(m.fWs7M);
+  $('psWsDiff').textContent = psFmt2(m.wsDiff);
+}
+
+function renderPriceTab() {
+  if ($('psUpdatedPill')) {
+    const cloudUpd = state.cloud?.priceStructureUpdatedAt || state.cloud?.meta?.updatedAt;
+    $('psUpdatedPill').textContent = cloudUpd ? fmtTime(cloudUpd) : PS_EMBEDDED_UPDATED;
+  }
+  if (!psWired) {
+    psWired = true;
+    $('psTrigger')?.addEventListener('click', (e) => { e.stopPropagation(); $('psMenu')?.classList.toggle('open'); });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#view-price .ps-nav-row') && !e.target.closest('#psMenu')) $('psMenu')?.classList.remove('open');
+    });
+    $('psDivPills')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.ps-div-pill');
+      if (!btn) return;
+      psActiveDiv = btn.dataset.psDiv || 'ALL';
+      document.querySelectorAll('#psDivPills .ps-div-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      psPopulate();
+    });
+    $('psSearchInput')?.addEventListener('input', psPopulate);
+    $('psBtnPrev')?.addEventListener('click', () => { if (psSelIdx > 0) { psSelIdx--; psRenderSku(); } });
+    $('psBtnNext')?.addEventListener('click', () => { if (psSelIdx < psFiltered.length - 1) { psSelIdx++; psRenderSku(); } });
+    $('psBtnCopyTxt')?.addEventListener('click', () => {
+      const it = psFiltered[psSelIdx]; if (!it) return;
+      const m = psCompute(it);
+      const t = [
+        `*${it.sku} — ${it.desc}*`,
+        `Box MRP: Rs. ${psFmt2(m.totalMrp)} | Base TP: Rs. ${psFmt2(m.baseTP)}`,
+        `Ret. Scheme: Rs. ${psFmt2(m.retTO)} | WS Scheme: Rs. ${psFmt2(m.wsTO)}`, '',
+        '*NON-FILER (2.5% Adv. Tax)*',
+        `• Ret 3%: Rs. ${psFmt2(m.nfRet3)} (${psFmtPct(m.nfRet3M)})`,
+        `• Ret 4%: Rs. ${psFmt2(m.nfRet4)} (${psFmtPct(m.nfRet4M)})`,
+        `• Ret 5%: Rs. ${psFmt2(m.nfRet5)} (${psFmtPct(m.nfRet5M)})`,
+        `• WS 7%: Rs. ${psFmt2(m.nfWs7)} (${psFmtPct(m.nfWs7M)})`, '',
+        '*FILER (0.5% Adv. Tax)*',
+        `• Ret 3%: Rs. ${psFmt2(m.fRet3)} (${psFmtPct(m.fRet3M)})`,
+        `• Ret 4%: Rs. ${psFmt2(m.fRet4)} (${psFmtPct(m.fRet4M)})`,
+        `• Ret 5%: Rs. ${psFmt2(m.fRet5)} (${psFmtPct(m.fRet5M)})`,
+        `• WS 7%: Rs. ${psFmt2(m.fWs7)} (${psFmtPct(m.fWs7M)})`
+      ].join('\n');
+      copyTextToClipboard(t, 'Price quote');
+    });
+    $('psBtnCopyImg')?.addEventListener('click', () => {
+      const it = psFiltered[psSelIdx]; if (!it) return;
+      const m = psCompute(it);
+      const cv = document.createElement('canvas'); cv.width = 900; cv.height = 640;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#eef2f7'; ctx.fillRect(0, 0, 900, 640);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(24, 20, 852, 92);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(`SKU ${it.sku} — ${it.desc}`, 42, 58);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(`Box MRP: Rs. ${psFmt2(m.totalMrp)}  |  Base TP: Rs. ${psFmt2(m.baseTP)}  |  Ret: ${psFmt2(m.retTO)}  |  WS: ${psFmt2(m.wsTO)}`, 42, 92);
+      const drawCol = (x, title, sub, hc, bg, arr) => {
+        ctx.fillStyle = bg; ctx.fillRect(x, 130, 414, 430);
+        ctx.fillStyle = hc; ctx.fillRect(x, 130, 414, 62);
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 22px sans-serif'; ctx.fillText(title, x + 207, 160);
+        ctx.font = 'bold 14px sans-serif'; ctx.fillText(sub, x + 207, 182);
+        arr.forEach((rw, i) => {
+          const ry = 208 + i * 86;
+          ctx.fillStyle = rw.ws ? '#fffbeb' : '#fff'; ctx.fillRect(x + 14, ry, 386, 74);
+          ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(x + 14, ry, 386, 74);
+          ctx.textAlign = 'left'; ctx.fillStyle = '#334155'; ctx.font = 'bold 16px sans-serif'; ctx.fillText(rw.l, x + 28, ry + 29);
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 25px sans-serif'; ctx.fillText(`Rs. ${psFmt2(rw.r)}`, x + 28, ry + 61);
+          ctx.textAlign = 'right'; ctx.fillStyle = hc; ctx.font = 'bold 18px sans-serif'; ctx.fillText(psFmtPct(rw.m), x + 386, ry + 48);
+        });
+      };
+      drawCol(24, 'NON-FILER', '2.5% Adv. Tax', '#b91c1c', '#fff5f5', [
+        { l: 'RETAIL 3%', r: m.nfRet3, m: m.nfRet3M }, { l: 'RETAIL 4%', r: m.nfRet4, m: m.nfRet4M },
+        { l: 'RETAIL 5%', r: m.nfRet5, m: m.nfRet5M }, { l: 'WS 7% NET', r: m.nfWs7, m: m.nfWs7M, ws: true }
+      ]);
+      drawCol(462, 'FILER', '0.5% Adv. Tax', '#15803d', '#f0fdf4', [
+        { l: 'RETAIL 3%', r: m.fRet3, m: m.fRet3M }, { l: 'RETAIL 4%', r: m.fRet4, m: m.fRet4M },
+        { l: 'RETAIL 5%', r: m.fRet5, m: m.fRet5M }, { l: 'WS 7% NET', r: m.fWs7, m: m.fWs7M, ws: true }
+      ]);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 19px sans-serif';
+      ctx.fillText(`Filer WS Savings: Rs. ${psFmt2(m.wsDiff)}  •  Rehman Enterprises BR2 - Karachi`, 450, 602);
+      cv.toBlob(async (blob) => {
+        if (!blob) return;
+        try {
+          const file = new File([blob], `Mayfair_SKU_${it.sku}.png`, { type: 'image/png' });
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: `Mayfair SKU ${it.sku}` });
+            return;
+          }
+        } catch {}
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `Mayfair_SKU_${it.sku}.png`; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast('Price image save ho gayi ✅');
+      }, 'image/png');
+    });
+  }
+  psPopulate();
+}
+
 function renderActiveView() {
   if (!state.session) return;
   if (state.session.role === 'admin') {
@@ -2167,7 +2655,7 @@ async function handleLogin() {
     const cloudPin = String(state.cloud?.portalsPin || '').trim();
     const adminPin = (cloudPin && cloudPin !== '3269') ? cloudPin : DEFAULT_ADMIN_PIN;
 
-    const accounts = (await fbGet('dsr_app/accounts').catch(() => null)) || state.accounts || {};
+    const accounts = (navigator.onLine ? await fbGet('dsr_app/accounts').catch(() => null) : null) || state.accounts || {};
     state.accounts = accounts;
 
     if (id === 'ADMIN') {
@@ -2178,34 +2666,13 @@ async function handleLogin() {
       throw new Error('Admin PIN ghalat hai.');
     }
 
-    // TSM DANISH (All Setup report + DSR dropdown)
-    if (id === 'TSM DANISH' || id === 'DANISH RAIS' || id === 'DANISH' || id === 'TSM') {
-      const custom = accounts['TSM DANISH'] || accounts[id];
-      const expectedPin = custom?.pin ? String(custom.pin).trim() : adminPin;
-      if (pin === expectedPin || pin === DEFAULT_ADMIN_PIN) {
-        enterApp({ role: 'tsm', id: 'TSM DANISH', dsrName: 'TSM Danish Rais (All Setup)' });
+    // Single Manager Login: TSM (PIN: 1234)
+    if (id === 'TSM') {
+      if (pin === '1234') {
+        enterApp({ role: 'tsm', id: 'TSM', dsrName: 'TSM Danish Raees (All Setup)' });
         return;
       }
-      throw new Error('TSM Danish ka PIN ghalat hai.');
-    }
-
-    // TSE ASAD & TSE WAQAS (Assigned DSRs + Team report + DSR dropdown)
-    const tseMatch = (id.includes('ASAD')) ? 'TSE ASAD' : (id.includes('WAQAS') ? 'TSE WAQAS' : null);
-    if (tseMatch) {
-      const cfg = TSE_DEFAULT_ROSTER[tseMatch];
-      const custom = accounts[tseMatch] || accounts[id];
-      const expectedPin = custom?.pin ? String(custom.pin).trim() : cfg.pin;
-      if (pin === expectedPin) {
-        enterApp({
-          role: 'tse',
-          id: tseMatch,
-          matchKey: cfg.matchKey,
-          dsrName: cfg.label,
-          assignedDsrs: cfg.dsrs
-        });
-        return;
-      }
-      throw new Error(`${tseMatch} ka PIN ghalat hai.`);
+      throw new Error('TSM PIN ghalat hai (default: 1234).');
     }
     state.accounts = accounts;
     let matchedId = id;
@@ -2233,7 +2700,7 @@ async function handleLogin() {
 // Event Wiring
 $('btnLogin').addEventListener('click', handleLogin);
 $('loginPin').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin(); });
-$('btnRefresh').addEventListener('click', () => syncAll(true));
+$('btnRefresh')?.addEventListener('click', () => syncAll(true));
 $('btnLogout').addEventListener('click', () => {
   localStorage.removeItem(SESSION_KEY);
   state.session = null;
@@ -2258,9 +2725,7 @@ $('kpiDivFilter').addEventListener('change', renderKpiTab);
   if (el) el.addEventListener('change', () => {
     state.selectedDsr = el.value || 'ALL';
     syncDsrDropdowns();
-    renderDsrDashboard();
-    renderZeroShops();
-    renderKpiTab();
+    renderActiveTabOnly();
   });
 });
 $('stockSearch').addEventListener('input', renderStockTab);
@@ -2268,7 +2733,7 @@ $('stockSearch').addEventListener('input', renderStockTab);
 document.querySelectorAll('[data-quick]').forEach((btn) => {
   btn.addEventListener('click', () => { $('dsrMsgText').value = btn.dataset.quick; });
 });
-$('btnDsrSendMsg').addEventListener('click', async () => {
+$('btnDsrSendMsg')?.addEventListener('click', async () => {
   const txt = $('dsrMsgText').value;
   $('dsrMsgText').value = '';
   await sendMessage(txt, 'ADMIN');
