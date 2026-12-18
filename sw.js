@@ -1,32 +1,57 @@
-const CACHE = 'mayfair-dsr-v23';
+const CACHE = 'mayfair-dsr-v24';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
+function fetchWithTimeout(req, ms) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('timeout')), ms);
+    fetch(req).then((res) => { clearTimeout(t); resolve(res); }, (err) => { clearTimeout(t); reject(err); });
+  });
+}
+
 self.addEventListener('fetch', (e) => {
-  const url = e.request.url;
+  const req = e.request;
+  const url = req.url;
   if (url.includes('firebasedatabase.app')) return;
+
+  const isHtml = req.mode === 'navigate' || url.endsWith('/') || url.endsWith('.html');
+  if (isHtml) {
+    // Network-first with 2.5s timeout -> offline/slow fallback to cached index.html
+    e.respondWith(
+      fetchWithTimeout(req, 2500)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match('./index.html').then((c) => c || caches.match(req)))
+    );
+    return;
+  }
+
+  // Static assets: cache-first
   e.respondWith(
-    caches.match(e.request).then((cached) => {
-      if (cached) {
-        fetch(e.request).then((res) => {
-          if (res && res.ok) caches.open(CACHE).then((c) => c.put(e.request, res.clone()));
-        }).catch(() => {});
-        return cached;
+    caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
       }
-      return fetch(e.request).then((res) => {
-        if (res && res.ok) caches.open(CACHE).then((c) => c.put(e.request, res.clone()));
-        return res;
-      }).catch(() => caches.match('./index.html'));
-    })
+      return res;
+    }).catch(() => cached))
   );
 });

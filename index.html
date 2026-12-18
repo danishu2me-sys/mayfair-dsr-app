@@ -274,7 +274,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v24 (Fast Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -1110,7 +1110,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 Offline — Saved Data (${cachedTs})`;
+        $('syncBar').textContent = `📦 v24 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1134,7 +1134,7 @@ async function syncAll(forceRefresh = false) {
       if (accounts && typeof accounts === 'object') state.accounts = accounts;
       if (changed) {
         _metricsCacheKey = null; _idxStamp = null; _canonMemo.clear();
-        _zeroMemo = { key: '', val: null };
+        _zeroMemo = { key: '', val: null }; _teamSumStamp = '';
         _brandDivMemo = { key: '', val: null };
         saveCache(); // async non-blocking IndexedDB write
         extractAllDsrs();
@@ -1142,11 +1142,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ Connected • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v24 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 Offline — Saved Data (${cachedTs})`;
+      $('syncBar').textContent = `📦 v24 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -2125,6 +2125,7 @@ function _unused_old_computeDsrMetrics(dsrName) {
   return { dsrName, target, ach, achPct, mtdPct, btg, rpd, todayBooking, todayPlan, isWs };
 }
 
+let _teamSumStamp = '';
 function renderTeamSummaryAndPlan() {
   const card = $('teamSummaryCard');
   const tbody = $('teamSummaryTbody');
@@ -2132,6 +2133,10 @@ function renderTeamSummaryAndPlan() {
   const showTeam = isTeamRole();
   if (card) card.classList.toggle('hidden', !showTeam);
   if (!showTeam) return;
+  const bd0 = state.cloud?.bookingData || {};
+  const tsStamp = `${state.session?.role || ''}|${state.cloud?.meta?.updatedAt || ''}|${(bd0.salesDumpRows || []).length}|${(bd0.targetRows || []).length}|${state.cloud?.settings?.dayPassed || ''}`;
+  if (_teamSumStamp === tsStamp && tbody && tbody.innerHTML.trim().length > 0) return;
+  _teamSumStamp = tsStamp;
 
   const settings = state.cloud?.settings || { workingDays: 26, dayPassed: 14 };
   const totalDays = Math.max(1, Number(settings.workingDays) || 26);
@@ -2803,7 +2808,7 @@ function enterApp(session) {
     if ($('navPlanBtn')) $('navPlanBtn').classList.toggle('hidden', !(session.role === 'tsm' || session.role === 'tse'));
     switchTab('home');
   }
-  syncAll();
+  setTimeout(() => { syncAll(); }, 30);
 }
 
 async function handleLogin() {
