@@ -943,26 +943,82 @@ async function fbDelete(path) {
   return res.json();
 }
 
-function saveCache() {
+const IDB_NAME = 'mayfair_dsr_offline_v1';
+const IDB_STORE = 'kv';
+function openIdb() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(new Error('No IDB'));
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbGet(key) {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({
-      savedAt: Date.now(),
-      cloud: state.cloud,
-      accounts: state.accounts,
-      messages: state.messages
+    const db = await openIdb();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const r = tx.objectStore(IDB_STORE).get(key);
+      r.onsuccess = () => resolve(r.result || null);
+      r.onerror = () => resolve(null);
+    });
+  } catch { return null; }
+}
+async function idbSet(key, val) {
+  try {
+    const db = await openIdb();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(val, key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  } catch { return false; }
+}
+
+let _cacheLoaded = false;
+async function saveCache() {
+  const payload = {
+    savedAt: Date.now(),
+    cloud: state.cloud,
+    accounts: state.accounts,
+    messages: state.messages
+  };
+  await idbSet(CACHE_KEY, payload);
+  // Keep lightweight meta only in localStorage as fallback marker
+  try {
+    localStorage.setItem(CACHE_KEY + '_meta', JSON.stringify({
+      savedAt: payload.savedAt,
+      updatedAt: state.cloud?.meta?.updatedAt || ''
     }));
   } catch {}
 }
 
-function loadCache() {
-  try {
-    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-    if (c) {
-      state.cloud = c.cloud || null;
-      state.accounts = c.accounts || {};
-      state.messages = c.messages || {};
-    }
-  } catch {}
+async function loadCache() {
+  if (_cacheLoaded && state.cloud) return;
+  const c = await idbGet(CACHE_KEY);
+  if (c) {
+    if (c.cloud && !state.cloud) state.cloud = c.cloud;
+    if (c.accounts && !Object.keys(state.accounts || {}).length) state.accounts = c.accounts;
+    if (c.messages && !Object.keys(state.messages || {}).length) state.messages = c.messages;
+  } else {
+    // One-time migration from legacy localStorage cache if it exists
+    try {
+      const leg = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (leg) {
+        if (leg.cloud && !state.cloud) state.cloud = leg.cloud;
+        if (leg.accounts) state.accounts = leg.accounts;
+        if (leg.messages) state.messages = leg.messages;
+        localStorage.removeItem(CACHE_KEY);
+        saveCache();
+      }
+    } catch {}
+  }
+  _cacheLoaded = true;
 }
 
 const KNOWN_DSRS_FALLBACK = [
@@ -1040,53 +1096,61 @@ async function fetchFullCloudState(forceRefresh = false) {
   return stateObj;
 }
 
-async function syncAll(forceRefresh = false) {
-  // 1. Always render saved offline data INSTANTLY (<50ms)
-  if (!state.cloud) loadCache();
-window.addEventListener('online', () => { if (state.session) syncAll(false); });
-  if (state.cloud?.bookingData) {
-    extractAllDsrs();
-    ensureFastDsrIndex();
-    renderActiveTabOnly();
-    const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-    if (navigator.onLine === false) {
-      $('syncBar').textContent = `📦 Offline — Saved Data (${cachedTs})`;
-      return;
-    }
-    $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
-  } else {
-    if (navigator.onLine === false) {
-      $('syncBar').textContent = '⚠️ Offline — pehli dafa internet se sync karein';
-      renderActiveTabOnly();
-      return;
-    }
-    $('syncBar').textContent = '🔄 Live data load ho raha hai...';
-  }
+let _syncInFlight = null;
+let _zeroMemo = { key: '', val: null };
+let _brandDivMemo = { key: '', val: null };
 
-  // 2. If internet connected, silently check if Firebase has newer data
-  try {
-    const [cloud, accounts] = await Promise.all([
-      fetchFullCloudState(forceRefresh),
-      fbGet('dsr_app/accounts').catch(() => null)
-    ]);
-    const changed = cloud && cloud !== state.cloud;
-    if (cloud) state.cloud = cloud;
-    if (accounts && typeof accounts === 'object') state.accounts = accounts;
-    if (changed) {
-      _metricsCacheKey = null; _idxStamp = null; _canonMemo.clear();
-      saveCache();
+async function syncAll(forceRefresh = false) {
+  if (_syncInFlight && !forceRefresh) return _syncInFlight;
+  const run = (async () => {
+    // 1. Load IndexedDB cache & render INSTANTLY
+    if (!state.cloud) await loadCache();
+    if (state.cloud?.bookingData) {
       extractAllDsrs();
-      ensureFastDsrIndex();
       renderActiveTabOnly();
+      const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
+      if (navigator.onLine === false) {
+        $('syncBar').textContent = `📦 Offline — Saved Data (${cachedTs})`;
+        return;
+      }
+      $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
+    } else {
+      if (navigator.onLine === false) {
+        $('syncBar').textContent = '⚠️ Offline — pehli dafa internet se sync karein';
+        renderActiveTabOnly();
+        return;
+      }
+      $('syncBar').textContent = '🔄 Live data load ho raha hai...';
     }
-    const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
-    const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-    $('syncBar').textContent = `✅ Connected • ${ts} • (${tgtCount} targets)`;
-  } catch (err) {
-    console.warn('Sync offline/skipped:', err);
-    const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-    $('syncBar').textContent = `📦 Offline — Saved Data (${cachedTs})`;
-  }
+
+    // 2. Silently check if Firebase has newer data (skip chunks if updatedAt unchanged)
+    try {
+      const [cloud, accounts] = await Promise.all([
+        fetchFullCloudState(forceRefresh),
+        fbGet('dsr_app/accounts').catch(() => null)
+      ]);
+      const changed = cloud && cloud !== state.cloud;
+      if (cloud) state.cloud = cloud;
+      if (accounts && typeof accounts === 'object') state.accounts = accounts;
+      if (changed) {
+        _metricsCacheKey = null; _idxStamp = null; _canonMemo.clear();
+        _zeroMemo = { key: '', val: null };
+        _brandDivMemo = { key: '', val: null };
+        saveCache(); // async non-blocking IndexedDB write
+        extractAllDsrs();
+        renderActiveTabOnly();
+      }
+      const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
+      const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
+      $('syncBar').textContent = `✅ Connected • ${ts} • (${tgtCount} targets)`;
+    } catch (err) {
+      console.warn('Sync offline/skipped:', err);
+      const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
+      $('syncBar').textContent = `📦 Offline — Saved Data (${cachedTs})`;
+    }
+  })();
+  _syncInFlight = run;
+  try { await run; } finally { if (_syncInFlight === run) _syncInFlight = null; }
 }
 
 function switchTab(tab) {
@@ -1197,16 +1261,23 @@ function syncDsrDropdowns() {
 }
 
 function buildBrandDivMapFromCloud() {
-  const map = {};
   const bd = state.cloud?.bookingData || {};
+  const key = `${state.cloud?.meta?.updatedAt || ''}|${(bd.salesDumpRows || []).length}|${(bd.targetRows || []).length}`;
+  if (_brandDivMemo.key === key && _brandDivMemo.val) return _brandDivMemo.val;
+  const map = {};
   for (const r of (bd.salesDumpRows || [])) {
-    if (r.brand && r.division) map[String(r.brand).trim().toUpperCase()] = String(r.division).trim().toUpperCase();
-  }
-  for (const r of (bd.targetRows || [])) {
-    if (r.brand && r.division && !map[String(r.brand).trim().toUpperCase()]) {
-      map[String(r.brand).trim().toUpperCase()] = String(r.division).trim().toUpperCase();
+    if (r.brand && r.division) {
+      const bk = String(r.brand).trim().toUpperCase();
+      if (!map[bk]) map[bk] = String(r.division).trim().toUpperCase();
     }
   }
+  for (const r of (bd.targetRows || [])) {
+    if (r.brand && r.division) {
+      const bk = String(r.brand).trim().toUpperCase();
+      if (!map[bk]) map[bk] = String(r.division).trim().toUpperCase();
+    }
+  }
+  _brandDivMemo = { key, val: map };
   return map;
 }
 
@@ -1319,8 +1390,9 @@ function renderDsrDashboard() {
 }
 
 function getZeroContext() {
-  const myDsr = state.session.dsrName;
   const bd = state.cloud?.bookingData || {};
+  const zKey = `${state.cloud?.meta?.updatedAt || ''}|${(bd.salesDumpRows || []).length}|${(bd.outletRows || []).length}|${state.selectedDsr || 'ALL'}|${state.session?.role || ''}|${state.session?.dsrName || ''}`;
+  if (_zeroMemo.key === zKey && _zeroMemo.val) return _zeroMemo.val;
   const allBrands = new Set();
   const overallActive = new Set();
   const activeByBrand = new Map(); // brandUpper -> Set(pop)
@@ -1366,7 +1438,9 @@ function getZeroContext() {
     });
   }
   outlets.sort((a, b) => a.section.localeCompare(b.section) || a.popName.localeCompare(b.popName));
-  return { outlets, overallActive, activeByBrand, todayBilledSet, brands: Array.from(allBrands).sort() };
+  const res = { outlets, overallActive, activeByBrand, todayBilledSet, brands: Array.from(allBrands).sort() };
+  _zeroMemo = { key: zKey, val: res };
+  return res;
 }
 
 function renderZeroShops() {
@@ -1770,7 +1844,7 @@ function renderAdmin() {
 
 
 
-let _metricsCacheKey = null; _idxStamp = null; _canonMemo.clear();
+let _metricsCacheKey = null;
 let _dsrAggMap = new Map();
 
 
@@ -2262,19 +2336,41 @@ function renderTodayPlanSms() {
   const divFallbackAch = { BISCUITS: 0, CONFECTIONERY: 0, BAKERY: 0 };
   let dumpCnt = 0;
 
-  for (const r of (bd.targetRows || [])) {
-    if (!scopeDsrs.some((d) => dsrMatches(r.dsr, d))) continue;
-    const rawDiv = brandDivMap[String(r.brand || '').trim().toUpperCase()] || r.division || '';
-    const dk = normDivKey(rawDiv, r.brand);
-    divTgt[dk] += Number(r.mtdTarget ?? r.targetCtn ?? r.target ?? 0) || 0;
-    divFallbackAch[dk] += Number(r.mtdSales ?? r.achivCtn ?? r.mtdCtn ?? 0) || 0;
+  const tpDivKey = `${state.cloud?.meta?.updatedAt || ''}|${(bd.salesDumpRows || []).length}|${(bd.targetRows || []).length}`;
+  if (!window._tpDivCache || window._tpDivCache.key !== tpDivKey) {
+    const map = new Map();
+    const getD = (cd) => {
+      if (!map.has(cd)) map.set(cd, { BISCUITS: { tgt: 0, ach: 0, fb: 0 }, CONFECTIONERY: { tgt: 0, ach: 0, fb: 0 }, BAKERY: { tgt: 0, ach: 0, fb: 0 }, hasDump: false });
+      return map.get(cd);
+    };
+    for (const r of (bd.targetRows || [])) {
+      const cd = canonicalDsr(r.dsr);
+      const rawDiv = brandDivMap[String(r.brand || '').trim().toUpperCase()] || r.division || '';
+      const dk = normDivKey(rawDiv, r.brand);
+      const dObj = getD(cd);
+      dObj[dk].tgt += Number(r.mtdTarget ?? r.targetCtn ?? r.target ?? 0) || 0;
+      dObj[dk].fb += Number(r.mtdSales ?? r.achivCtn ?? r.mtdCtn ?? 0) || 0;
+    }
+    for (const r of (bd.salesDumpRows || [])) {
+      const cd = canonicalDsr(r.dsr);
+      const rawDiv = brandDivMap[String(r.brand || '').trim().toUpperCase()] || r.division || '';
+      const dk = normDivKey(rawDiv, r.brand);
+      const dObj = getD(cd);
+      dObj.hasDump = true;
+      dObj[dk].ach += Number(r.qtyCtn || 0) || 0;
+    }
+    window._tpDivCache = { key: tpDivKey, map };
   }
-  for (const r of (bd.salesDumpRows || [])) {
-    if (!scopeDsrs.some((d) => dsrMatches(r.dsr, d))) continue;
-    dumpCnt++;
-    const rawDiv = brandDivMap[String(r.brand || '').trim().toUpperCase()] || r.division || '';
-    const dk = normDivKey(rawDiv, r.brand);
-    divAch[dk] += Number(r.qtyCtn || 0) || 0;
+  const scopeSet = new Set(scopeDsrs.map(canonicalDsr));
+  for (const cd of scopeSet) {
+    const dObj = window._tpDivCache.map.get(cd);
+    if (!dObj) continue;
+    if (dObj.hasDump) dumpCnt++;
+    ['BISCUITS', 'CONFECTIONERY', 'BAKERY'].forEach((dk) => {
+      divTgt[dk] += dObj[dk].tgt;
+      divAch[dk] += dObj[dk].ach;
+      divFallbackAch[dk] += dObj[dk].fb;
+    });
   }
   ['BISCUITS', 'CONFECTIONERY', 'BAKERY'].forEach((dk) => {
     const ach = dumpCnt > 0 ? divAch[dk] : divFallbackAch[dk];
@@ -2298,7 +2394,7 @@ function renderTodayPlanSms() {
     catStats[dk].booking += ctn;
     const cd = canonicalDsr(r.dsr);
     bookingByDsr.set(cd, (bookingByDsr.get(cd) || 0) + ctn);
-    totalBills += Number(r.bills || 0) || 0;
+    totalBills += Number(r.bill ?? r.bills ?? 0) || 0;
   }
 
   if (!hasBookingRows) {
@@ -2379,10 +2475,11 @@ function renderTodayPlanSms() {
     if (String(r.brand || '').trim().toUpperCase() !== selBrand) continue;
     if (selSku !== 'ALL SKUS' && String(r.sku || '').trim() !== selSku) continue;
     const qty = Number(r.ctn ?? r.qtyCtn ?? 0) || 0;
-    if (qty <= 0) continue;
+    const bCnt = Number(r.bill ?? r.bills ?? 0) || 0;
+    if (qty <= 0 && bCnt <= 0) continue;
     sampDsrs.add(canonicalDsr(r.dsr));
     sampCtn += qty;
-    if (r.bills !== undefined) sampBills += Number(r.bills) || 0;
+    if (r.bill !== undefined || r.bills !== undefined) sampBills += bCnt;
     else if (r.pop) sampBillSet.add(`${stdPop(r.pop)}|${String(r.fullDate || '').slice(0, 10)}`);
   }
   const finalBills = sampBills > 0 ? sampBills : sampBillSet.size;
@@ -2727,9 +2824,14 @@ async function handleLogin() {
     const cloudPin = String(state.cloud?.portalsPin || '').trim();
     const adminPin = (cloudPin && cloudPin !== '3269') ? cloudPin : DEFAULT_ADMIN_PIN;
 
-    const accounts = (navigator.onLine ? await fbGet('dsr_app/accounts').catch(() => null) : null) || state.accounts || {};
-    state.accounts = accounts;
-
+    // Instant 0ms login for TSM & ADMIN (do NOT block waiting on Firebase network!)
+    if (id === 'TSM') {
+      if (pin === '1234') {
+        enterApp({ role: 'tsm', id: 'TSM', dsrName: 'TSM Danish Raees (All Setup)' });
+        return;
+      }
+      throw new Error('TSM PIN ghalat hai (default: 1234).');
+    }
     if (id === 'ADMIN') {
       if (pin === adminPin || pin === DEFAULT_ADMIN_PIN) {
         enterApp({ role: 'admin', id: 'ADMIN', dsrName: 'Admin Panel' });
@@ -2738,14 +2840,8 @@ async function handleLogin() {
       throw new Error('Admin PIN ghalat hai.');
     }
 
-    // Single Manager Login: TSM (PIN: 1234)
-    if (id === 'TSM') {
-      if (pin === '1234') {
-        enterApp({ role: 'tsm', id: 'TSM', dsrName: 'TSM Danish Raees (All Setup)' });
-        return;
-      }
-      throw new Error('TSM PIN ghalat hai (default: 1234).');
-    }
+    const accounts = (navigator.onLine ? await fbGet('dsr_app/accounts').catch(() => null) : null) || state.accounts || {};
+    state.accounts = accounts;
     state.accounts = accounts;
     let matchedId = id;
     let acc = accounts[id];
@@ -2870,15 +2966,20 @@ $('btnCopySms5')?.addEventListener('click', () => copyTextToClipboard($('tpSms5T
 $('tpSampleBrand')?.addEventListener('change', renderTodayPlanSms);
 $('tpSampleSku')?.addEventListener('change', renderTodayPlanSms);
 
-// Auto-register service worker & restore session
+// Single global online listener (auto-check updates when internet returns)
+window.addEventListener('online', () => { if (state.session) syncAll(false); });
+
+// Auto-register service worker & instant offline-first boot
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-loadCache();
-try {
-  const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-  if (saved && saved.id) enterApp(saved);
-} catch {}
+(async () => {
+  await loadCache();
+  try {
+    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    if (saved && saved.id) enterApp(saved);
+  } catch {}
+})();
 </script>
 </body>
 </html>
