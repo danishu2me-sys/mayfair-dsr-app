@@ -294,7 +294,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v29 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v30 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -419,6 +419,8 @@
         </div>
 
       </div>
+
+      <div id="btDivTodayCards"></div>
 
       <div id="teamSummaryCard" class="card hidden" style="padding:10px 8px;overflow:hidden;">
         <div class="card-title" style="padding:0 4px;">
@@ -563,7 +565,6 @@
       </div>
 
       <div id="btDetailCards"></div>
-      <div id="btDivTodayCards"></div>
     </section>
 
     <section id="view-plan" class="tab-view hidden">
@@ -1153,7 +1154,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v29 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v30 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1185,11 +1186,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v29 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v30 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v29 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v30 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -1266,7 +1267,7 @@ function renderActiveTabOnly() {
     return;
   }
   const tab = state.activeTab || 'home';
-  if (tab === 'home') { syncDsrDropdowns(); renderDsrDashboard(); renderTeamSummaryAndPlan(); }
+  if (tab === 'home') { syncDsrDropdowns(); renderDsrDashboard(); renderBrandDivisionTodayCards(); renderTeamSummaryAndPlan(); }
   else if (tab === 'zero') { syncDsrDropdowns(); renderZeroShops(); }
   else if (tab === 'kpi') { syncDsrDropdowns(); renderKpiTab(); }
   else if (tab === 'brand') { syncDsrDropdowns(); renderBrandTab(); }
@@ -2869,7 +2870,6 @@ function renderBrandTab() {
   if (!_btRowsCache.length) {
     sel.innerHTML = '<option value="">Koi brand record nahi mila</option>';
     if ($('btDetailCards')) $('btDetailCards').innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:18px;">Koi brand data maujood nahi.</div>';
-    if ($('btDivTodayCards')) $('btDivTodayCards').innerHTML = '';
     return;
   }
 
@@ -2881,7 +2881,6 @@ function renderBrandTab() {
     sel.value = _btRowsCache[0].brand;
   }
   renderBrandDetailCard();
-  renderBrandDivisionTodayCards();
 }
 
 function renderBrandDetailCard() {
@@ -2964,7 +2963,10 @@ function renderBrandDivisionTodayCards() {
   if (!box) return;
   const bd = state.cloud?.bookingData || {};
   const divMap = buildBrandDivMapFromCloud();
-  const remainingDays = Math.max(1, Number(_btMeta?.remainingDays) || 1);
+  const _st = state.cloud?.settings || {};
+  const _wd = Math.max(1, Number(_st.workingDays) || 27);
+  const _dp = Math.max(0, Number(_st.dayPassed) || 0);
+  const remainingDays = Math.max(1, _wd - _dp);
 
   const divs = {
     BAKERY: { key: 'BAKERY', code: 'BAK', label: 'BAKERY (BAK)', color: '#0369a1', bg: '#f0f9ff', border: '#bae6fd', mtdTgt: 0, mtdAch: 0, todayBok: 0 },
