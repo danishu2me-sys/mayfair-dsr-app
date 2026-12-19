@@ -274,7 +274,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v25 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v26 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -1110,7 +1110,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v25 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v26 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1142,11 +1142,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v25 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v26 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v25 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v26 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -2612,6 +2612,8 @@ let psWired = false;
 
 function getLivePriceData() {
   const c = state.cloud || {};
+  if (Array.isArray(c.psRowsState) && c.psRowsState.length) return c.psRowsState;
+  if (Array.isArray(c.bookingData?.psRowsState) && c.bookingData.psRowsState.length) return c.bookingData.psRowsState;
   if (Array.isArray(c.priceStructureRows) && c.priceStructureRows.length) return c.priceStructureRows;
   if (Array.isArray(c.priceData) && c.priceData.length) return c.priceData;
   if (Array.isArray(c.psData) && c.psData.length) return c.psData;
@@ -2642,8 +2644,13 @@ function psCompute(item) {
   const packPcs = item.customPackPcs > 0 ? Number(item.customPackPcs) : psExtractPackPcs(item.desc);
   const totalMrp = psRound2(unitMrp * packPcs);
   const retTO = Number(item.retTO || 0), wsTO = Number(item.wsTO || 0);
-  const invTP = Number(item.invTPExcl || 0), fixedGst = Number(item.fixedGst || 0);
-  const baseTP = Number(item.displayTP || 0) > 0 ? Number(item.displayTP) : (item.isBakery ? psRound2(invTP * 1.22) : psRound2(invTP + fixedGst));
+  const fixedGst = Number(item.fixedGst || 0);
+  const displayTP = Number(item.displayTP || 0);
+  const rawInvTP = Number(item.invTPExcl || 0);
+  const invTP = rawInvTP > 0
+    ? rawInvTP
+    : (displayTP > 0 ? (item.isBakery ? psRound2(displayTP / 1.22) : psRound2(Math.max(0, displayTP - fixedGst))) : 0);
+  const baseTP = displayTP > 0 ? displayTP : (item.isBakery ? psRound2(invTP * 1.22) : psRound2(invTP + fixedGst));
   const calc = (disc, sch, adv) => {
     const net = psRound2(invTP * (1 - disc)) - sch;
     return item.isBakery ? psRound2((net * 1.22) * adv) : psRound2((net + fixedGst) * adv);
