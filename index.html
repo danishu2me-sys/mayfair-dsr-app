@@ -294,7 +294,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v28 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v29 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -563,6 +563,7 @@
       </div>
 
       <div id="btDetailCards"></div>
+      <div id="btDivTodayCards"></div>
     </section>
 
     <section id="view-plan" class="tab-view hidden">
@@ -1152,7 +1153,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v28 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v29 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1184,11 +1185,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v28 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v29 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v28 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v29 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -2868,6 +2869,7 @@ function renderBrandTab() {
   if (!_btRowsCache.length) {
     sel.innerHTML = '<option value="">Koi brand record nahi mila</option>';
     if ($('btDetailCards')) $('btDetailCards').innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:18px;">Koi brand data maujood nahi.</div>';
+    if ($('btDivTodayCards')) $('btDivTodayCards').innerHTML = '';
     return;
   }
 
@@ -2879,6 +2881,7 @@ function renderBrandTab() {
     sel.value = _btRowsCache[0].brand;
   }
   renderBrandDetailCard();
+  renderBrandDivisionTodayCards();
 }
 
 function renderBrandDetailCard() {
@@ -2952,6 +2955,80 @@ function renderBrandDetailCard() {
         </div>
         <div class="kpi-val" style="font-size:22px;color:#1e3a8a;">${btFmtPct(r.uniqueCoverage)}</div>
       </div>
+    </div>
+  `;
+}
+
+function renderBrandDivisionTodayCards() {
+  const box = $('btDivTodayCards');
+  if (!box) return;
+  const bd = state.cloud?.bookingData || {};
+  const divMap = buildBrandDivMapFromCloud();
+  const remainingDays = Math.max(1, Number(_btMeta?.remainingDays) || 1);
+
+  const divs = {
+    BAKERY: { key: 'BAKERY', code: 'BAK', label: 'BAKERY (BAK)', color: '#0369a1', bg: '#f0f9ff', border: '#bae6fd', mtdTgt: 0, mtdAch: 0, todayBok: 0 },
+    BISCUITS: { key: 'BISCUITS', code: 'BIS', label: 'BISCUITS (BIS)', color: '#c2410c', bg: '#fff7ed', border: '#fed7aa', mtdTgt: 0, mtdAch: 0, todayBok: 0 },
+    CONFECTIONERY: { key: 'CONFECTIONERY', code: 'CONF', label: 'CONFECTIONERY (CONF)', color: '#15803d', bg: '#f0fdf4', border: '#bbf7d0', mtdTgt: 0, mtdAch: 0, todayBok: 0 }
+  };
+
+  const resolveDiv = (r) => {
+    const bk = String(r.brand || '').trim().toUpperCase();
+    const raw = r.division || divMap[bk] || '';
+    const d = normDivKey(raw, r.brand);
+    return divs[d] ? d : 'CONFECTIONERY';
+  };
+
+  for (const r of (bd.targetRows || [])) {
+    if (!r.dsr || !matchesSelectedDsr(r.dsr)) continue;
+    const d = resolveDiv(r);
+    divs[d].mtdTgt += Number(r.mtdTarget || 0);
+    divs[d].mtdAch += Number(r.mtdSales || 0);
+  }
+  for (const r of (bd.bookingRows || [])) {
+    if (!r.dsr || !matchesSelectedDsr(r.dsr)) continue;
+    const d = resolveDiv(r);
+    divs[d].todayBok += Number(r.ctn || 0);
+  }
+
+  const cardsHtml = ['BAKERY', 'BISCUITS', 'CONFECTIONERY'].map((k) => {
+    const d = divs[k];
+    const bal = d.mtdTgt - d.mtdAch;
+    const todayTgt = bal / remainingDays;
+    const pct = todayTgt > 0 ? (d.todayBok / todayTgt) : 0;
+    const barW = Math.max(0, Math.min(100, pct * 100));
+    const pCls = btPctClass(pct);
+    const barColor = pct >= 1 ? '#16a34a' : (pct >= 0.75 ? '#d97706' : '#dc2626');
+    return `
+      <div style="border:1px solid ${d.border};background:${d.bg};border-radius:12px;padding:11px 12px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:12.5px;font-weight:800;color:${d.color};">${d.label}</span>
+          <span class="bt-pct ${pCls}">${btFmtPct(pct)}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:7px;">
+          <div>
+            <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;">Today Target</div>
+            <div style="font-size:18px;font-weight:900;color:#0f172a;">${btFmt2(todayTgt)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;">Today Booking</div>
+            <div style="font-size:18px;font-weight:900;color:${d.color};">${btFmt2(d.todayBok)}</div>
+          </div>
+        </div>
+        <div style="height:6px;background:rgba(15,23,42,0.08);border-radius:999px;overflow:hidden;">
+          <div style="height:100%;width:${barW.toFixed(1)}%;background:${barColor};border-radius:999px;"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  box.innerHTML = `
+    <div class="card" style="padding:12px;">
+      <div class="card-title" style="margin-bottom:10px;">
+        <span style="font-size:13.5px;color:#0f172a;">📅 Today's Booking vs Achievement</span>
+        <span class="pill pill-blue">${remainingDays} days left</span>
+      </div>
+      ${cardsHtml}
     </div>
   `;
 }
