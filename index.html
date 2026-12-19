@@ -294,7 +294,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v27 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v28 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -556,73 +556,13 @@
           <label for="brandDsrFilter" style="color:#1e40af;">👥 DSR Chunein</label>
           <select id="brandDsrFilter"></select>
         </div>
-        <div class="field" style="margin-bottom:10px;">
-          <label for="brandSearch">🔍 Search Brand</label>
-          <input id="brandSearch" type="text" placeholder="e.g. CAFE, A1, FROOTO..." />
-        </div>
-        <div class="kpi-grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px;">
-          <div class="kpi" style="padding:10px;background:#f8fafc;">
-            <div class="kpi-label">Total Target</div>
-            <div id="btTotalTgt" class="kpi-val" style="font-size:19px;">0.00</div>
-            <div class="kpi-sub">Monthly CTN Target</div>
-          </div>
-          <div class="kpi" style="padding:10px;">
-            <div class="kpi-label">MTD Achievement</div>
-            <div id="btMtdAch" class="kpi-val" style="font-size:19px;">0.00</div>
-            <div id="btMtdPct" class="kpi-sub">MTD Ach: 0.0%</div>
-          </div>
-          <div class="kpi" style="padding:10px;">
-            <div class="kpi-label">Today Booking / Tgt</div>
-            <div id="btTodayBok" class="kpi-val" style="font-size:17px;">0.00 / 0.00</div>
-            <div id="btTodayPct" class="kpi-sub">Today Ach: 0.0%</div>
-          </div>
-          <div class="kpi" style="padding:10px;">
-            <div class="kpi-label">Balance &amp; Per Day Req</div>
-            <div id="btBal" class="kpi-val" style="font-size:19px;">0.00</div>
-            <div id="btPerReq" class="kpi-sub">Per Day Req: 0.00 / day</div>
-          </div>
-        </div>
-        <div class="kpi" style="padding:10px;background:#eff6ff;border-color:#bfdbfe;display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <div class="kpi-label" style="color:#1e40af;">Unique Coverage</div>
-            <div id="btOutlets" class="kpi-sub" style="margin-top:2px;">0 Total Outlets</div>
-          </div>
-          <div id="btCoverage" class="kpi-val" style="font-size:21px;color:#1e3a8a;">0.0%</div>
+        <div class="field" style="margin-bottom:2px;">
+          <label for="btBrandSelect" style="color:#0f3b8c;">🏷️ Brand Chunein</label>
+          <select id="btBrandSelect"></select>
         </div>
       </div>
 
-      <div class="card" style="padding:10px;">
-        <div class="card-title" style="margin-bottom:6px;font-size:12.5px;">
-          <span id="btBoardHeading">SALES MONITORING BOARD</span>
-        </div>
-        <div class="bt-legend">
-          <span class="bt-pct bt-green">≥ 100% On Track</span>
-          <span class="bt-pct bt-amber">75–99% Watch</span>
-          <span class="bt-pct bt-red">&lt; 75% Action Needed</span>
-        </div>
-        <div class="bt-wrap">
-          <table class="bt-table">
-            <thead>
-              <tr>
-                <th>BRAND</th>
-                <th>TOTAL TGT</th>
-                <th>MTD ACH</th>
-                <th>MTD %</th>
-                <th>TODAY TGT</th>
-                <th>TODAY BOK</th>
-                <th>TODAY %</th>
-                <th>BAL</th>
-                <th>PER REQ</th>
-                <th>UNIQ COV</th>
-              </tr>
-            </thead>
-            <tbody id="btTableBody">
-              <tr><td colspan="10" style="text-align:center;color:var(--muted);padding:14px;">Data load ho raha hai...</td></tr>
-            </tbody>
-            <tfoot id="btTableFoot"></tfoot>
-          </table>
-        </div>
-      </div>
+      <div id="btDetailCards"></div>
     </section>
 
     <section id="view-plan" class="tab-view hidden">
@@ -1212,7 +1152,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v27 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v28 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1244,11 +1184,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v27 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v28 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v27 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v28 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -2838,11 +2778,21 @@ function psRenderSku() {
   $('psWsDiff').textContent = psFmt2(m.wsDiff);
 }
 
+let _btRowsCache = [];
+let _btTotalOutlets = 0;
+let _btMeta = { workingDays: 27, dayPassed: 0, remainingDays: 27, timeGone: 0, dsrLabel: '' };
+
 function btPctClass(p) {
   if (p >= 1) return 'bt-green';
   if (p >= 0.75) return 'bt-amber';
   if (p > 0) return 'bt-red';
   return 'bt-muted';
+}
+function btStatusLabel(p) {
+  if (p >= 1) return 'On Track';
+  if (p >= 0.75) return 'Watch';
+  if (p > 0) return 'Action Needed';
+  return '—';
 }
 function btFmt2(n) {
   return Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -2859,12 +2809,13 @@ function renderBrandTab() {
   const remainingDays = Math.max(1, workingDays - dayPassed);
   const timeGone = workingDays > 0 ? dayPassed / workingDays : 0;
 
-  if ($('btTimeGonePill')) $('btTimeGonePill').textContent = `Time Gone: ${btFmtPct(timeGone)}`;
   const dsrLabel = !isTeamRole()
     ? canonicalDsr(state.session?.dsrName || '')
     : (state.selectedDsr === 'ALL' ? 'ALL DSRs' : state.selectedDsr.replace(/^GROUP:/, ''));
+  _btMeta = { workingDays, dayPassed, remainingDays, timeGone, dsrLabel };
+
+  if ($('btTimeGonePill')) $('btTimeGonePill').textContent = `Time Gone: ${btFmtPct(timeGone)}`;
   if ($('btMetaLine')) $('btMetaLine').textContent = `DSR: ${dsrLabel} • Working: ${workingDays} | Passed: ${dayPassed} | Remaining: ${Math.max(0, workingDays - dayPassed)}`;
-  if ($('btBoardHeading')) $('btBoardHeading').textContent = `SALES MONITORING BOARD — ${dsrLabel}`;
 
   const brandMap = {};
   const ensureBrand = (b) => {
@@ -2896,9 +2847,9 @@ function renderBrandTab() {
     const item = ensureBrand(r.brand);
     item.prodShops += Number(r.productiveShops || 0);
   }
-  const totalOutletsSum = Object.values(dsrOutlets).reduce((a, b) => a + b, 0);
+  _btTotalOutlets = Object.values(dsrOutlets).reduce((a, b) => a + b, 0);
 
-  let rows = Object.values(brandMap)
+  _btRowsCache = Object.values(brandMap)
     .filter((b) => Math.abs(b.totalTgt) > 0.0001 || Math.abs(b.mtdAch) > 0.0001 || Math.abs(b.todayBooking) > 0.0001 || b.prodShops > 0)
     .map((b) => {
       const mtdPct = b.totalTgt > 0 ? b.mtdAch / b.totalTgt : 0;
@@ -2906,75 +2857,102 @@ function renderBrandTab() {
       const todayTgt = bal / remainingDays;
       const todayPct = todayTgt > 0 ? b.todayBooking / todayTgt : 0;
       const perReq = bal / remainingDays;
-      const uniqueCoverage = totalOutletsSum > 0 ? b.prodShops / totalOutletsSum : 0;
+      const uniqueCoverage = _btTotalOutlets > 0 ? b.prodShops / _btTotalOutlets : 0;
       return { ...b, mtdPct, todayTgt, todayPct, bal, perReq, uniqueCoverage };
     })
     .sort((a, b) => a.brand.localeCompare(b.brand));
 
-  const q = ($('brandSearch')?.value || '').trim().toLowerCase();
-  if (q) rows = rows.filter((r) => r.brand.toLowerCase().includes(q));
-
-  const totals = rows.reduce((acc, r) => {
-    acc.totalTgt += r.totalTgt;
-    acc.mtdAch += r.mtdAch;
-    acc.todayBooking += r.todayBooking;
-    acc.prodShops += r.prodShops;
-    return acc;
-  }, { totalTgt: 0, mtdAch: 0, todayBooking: 0, prodShops: 0 });
-  totals.mtdPct = totals.totalTgt > 0 ? totals.mtdAch / totals.totalTgt : 0;
-  totals.bal = totals.totalTgt - totals.mtdAch;
-  totals.todayTgt = totals.bal / remainingDays;
-  totals.todayPct = totals.todayTgt > 0 ? totals.todayBooking / totals.todayTgt : 0;
-  totals.perReq = totals.bal / remainingDays;
-  totals.uniqueCoverage = totalOutletsSum > 0 ? totals.prodShops / totalOutletsSum : 0;
-
-  if ($('btTotalTgt')) $('btTotalTgt').textContent = btFmt2(totals.totalTgt);
-  if ($('btMtdAch')) $('btMtdAch').textContent = btFmt2(totals.mtdAch);
-  if ($('btMtdPct')) $('btMtdPct').textContent = `MTD Ach: ${btFmtPct(totals.mtdPct)}`;
-  if ($('btTodayBok')) $('btTodayBok').textContent = `${btFmt2(totals.todayBooking)} / ${btFmt2(totals.todayTgt)}`;
-  if ($('btTodayPct')) $('btTodayPct').textContent = `Today Ach: ${btFmtPct(totals.todayPct)}`;
-  if ($('btBal')) $('btBal').textContent = btFmt2(totals.bal);
-  if ($('btPerReq')) $('btPerReq').textContent = `Per Day Req: ${btFmt2(totals.perReq)} / day`;
-  if ($('btCoverage')) $('btCoverage').textContent = btFmtPct(totals.uniqueCoverage);
-  if ($('btOutlets')) $('btOutlets').textContent = `${totalOutletsSum.toLocaleString()} Total Outlets`;
-
-  const tbody = $('btTableBody');
-  const tfoot = $('btTableFoot');
-  if (!tbody || !tfoot) return;
-  if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:14px;">Koi brand record nahi mila.</td></tr>';
-    tfoot.innerHTML = '';
+  const sel = $('btBrandSelect');
+  if (!sel) return;
+  const prevVal = sel.value;
+  if (!_btRowsCache.length) {
+    sel.innerHTML = '<option value="">Koi brand record nahi mila</option>';
+    if ($('btDetailCards')) $('btDetailCards').innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:18px;">Koi brand data maujood nahi.</div>';
     return;
   }
 
-  tbody.innerHTML = rows.map((r) => `
-    <tr>
-      <td title="${esc(r.brand)}">${esc(r.brand)}</td>
-      <td>${btFmt2(r.totalTgt)}</td>
-      <td>${btFmt2(r.mtdAch)}</td>
-      <td><span class="bt-pct ${btPctClass(r.mtdPct)}">${btFmtPct(r.mtdPct)}</span></td>
-      <td>${btFmt2(r.todayTgt)}</td>
-      <td>${btFmt2(r.todayBooking)}</td>
-      <td><span class="bt-pct ${btPctClass(r.todayPct)}">${btFmtPct(r.todayPct)}</span></td>
-      <td>${btFmt2(r.bal)}</td>
-      <td>${btFmt2(r.perReq)}</td>
-      <td>${btFmtPct(r.uniqueCoverage)}</td>
-    </tr>
-  `).join('');
+  sel.innerHTML = `<option value="__ALL__">📊 All Brands (${_btRowsCache.length} Brands Total)</option>` +
+    _btRowsCache.map((r) => `<option value="${esc(r.brand)}">${esc(r.brand)} — ${btFmtPct(r.mtdPct)}</option>`).join('');
+  if (prevVal && (prevVal === '__ALL__' || _btRowsCache.some((r) => r.brand === prevVal))) {
+    sel.value = prevVal;
+  } else {
+    sel.value = _btRowsCache[0].brand;
+  }
+  renderBrandDetailCard();
+}
 
-  tfoot.innerHTML = `
-    <tr>
-      <td>Grand Total (${rows.length} Brands)</td>
-      <td>${btFmt2(totals.totalTgt)}</td>
-      <td>${btFmt2(totals.mtdAch)}</td>
-      <td>${btFmtPct(totals.mtdPct)}</td>
-      <td>${btFmt2(totals.todayTgt)}</td>
-      <td>${btFmt2(totals.todayBooking)}</td>
-      <td>${btFmtPct(totals.todayPct)}</td>
-      <td>${btFmt2(totals.bal)}</td>
-      <td>${btFmt2(totals.perReq)}</td>
-      <td>${btFmtPct(totals.uniqueCoverage)}</td>
-    </tr>
+function renderBrandDetailCard() {
+  const box = $('btDetailCards');
+  const sel = $('btBrandSelect');
+  if (!box || !sel || !_btRowsCache.length) return;
+  const val = sel.value || _btRowsCache[0].brand;
+
+  let r;
+  if (val === '__ALL__') {
+    const t = _btRowsCache.reduce((acc, x) => {
+      acc.totalTgt += x.totalTgt;
+      acc.mtdAch += x.mtdAch;
+      acc.todayBooking += x.todayBooking;
+      acc.prodShops += x.prodShops;
+      return acc;
+    }, { brand: `ALL BRANDS (${_btRowsCache.length})`, totalTgt: 0, mtdAch: 0, todayBooking: 0, prodShops: 0 });
+    t.mtdPct = t.totalTgt > 0 ? t.mtdAch / t.totalTgt : 0;
+    t.bal = t.totalTgt - t.mtdAch;
+    t.todayTgt = t.bal / _btMeta.remainingDays;
+    t.todayPct = t.todayTgt > 0 ? t.todayBooking / t.todayTgt : 0;
+    t.perReq = t.bal / _btMeta.remainingDays;
+    t.uniqueCoverage = _btTotalOutlets > 0 ? t.prodShops / _btTotalOutlets : 0;
+    r = t;
+  } else {
+    r = _btRowsCache.find((x) => x.brand === val) || _btRowsCache[0];
+  }
+
+  box.innerHTML = `
+    <div class="card" style="padding:14px;">
+      <div class="card-title" style="margin-bottom:10px;">
+        <span style="font-size:15px;color:#0f3b8c;">🏷️ ${esc(r.brand)}</span>
+        <span class="bt-pct ${btPctClass(r.mtdPct)}">${btStatusLabel(r.mtdPct)}</span>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div class="kpi" style="padding:12px;background:#f8fafc;">
+          <div class="kpi-label">Total Target</div>
+          <div class="kpi-val" style="font-size:21px;color:#0f172a;">${btFmt2(r.totalTgt)}</div>
+          <div class="kpi-sub">Monthly CTN</div>
+        </div>
+        <div class="kpi" style="padding:12px;background:#f8fafc;">
+          <div class="kpi-label">MTD Achievement</div>
+          <div class="kpi-val" style="font-size:21px;color:#0f172a;">${btFmt2(r.mtdAch)}</div>
+          <div class="kpi-sub"><span class="bt-pct ${btPctClass(r.mtdPct)}">${btFmtPct(r.mtdPct)}</span></div>
+        </div>
+        <div class="kpi" style="padding:12px;">
+          <div class="kpi-label">Today Target</div>
+          <div class="kpi-val" style="font-size:20px;color:#334155;">${btFmt2(r.todayTgt)}</div>
+          <div class="kpi-sub">${_btMeta.remainingDays} days left</div>
+        </div>
+        <div class="kpi" style="padding:12px;">
+          <div class="kpi-label">Today Booking</div>
+          <div class="kpi-val" style="font-size:20px;color:#0f3b8c;">${btFmt2(r.todayBooking)}</div>
+          <div class="kpi-sub"><span class="bt-pct ${btPctClass(r.todayPct)}">${btFmtPct(r.todayPct)}</span></div>
+        </div>
+        <div class="kpi" style="padding:12px;">
+          <div class="kpi-label">Balance</div>
+          <div class="kpi-val" style="font-size:20px;color:${r.bal > 0 ? '#b91c1c' : '#166534'};">${btFmt2(r.bal)}</div>
+          <div class="kpi-sub">Remaining CTN</div>
+        </div>
+        <div class="kpi" style="padding:12px;">
+          <div class="kpi-label">Per Day Req</div>
+          <div class="kpi-val" style="font-size:20px;color:#0f172a;">${btFmt2(r.perReq)}</div>
+          <div class="kpi-sub">CTN / day</div>
+        </div>
+      </div>
+      <div class="kpi" style="padding:12px;background:#eff6ff;border-color:#bfdbfe;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="kpi-label" style="color:#1e40af;">Unique Coverage</div>
+          <div class="kpi-sub" style="margin-top:2px;">${r.prodShops} / ${_btTotalOutlets} Outlets</div>
+        </div>
+        <div class="kpi-val" style="font-size:22px;color:#1e3a8a;">${btFmtPct(r.uniqueCoverage)}</div>
+      </div>
+    </div>
   `;
 }
 
@@ -3206,7 +3184,7 @@ $('kpiDivFilter').addEventListener('change', renderKpiTab);
     renderActiveTabOnly();
   });
 });
-$('brandSearch')?.addEventListener('input', renderBrandTab);
+$('btBrandSelect')?.addEventListener('change', () => renderBrandDetailCard());
 $('stockSearch').addEventListener('input', renderStockTab);
 
 document.querySelectorAll('[data-quick]').forEach((btn) => {
