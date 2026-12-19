@@ -294,7 +294,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v30 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v31 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -1154,7 +1154,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v30 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v31 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1186,11 +1186,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v30 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v31 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v30 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v31 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -1451,7 +1451,7 @@ function renderDsrDashboard() {
   $('kDaysLeft').textContent = `${daysLeft} din baqi`;
   $('kRpd').textContent = rpd.toFixed(1);
   $('kTodayBook').textContent = todayBooking.toFixed(2);
-  $('kTodayBookDate').textContent = idx.todayExeDate || 'CTN';
+  $('kTodayBookDate').textContent = (state.cloud?.bookingData?.bookingRows || []).length ? 'SKU Details (CTN)' : (idx.todayExeDate || 'CTN');
   $('kYestRtg').textContent = yestRtg.toFixed(2);
   $('kYestRtgSub').textContent = idx.yestExeDate ? `${idx.yestExeDate} (Ord ${yestOrd.toFixed(1)})` : 'Pending CTN';
   $('kTotShops').textContent = String(totalShops);
@@ -2070,6 +2070,7 @@ function buildFastIndex() {
     }
   }
   if ((bd.bookingRows || []).length) {
+    perDsr.forEach((d) => { d.todayBooking = 0; });
     const brAgg = new Map();
     for (const r of bd.bookingRows) {
       const cd = canonicalDsr(r.dsr);
@@ -2077,7 +2078,7 @@ function buildFastIndex() {
     }
     brAgg.forEach((val, cd) => {
       const d = perDsr.get(cd);
-      if (d && d.todayBooking === 0) d.todayBooking = val;
+      if (d) d.todayBooking = val;
     });
   }
 
@@ -2141,6 +2142,7 @@ function ensureFastDsrIndex() {
     if (latestDt && r.dates?.[latestDt]) b.todayBooking += Number(r.dates[latestDt].ordered || 0) || 0;
   }
   if ((bd.bookingRows || []).length) {
+    _dsrAggMap.forEach((b) => { b.todayBooking = 0; });
     const brAgg = new Map();
     for (const r of bd.bookingRows) {
       const cd = canonicalDsr(r.dsr);
@@ -2148,7 +2150,7 @@ function ensureFastDsrIndex() {
     }
     brAgg.forEach((val, cd) => {
       const b = _dsrAggMap.get(cd);
-      if (b && b.todayBooking === 0) b.todayBooking = val;
+      if (b) b.todayBooking = val;
     });
   }
 }
@@ -2210,10 +2212,12 @@ function _unused_old_computeDsrMetrics(dsrName) {
     if (!dsrMatches(r.dsr, dsrName)) continue;
     if (latestDt && r.dates?.[latestDt]) todayBooking += Number(r.dates[latestDt].ordered || 0) || 0;
   }
-  if (todayBooking === 0 && (bd.bookingRows || []).length) {
+  if ((bd.bookingRows || []).length) {
+    let brSum = 0;
     for (const r of bd.bookingRows) {
-      if (dsrMatches(r.dsr, dsrName)) todayBooking += Number(r.ctn ?? r.qtyCtn ?? 0) || 0;
+      if (dsrMatches(r.dsr, dsrName)) brSum += Number(r.ctn ?? r.qtyCtn ?? 0) || 0;
     }
+    todayBooking = brSum;
   }
   const isWs = norm(dsrName).includes('-WS-') || norm(dsrName).endsWith('(G)');
   const todayPlan = Math.max(0, Math.round(rpd * 1.05));
