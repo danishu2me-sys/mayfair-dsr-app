@@ -294,7 +294,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v32 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v33 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -1154,7 +1154,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v32 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v33 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1186,11 +1186,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v32 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v33 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v32 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v33 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -1977,10 +1977,23 @@ let _idxStamp = null;
 let _fastIdx = null;
 const _dsrScoreMemo = new Map();
 
+function getPrevWorkingDateKey(refDate = new Date()) {
+  const dt = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+  dt.setDate(dt.getDate() - 1); // Strictly before today (excludes Today Exe / future sales)
+  while (dt.getDay() === 0) {
+    dt.setDate(dt.getDate() - 1); // Skip Sunday
+  }
+  const y = dt.getFullYear();
+  const mo = String(dt.getMonth() + 1).padStart(2, '0');
+  const d = String(dt.getDate()).padStart(2, '0');
+  return `${y}-${mo}-${d}`;
+}
+
 function buildFastIndex() {
   const bd = state.cloud?.bookingData || {};
   const settings = state.cloud?.settings || { workingDays: 26, dayPassed: 14 };
-  const stamp = `${state.cloud?.meta?.updatedAt || ''}|${(bd.salesDumpRows || []).length}|${(bd.lmSalesDumpRows || []).length}|${(bd.targetRows || []).length}|${settings.workingDays}|${settings.dayPassed}`;
+  const cutoffDate = getPrevWorkingDateKey();
+  const stamp = `${state.cloud?.meta?.updatedAt || ''}|${cutoffDate}|${(bd.salesDumpRows || []).length}|${(bd.lmSalesDumpRows || []).length}|${(bd.targetRows || []).length}|${settings.workingDays}|${settings.dayPassed}`;
   if (_idxStamp === stamp && _fastIdx) return _fastIdx;
 
   const brandDivMap = buildBrandDivMapFromCloud();
@@ -2040,7 +2053,10 @@ function buildFastIndex() {
   }
 
   // SINGLE PASS over salesDumpRows for Scorecard + KPI CM!
+  // Exclude Today Exe / future-dated rows (keep only fullDate <= previous working day)
   for (const r of (bd.salesDumpRows || [])) {
+    const rowDt = String(r.fullDate || '').slice(0, 10);
+    if (rowDt && rowDt > cutoffDate) continue;
     const d = getD(r.dsr);
     if (!d) continue;
     d.dumpRowCount++;
