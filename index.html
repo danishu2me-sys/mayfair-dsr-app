@@ -268,6 +268,19 @@
     padding: 8px 10px; font-size: 12px; font-weight: 800; text-align: center; margin-bottom: 8px;
   }
 
+
+  .to-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .to-pill { border: 1px solid var(--border); background: #fff; color: #334155; font-weight: 800; font-size: 12px; padding: 7px 4px; border-radius: 9px; cursor: pointer; }
+  .to-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .to-div-hdr { font-size: 11.5px; font-weight: 900; padding: 7px 10px; border-radius: 8px; margin: 10px 0 6px; display: flex; justify-content: space-between; align-items: center; }
+  .to-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .to-table th { background: #f1f5f9; color: #475569; font-weight: 800; font-size: 10.5px; text-transform: uppercase; padding: 7px 6px; border-bottom: 1px solid var(--border); position: sticky; top: 0; }
+  .to-table td { padding: 7px 6px; border-bottom: 1px solid #eef2f7; vertical-align: middle; }
+  .to-val-on { color: #0f766e; font-weight: 800; }
+  .to-val-ws { color: #1d4ed8; font-weight: 800; }
+  .to-val-off { color: #94a3b8; font-weight: 600; }
+  .bottom-nav .nav-btn { padding: 6px 2px; font-size: 9.5px; min-width: 0; }
+  .bottom-nav .nav-ico { font-size: 16px; }
 </style>
 </head>
 <body>
@@ -294,7 +307,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v34 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v35 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -768,6 +781,25 @@
       </div>
     </section>
 
+
+    <!-- TRADE OFFERS TAB -->
+    <section id="view-offers" class="tab-view hidden">
+      <div class="card" style="padding:12px;">
+        <div class="card-title" style="margin-bottom:8px;">
+          <span>🎁 Trade Offers (Retail / WS)</span>
+          <span id="toCountBadge" style="font-size:11px;font-weight:800;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;padding:2px 8px;border-radius:999px;">0 SKUs</span>
+        </div>
+        <div class="to-pills">
+          <button type="button" class="to-pill active" data-to-div="ALL">ALL</button>
+          <button type="button" class="to-pill" data-to-div="BAKERY">BAK</button>
+          <button type="button" class="to-pill" data-to-div="BISCUITS">BIS</button>
+          <button type="button" class="to-pill" data-to-div="CONFECTIONERY">CONF</button>
+        </div>
+        <input id="toSearchInput" type="text" placeholder="SKU ya item name search karein..." style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:9px;font-size:12.5px;" />
+      </div>
+      <div id="toListContainer"></div>
+    </section>
+
     <!-- ADMIN TAB 1: DSR IDs & PIN MANAGER -->
     <section id="view-admin-ids" class="tab-view hidden">
       <div class="card">
@@ -828,6 +860,7 @@
     <button id="navPlanBtn" class="nav-btn hidden" data-tab="plan" type="button"><span class="nav-ico">📋</span><span>Plan</span></button>
     <button class="nav-btn" data-tab="stock" type="button"><span class="nav-ico">📦</span><span>Stock</span></button>
     <button class="nav-btn" data-tab="price" type="button"><span class="nav-ico">💰</span><span>Price</span></button>
+    <button class="nav-btn" data-tab="offers" type="button"><span class="nav-ico">🎁</span><span>Offers</span></button>
   </nav>
 
   <nav id="adminNav" class="bottom-nav hidden">
@@ -1157,7 +1190,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v34 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v35 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1189,11 +1222,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v34 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v35 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v34 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v35 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -1277,6 +1310,7 @@ function renderActiveTabOnly() {
   else if (tab === 'plan') { renderTodayPlanSms(); }
   else if (tab === 'stock') { renderStockTab(); }
   else if (tab === 'price') { renderPriceTab(); }
+  else if (tab === 'offers') { renderTradeOffersTab(); }
 }
 
 function dsrMatches(rowDsr, targetDsr) {
@@ -3299,6 +3333,98 @@ $('btnLogout').addEventListener('click', () => {
   $('loginScreen').classList.remove('hidden');
   $('loginPin').value = '';
 });
+
+
+function escHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let toActiveDiv = 'ALL';
+let toWired = false;
+
+function renderTradeOffersTab() {
+  const container = $('toListContainer');
+  const badge = $('toCountBadge');
+  if (!container) return;
+
+  if (!toWired) {
+    toWired = true;
+    document.querySelectorAll('.to-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        toActiveDiv = btn.dataset.toDiv || 'ALL';
+        document.querySelectorAll('.to-pill').forEach((b) => b.classList.toggle('active', b === btn));
+        renderTradeOffersTab();
+      });
+    });
+    const inp = $('toSearchInput');
+    if (inp) inp.addEventListener('input', () => renderTradeOffersTab());
+  }
+
+  const all = getLivePriceData() || [];
+  const q = ($('toSearchInput')?.value || '').trim().toLowerCase();
+  const divsOrder = [
+    { key: 'BAKERY', label: 'BAKERY', bg: '#eff6ff', border: '#bfdbfe', color: '#1e40af' },
+    { key: 'BISCUITS', label: 'BISCUITS', bg: '#f0fdf4', border: '#bbf7d0', color: '#166534' },
+    { key: 'CONFECTIONERY', label: 'CONFECT', bg: '#fffbeb', border: '#fde68a', color: '#92400e' }
+  ];
+
+  const normDiv = (d) => {
+    const s = String(d || '').toUpperCase();
+    if (s.includes('BAK')) return 'BAKERY';
+    if (s.includes('BIS')) return 'BISCUITS';
+    if (s.includes('CONF')) return 'CONFECTIONERY';
+    return s;
+  };
+
+  let totalShown = 0;
+  let out = '';
+
+  divsOrder.forEach((dv) => {
+    if (toActiveDiv !== 'ALL' && toActiveDiv !== dv.key) return;
+    const rows = all.filter((it) => {
+      if (normDiv(it.div) !== dv.key) return false;
+      if (!q) return true;
+      return String(it.sku || '').toLowerCase().includes(q) || String(it.desc || '').toLowerCase().includes(q);
+    });
+    if (!rows.length) return;
+    totalShown += rows.length;
+
+    const bodyRows = rows.map((it) => {
+      const ret = Number(it.retTO || 0);
+      const ws = Number(it.wsTO || 0);
+      const retTxt = ret > 0 ? ret.toFixed(2) : '0.00';
+      const wsTxt = ws > 0 ? ws.toFixed(2) : '0.00';
+      const retCls = ret > 0 ? 'to-val-on' : 'to-val-off';
+      const wsCls = ws > 0 ? 'to-val-ws' : 'to-val-off';
+      return `<tr>
+        <td style="font-weight:800;color:#0f172a;white-space:nowrap;">${escHtml(it.sku || '-')}</td>
+        <td style="color:#1e293b;font-weight:600;line-height:1.25;">${escHtml(it.desc || '-')}</td>
+        <td style="text-align:right;white-space:nowrap;" class="${retCls}">${retTxt}</td>
+        <td style="text-align:right;white-space:nowrap;" class="${wsCls}">${wsTxt}</td>
+      </tr>`;
+    }).join('');
+
+    out += `<div class="card" style="padding:10px;margin-bottom:10px;">
+      <div class="to-div-hdr" style="margin-top:0;background:${dv.bg};border:1px solid ${dv.border};color:${dv.color};">
+        <span>${dv.label}</span>
+        <span>${rows.length} SKUs</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="to-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;width:54px;">SKU</th>
+              <th style="text-align:left;">Item</th>
+              <th style="text-align:right;width:62px;">Retail</th>
+              <th style="text-align:right;width:62px;">WS</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  });
+
+  if (badge) badge.textContent = `${totalShown} SKUs`;
+  container.innerHTML = out || '<div class="card" style="text-align:center;color:#64748b;font-weight:700;padding:18px;">Koi SKU nahi mila</div>';
+}
 
 document.querySelectorAll('.nav-btn').forEach((btn) => {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab));
