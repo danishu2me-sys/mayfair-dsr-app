@@ -307,7 +307,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v40 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v41 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -525,7 +525,7 @@
             <div id="kpiSkuDiff" class="kpi-sub">Is Mahine</div>
           </div>
           <div class="kpi" style="padding:12px;background:#eff6ff;border-color:#bfdbfe;">
-            <div class="kpi-label" style="color:#1e40af;">Target (LM + 1.0)</div>
+            <div id="kpiTargetLabel" class="kpi-label" style="color:#1e40af;">Target (LM + 1.0)</div>
             <div id="kpiSkuTarget" class="kpi-val" style="font-size:24px;color:#1d4ed8;">0.0</div>
             <div id="kpiTargetMeta" class="kpi-sub">Is Mahine Ka Target</div>
           </div>
@@ -833,6 +833,35 @@
           <span id="admAccCount" class="pill pill-blue">0</span>
         </div>
         <div id="admAccountsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🎯 KPI Target Set Karein (LM +)</span>
+          <span id="admKpiSavedBadge" class="pill pill-blue" style="font-size:10px;">Live</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          Har division ke liye batayein ke Pichle Mahine (LM) SKU/Bill se kitna plus target rakhna hai (jaise 1, 1.5, ya 2):
+        </div>
+        <div class="kpi-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="admKpiAll">ALL (Saare Divisions)</label>
+            <input id="admKpiAll" type="number" step="0.1" min="0" value="1.0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="admKpiBak">BAKERY</label>
+            <input id="admKpiBak" type="number" step="0.1" min="0" value="1.0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="admKpiBis">BISCUITS</label>
+            <input id="admKpiBis" type="number" step="0.1" min="0" value="1.0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="admKpiConf">CONFECT</label>
+            <input id="admKpiConf" type="number" step="0.1" min="0" value="1.0" />
+          </div>
+        </div>
+        <button id="admSaveKpiBtn" class="btn btn-primary" type="button" style="width:100%;">💾 KPI Targets Save Karein</button>
       </div>
     </section>
 
@@ -1196,7 +1225,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v40 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v41 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1211,13 +1240,22 @@ async function syncAll(forceRefresh = false) {
 
     // 2. Silently check if Firebase has newer data (skip chunks if updatedAt unchanged)
     try {
-      const [cloud, accounts] = await Promise.all([
+      const [cloud, accounts, kpiTargets] = await Promise.all([
         fetchFullCloudState(forceRefresh),
-        fbGet('dsr_app/accounts').catch(() => null)
+        fbGet('dsr_app/accounts').catch(() => null),
+        fbGet('dsr_app/kpi_targets').catch(() => null)
       ]);
       const changed = cloud && cloud !== state.cloud;
       if (cloud) state.cloud = cloud;
       if (accounts && typeof accounts === 'object') state.accounts = accounts;
+      let kpiChanged = false;
+      if (kpiTargets && typeof kpiTargets === 'object') {
+        const mergedKpi = normalizeKpiTargets(kpiTargets);
+        kpiChanged = JSON.stringify(mergedKpi) !== JSON.stringify(getKpiTargets());
+        state.kpiTargets = mergedKpi;
+        try { localStorage.setItem(KPI_TARGETS_KEY, JSON.stringify(mergedKpi)); } catch {}
+      }
+      if (kpiChanged && !changed) { renderActiveTabOnly(); }
       if (changed) {
         _metricsCacheKey = null; _idxStamp = null; _canonMemo.clear();
         _zeroMemo = { key: '', val: null }; _teamSumStamp = '';
@@ -1228,11 +1266,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v40 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v41 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v40 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v41 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -1676,7 +1714,8 @@ function renderKpiTab() {
   const lmSkuLines = lmSkuLineSet.size > 0 ? lmSkuLineSet.size : lmRawLines;
   const skuLm = lmBills > 0 ? (lmSkuLines / lmBills) : 0;
 
-  const skuTarget = skuLm > 0 ? (skuLm + 1.0) : 0;
+  const kpiPlus = getKpiTargetPlus(divFilter);
+  const skuTarget = skuLm > 0 ? (skuLm + kpiPlus) : 0;
   const diffVsLm = skuCm - skuLm;
   const diffVsTgt = skuTarget - skuCm;
   const dropSize = cmBills > 0 ? (cmNetSale / cmBills) : 0;
@@ -1685,6 +1724,7 @@ function renderKpiTab() {
   const prodPct = covered > 0 ? (productive / covered) * 100 : 0;
   const throughput = productive > 0 ? (cmNetSale / productive) : 0;
 
+  if ($('kpiTargetLabel')) $('kpiTargetLabel').textContent = `Target (LM + ${kpiPlus.toFixed(1)})`;
   $('kpiSkuLm').textContent = skuLm.toFixed(1);
   $('kpiSkuCm').textContent = skuCm.toFixed(1);
   $('kpiSkuTarget').textContent = skuTarget > 0 ? skuTarget.toFixed(1) : '—';
@@ -1937,7 +1977,83 @@ async function sendMessage(text, toId) {
   }
 }
 
+const KPI_TARGETS_KEY = 'mayfair_dsr_kpi_targets_v1';
+const DEFAULT_KPI_TARGETS = { ALL: 1, BAKERY: 1, BISCUITS: 1, CONFECTIONERY: 1 };
+
+function normalizeKpiTargets(obj) {
+  const numOr = (v, fb) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : fb;
+  };
+  const src = obj && typeof obj === 'object' ? obj : {};
+  return {
+    ALL: numOr(src.ALL, 1),
+    BAKERY: numOr(src.BAKERY, 1),
+    BISCUITS: numOr(src.BISCUITS, 1),
+    CONFECTIONERY: numOr(src.CONFECTIONERY, 1),
+    updatedAt: src.updatedAt || 0
+  };
+}
+
+function getKpiTargets() {
+  if (state.kpiTargets && typeof state.kpiTargets === 'object') return state.kpiTargets;
+  try {
+    const raw = localStorage.getItem(KPI_TARGETS_KEY);
+    if (raw) {
+      state.kpiTargets = normalizeKpiTargets(JSON.parse(raw));
+      return state.kpiTargets;
+    }
+  } catch {}
+  return { ...DEFAULT_KPI_TARGETS };
+}
+
+function getKpiTargetPlus(divKey) {
+  const t = getKpiTargets();
+  const k = String(divKey || 'ALL').toUpperCase();
+  if (k.includes('BAK')) return Number(t.BAKERY ?? 1);
+  if (k.includes('BIS')) return Number(t.BISCUITS ?? 1);
+  if (k.includes('CONF')) return Number(t.CONFECTIONERY ?? 1);
+  return Number(t.ALL ?? 1);
+}
+
+let _admKpiWired = false;
+function wireAdminKpiTargets() {
+  if (_admKpiWired) return;
+  _admKpiWired = true;
+  $('admSaveKpiBtn')?.addEventListener('click', async () => {
+    const btn = $('admSaveKpiBtn');
+    const payload = normalizeKpiTargets({
+      ALL: $('admKpiAll')?.value,
+      BAKERY: $('admKpiBak')?.value,
+      BISCUITS: $('admKpiBis')?.value,
+      CONFECTIONERY: $('admKpiConf')?.value,
+      updatedAt: Date.now()
+    });
+    if (btn) { btn.disabled = true; btn.textContent = 'Save ho raha hai...'; }
+    try {
+      await fbPut('dsr_app/kpi_targets', payload);
+      state.kpiTargets = payload;
+      try { localStorage.setItem(KPI_TARGETS_KEY, JSON.stringify(payload)); } catch {}
+      if ($('admKpiSavedBadge')) {
+        $('admKpiSavedBadge').textContent = 'Saved ✅';
+        $('admKpiSavedBadge').className = 'pill pill-green';
+      }
+      toast('✅ KPI Targets save ho gaye!');
+    } catch (err) {
+      toast('❌ Save failed: ' + (err?.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '💾 KPI Targets Save Karein'; }
+    }
+  });
+}
+
 function renderAdmin() {
+  wireAdminKpiTargets();
+  const kt = getKpiTargets();
+  if ($('admKpiAll') && document.activeElement !== $('admKpiAll')) $('admKpiAll').value = Number(kt.ALL ?? 1).toFixed(1);
+  if ($('admKpiBak') && document.activeElement !== $('admKpiBak')) $('admKpiBak').value = Number(kt.BAKERY ?? 1).toFixed(1);
+  if ($('admKpiBis') && document.activeElement !== $('admKpiBis')) $('admKpiBis').value = Number(kt.BISCUITS ?? 1).toFixed(1);
+  if ($('admKpiConf') && document.activeElement !== $('admKpiConf')) $('admKpiConf').value = Number(kt.CONFECTIONERY ?? 1).toFixed(1);
   // Populate DSR dropdown
   const dsrSel = $('admDsrSelect');
   const prev = dsrSel.value;
