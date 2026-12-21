@@ -279,8 +279,8 @@
   .to-val-on { color: #0f766e; font-weight: 800; }
   .to-val-ws { color: #1d4ed8; font-weight: 800; }
   .to-val-off { color: #94a3b8; font-weight: 600; }
-  .bottom-nav .nav-btn { padding: 6px 2px; font-size: 9.5px; min-width: 0; }
-  .bottom-nav .nav-ico { font-size: 16px; }
+  .bottom-nav .nav-btn { padding: 6px 2px; font-size: 10.5px; font-weight: 700; min-width: 0; gap: 2px; }
+  .bottom-nav .nav-ico { font-size: 21px; line-height: 1.1; }
 </style>
 </head>
 <body>
@@ -307,7 +307,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v35 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v36 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -853,9 +853,9 @@
   </main>
 
   <nav id="dsrNav" class="bottom-nav hidden">
-    <button class="nav-btn active" data-tab="home" type="button"><span class="nav-ico">🏠</span><span>Scorecard</span></button>
-    <button class="nav-btn" data-tab="zero" type="button"><span class="nav-ico">📍</span><span>Zero Dukan</span></button>
-    <button class="nav-btn" data-tab="kpi" type="button"><span class="nav-ico">📈</span><span>KPI Report</span></button>
+    <button class="nav-btn active" data-tab="home" type="button"><span class="nav-ico">🏠</span><span>Score</span></button>
+    <button class="nav-btn" data-tab="zero" type="button"><span class="nav-ico">📍</span><span>Zero</span></button>
+    <button class="nav-btn" data-tab="kpi" type="button"><span class="nav-ico">📈</span><span>KPI</span></button>
     <button class="nav-btn" data-tab="brand" type="button"><span class="nav-ico">🎯</span><span>Brands</span></button>
     <button id="navPlanBtn" class="nav-btn hidden" data-tab="plan" type="button"><span class="nav-ico">📋</span><span>Plan</span></button>
     <button class="nav-btn" data-tab="stock" type="button"><span class="nav-ico">📦</span><span>Stock</span></button>
@@ -1190,7 +1190,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v35 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v36 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1222,11 +1222,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v35 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v36 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v35 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v36 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
