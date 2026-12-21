@@ -294,7 +294,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v33 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v34 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -395,25 +395,28 @@
 
       <div class="card">
         <div class="card-title">
-          <span>📊 Division Wise (BAK / BIS / CONF)</span>
+          <span>📊 Division Wise</span>
         </div>
         <div id="kDivGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;">
           <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:11px 10px;">
-            <div style="font-size:12px;font-weight:800;color:#1e40af;margin-bottom:6px;border-bottom:1px solid #bfdbfe;padding-bottom:4px;">BAKERY (BAK)</div>
+            <div style="font-size:12px;font-weight:800;color:#1e40af;margin-bottom:6px;border-bottom:1px solid #bfdbfe;padding-bottom:4px;">BAKERY</div>
             <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">Target</span><b id="dBakTgt">0.0</b></div>
             <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">Achiv</span><b id="dBakAch" style="color:#16a34a;">0.0</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">RPD</span><b id="dBakRpd" style="color:#1d4ed8;">0.0</b></div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12.5px;margin-top:5px;padding-top:4px;border-top:1px dashed #93c5fd;white-space:nowrap;"><span style="color:#1e40af;font-weight:700;">Ach %</span><b id="dBakPct" style="color:#1d4ed8;">0%</b></div>
           </div>
           <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:11px 10px;">
-            <div style="font-size:12px;font-weight:800;color:#166534;margin-bottom:6px;border-bottom:1px solid #bbf7d0;padding-bottom:4px;">BISCUITS (BIS)</div>
+            <div style="font-size:12px;font-weight:800;color:#166534;margin-bottom:6px;border-bottom:1px solid #bbf7d0;padding-bottom:4px;">BISCUITS</div>
             <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">Target</span><b id="dBisTgt">0.0</b></div>
             <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">Achiv</span><b id="dBisAch" style="color:#16a34a;">0.0</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">RPD</span><b id="dBisRpd" style="color:#1d4ed8;">0.0</b></div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12.5px;margin-top:5px;padding-top:4px;border-top:1px dashed #86efac;white-space:nowrap;"><span style="color:#166534;font-weight:700;">Ach %</span><b id="dBisPct" style="color:#16a34a;">0%</b></div>
           </div>
           <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:11px 10px;">
-            <div style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:6px;border-bottom:1px solid #fde68a;padding-bottom:4px;">CONFECT (CONF)</div>
+            <div style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:6px;border-bottom:1px solid #fde68a;padding-bottom:4px;">CONFECT</div>
             <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">Target</span><b id="dConfTgt">0.0</b></div>
             <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">Achiv</span><b id="dConfAch" style="color:#16a34a;">0.0</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;"><span style="color:#475569;">RPD</span><b id="dConfRpd" style="color:#1d4ed8;">0.0</b></div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12.5px;margin-top:5px;padding-top:4px;border-top:1px dashed #fcd34d;white-space:nowrap;"><span style="color:#92400e;font-weight:700;">Ach %</span><b id="dConfPct" style="color:#d97706;">0%</b></div>
           </div>
         </div>
@@ -1154,7 +1157,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v33 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v34 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1186,11 +1189,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v33 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v34 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v33 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v34 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -1458,17 +1461,20 @@ function renderDsrDashboard() {
   $('kUniqShops').textContent = String(uniqueShops);
   $('kUniqPct').textContent = `${(uniquePct * 100).toFixed(1)}%`;
 
-  const setDiv = (div, tgtId, achId, pctId) => {
+  const setDiv = (div, tgtId, achId, rpdId, pctId) => {
     const tgt = divTarget[div] || 0;
     const ach = useFallback ? (divFallbackAchiv[div] || 0) : (divAchiv[div] || 0);
+    const divBtg = tgt - ach;
+    const divRpd = daysLeft > 0 ? (divBtg / daysLeft) : 0;
     const pct = tgt > 0 ? (ach / tgt) * 100 : 0;
     $(tgtId).textContent = tgt.toFixed(1);
     $(achId).textContent = ach.toFixed(1);
+    if ($(rpdId)) $(rpdId).textContent = divRpd.toFixed(1);
     $(pctId).textContent = `${pct.toFixed(1)}%`;
   };
-  setDiv('BAKERY', 'dBakTgt', 'dBakAch', 'dBakPct');
-  setDiv('BISCUITS', 'dBisTgt', 'dBisAch', 'dBisPct');
-  setDiv('CONFECTIONERY', 'dConfTgt', 'dConfAch', 'dConfPct');
+  setDiv('BAKERY', 'dBakTgt', 'dBakAch', 'dBakRpd', 'dBakPct');
+  setDiv('BISCUITS', 'dBisTgt', 'dBisAch', 'dBisRpd', 'dBisPct');
+  setDiv('CONFECTIONERY', 'dConfTgt', 'dConfAch', 'dConfRpd', 'dConfPct');
 
   $('kProgBar').style.width = `${Math.min(100, achivPct * 100)}%`;
   if ($('kTimeGoneTop')) $('kTimeGoneTop').textContent = `⏱ Time Gone: ${(timeGone * 100).toFixed(1)}% (${daysPassed} / ${totalDays} Din)`;
