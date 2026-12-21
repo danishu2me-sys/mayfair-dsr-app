@@ -307,7 +307,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v39 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v40 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -1196,7 +1196,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v39 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v40 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1228,11 +1228,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v39 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v40 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v39 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v40 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -1532,8 +1532,7 @@ function renderDsrDashboard() {
 
 function getZeroContext() {
   const bd = state.cloud?.bookingData || {};
-  const cutoffDate = getPrevWorkingDateKey();
-  const zKey = `${state.cloud?.meta?.updatedAt || ''}|${cutoffDate}|${(bd.salesDumpRows || []).length}|${(bd.outletRows || []).length}|${state.selectedDsr || 'ALL'}|${state.session?.role || ''}|${state.session?.dsrName || ''}`;
+  const zKey = `${state.cloud?.meta?.updatedAt || ''}|${(bd.salesDumpRows || []).length}|${(bd.outletRows || []).length}|${state.selectedDsr || 'ALL'}|${state.session?.role || ''}|${state.session?.dsrName || ''}`;
   if (_zeroMemo.key === zKey && _zeroMemo.val) return _zeroMemo.val;
   const allBrands = new Set();
   const overallActive = new Set();
@@ -1543,8 +1542,6 @@ function getZeroContext() {
     if (r.brand && matchesSelectedDsr(r.dsr)) allBrands.add(String(r.brand).trim());
   }
   for (const r of (bd.salesDumpRows || [])) {
-    const rowDt = String(r.fullDate || '').slice(0, 10);
-    if (cutoffDate && rowDt && rowDt > cutoffDate) continue;
     if (!matchesSelectedDsr(r.dsr)) continue;
     const b = String(r.brand || '').trim();
     if (b) allBrands.add(b);
@@ -2102,23 +2099,25 @@ function buildFastIndex() {
   }
 
   // SINGLE PASS over salesDumpRows for Scorecard + KPI CM!
-  // Exclude Today Exe / future-dated rows (keep only fullDate <= previous working day)
+  // TOTAL ACHIV CTN excludes Today Exe / future-dated rows (fullDate <= previous working day),
+  // while Unique / Productive Outlets & KPI bills match Zero Purchase (all salesDumpRows with qty > 0).
   for (const r of (bd.salesDumpRows || [])) {
-    const rowDt = String(r.fullDate || '').slice(0, 10);
-    if (rowDt && rowDt > cutoffDate) continue;
     const d = getD(r.dsr);
     if (!d) continue;
-    d.dumpRowCount++;
+    const rowDt = String(r.fullDate || '').slice(0, 10);
+    const isPastOrPrev = !cutoffDate || !rowDt || rowDt <= cutoffDate;
     const qty = Number(r.qtyCtn || 0) || 0;
-    d.dumpAchiv += qty;
     const rawDiv = brandDivMap[String(r.brand || '').trim().toUpperCase()] || r.division || '';
     const div = normDivKey(rawDiv, r.brand);
-    d.divAchiv[div] += qty;
+    if (isPastOrPrev) {
+      d.dumpRowCount++;
+      d.dumpAchiv += qty;
+      d.divAchiv[div] += qty;
+    }
     if (r.pop && qty > 0) {
       const cleanCode = stdPop(r.pop);
       d.uniqueShopSet.add(cleanCode);
-      const dt = String(r.fullDate || '').slice(0, 10);
-      const bk = `${cleanCode}|${dt}`;
+      const bk = `${cleanCode}|${rowDt}`;
       const sk = r.sku ? `${bk}|${r.sku}` : '';
       const net = Number(r.netSale || 0) || 0;
       const bAll = d.kpiCm.ALL;
