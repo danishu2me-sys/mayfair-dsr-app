@@ -307,7 +307,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v38 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v39 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -1196,7 +1196,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v38 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v39 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1228,11 +1228,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v38 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v39 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v38 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v39 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -1532,7 +1532,8 @@ function renderDsrDashboard() {
 
 function getZeroContext() {
   const bd = state.cloud?.bookingData || {};
-  const zKey = `${state.cloud?.meta?.updatedAt || ''}|${(bd.salesDumpRows || []).length}|${(bd.outletRows || []).length}|${state.selectedDsr || 'ALL'}|${state.session?.role || ''}|${state.session?.dsrName || ''}`;
+  const cutoffDate = getPrevWorkingDateKey();
+  const zKey = `${state.cloud?.meta?.updatedAt || ''}|${cutoffDate}|${(bd.salesDumpRows || []).length}|${(bd.outletRows || []).length}|${state.selectedDsr || 'ALL'}|${state.session?.role || ''}|${state.session?.dsrName || ''}`;
   if (_zeroMemo.key === zKey && _zeroMemo.val) return _zeroMemo.val;
   const allBrands = new Set();
   const overallActive = new Set();
@@ -1542,6 +1543,8 @@ function getZeroContext() {
     if (r.brand && matchesSelectedDsr(r.dsr)) allBrands.add(String(r.brand).trim());
   }
   for (const r of (bd.salesDumpRows || [])) {
+    const rowDt = String(r.fullDate || '').slice(0, 10);
+    if (cutoffDate && rowDt && rowDt > cutoffDate) continue;
     if (!matchesSelectedDsr(r.dsr)) continue;
     const b = String(r.brand || '').trim();
     if (b) allBrands.add(b);
@@ -2195,7 +2198,8 @@ function getSelectedDsrList() {
 function ensureFastDsrIndex() {
   const bd = state.cloud?.bookingData || {};
   const settings = state.cloud?.settings || { workingDays: 26, dayPassed: 14 };
-  const stamp = `${state.cloud?.meta?.updatedAt || ''}|${(bd.salesDumpRows || []).length}|${(bd.targetRows || []).length}|${settings.workingDays}|${settings.dayPassed}`;
+  const cutoffDate = getPrevWorkingDateKey();
+  const stamp = `${state.cloud?.meta?.updatedAt || ''}|${cutoffDate}|${(bd.salesDumpRows || []).length}|${(bd.targetRows || []).length}|${settings.workingDays}|${settings.dayPassed}`;
   if (_metricsCacheKey === stamp && _dsrAggMap.size > 0) return;
 
   _metricsCacheKey = stamp;
@@ -2217,6 +2221,8 @@ function ensureFastDsrIndex() {
     b.fallbackAch += Number(r.mtdSales ?? r.achivCtn ?? r.mtdCtn ?? 0) || 0;
   }
   for (const r of (bd.salesDumpRows || [])) {
+    const rowDt = String(r.fullDate || '').slice(0, 10);
+    if (cutoffDate && rowDt && rowDt > cutoffDate) continue;
     const b = getBucket(r.dsr);
     if (!b) continue;
     b.dumpCnt++;
@@ -2282,7 +2288,10 @@ function _unused_old_computeDsrMetrics(dsrName) {
     target += Number(r.mtdTarget ?? r.targetCtn ?? r.target ?? 0) || 0;
     fallbackAch += Number(r.mtdSales ?? r.achivCtn ?? r.mtdCtn ?? 0) || 0;
   }
+  const _sdCutoff = getPrevWorkingDateKey();
   for (const r of (bd.salesDumpRows || [])) {
+    const rowDt = String(r.fullDate || '').slice(0, 10);
+    if (_sdCutoff && rowDt && rowDt > _sdCutoff) continue;
     if (!dsrMatches(r.dsr, dsrName)) continue;
     dumpCnt++;
     dumpAch += Number(r.qtyCtn || 0) || 0;
@@ -2532,7 +2541,8 @@ function renderTodayPlanSms() {
   const divFallbackAch = { BISCUITS: 0, CONFECTIONERY: 0, BAKERY: 0 };
   let dumpCnt = 0;
 
-  const tpDivKey = `${state.cloud?.meta?.updatedAt || ''}|${(bd.salesDumpRows || []).length}|${(bd.targetRows || []).length}`;
+  const _tpCutoff = getPrevWorkingDateKey();
+  const tpDivKey = `${state.cloud?.meta?.updatedAt || ''}|${_tpCutoff}|${(bd.salesDumpRows || []).length}|${(bd.targetRows || []).length}`;
   if (!window._tpDivCache || window._tpDivCache.key !== tpDivKey) {
     const map = new Map();
     const getD = (cd) => {
@@ -2548,6 +2558,8 @@ function renderTodayPlanSms() {
       dObj[dk].fb += Number(r.mtdSales ?? r.achivCtn ?? r.mtdCtn ?? 0) || 0;
     }
     for (const r of (bd.salesDumpRows || [])) {
+      const rowDt = String(r.fullDate || '').slice(0, 10);
+      if (_tpCutoff && rowDt && rowDt > _tpCutoff) continue;
       const cd = canonicalDsr(r.dsr);
       const rawDiv = brandDivMap[String(r.brand || '').trim().toUpperCase()] || r.division || '';
       const dk = normDivKey(rawDiv, r.brand);
