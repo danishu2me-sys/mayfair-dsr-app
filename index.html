@@ -307,7 +307,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v36 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v37 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -574,9 +574,15 @@
           <label for="brandDsrFilter" style="color:#1e40af;">👥 DSR Chunein</label>
           <select id="brandDsrFilter"></select>
         </div>
-        <div class="field" style="margin-bottom:2px;">
+        <div class="field" style="margin-bottom:8px;">
           <label for="btBrandSelect" style="color:#0f3b8c;">🏷️ Brand Chunein</label>
           <select id="btBrandSelect"></select>
+        </div>
+        <div class="field" style="margin-bottom:2px;">
+          <label for="btSkuSelect" style="color:#0f766e;">📦 SKU Chunein</label>
+          <select id="btSkuSelect">
+            <option value="__ALL__">All SKUs (Poora Brand)</option>
+          </select>
         </div>
       </div>
 
@@ -1190,7 +1196,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v36 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v37 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1222,11 +1228,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v36 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v37 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v36 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v37 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -2970,7 +2976,65 @@ function renderBrandTab() {
   } else {
     sel.value = _btRowsCache[0].brand;
   }
+  syncBrandSkuOptions(true);
   renderBrandDetailCard();
+}
+
+let _btSkuMap = {};
+
+function syncBrandSkuOptions(preserveSelection = false) {
+  const bSel = $('btBrandSelect');
+  const sSel = $('btSkuSelect');
+  if (!bSel || !sSel) return;
+  const brandVal = bSel.value || '';
+  const prevSku = preserveSelection ? (sSel.value || '__ALL__') : '__ALL__';
+
+  _btSkuMap = {};
+  if (!brandVal || brandVal === '__ALL__') {
+    sSel.innerHTML = '<option value="__ALL__">All SKUs (Pehle Brand Chunein)</option>';
+    sSel.disabled = true;
+    return;
+  }
+  sSel.disabled = false;
+  const brandKey = brandVal.trim().toUpperCase();
+  const bd = state.cloud?.bookingData || {};
+  const cutoffDate = typeof getPrevWorkingDateKey === 'function' ? getPrevWorkingDateKey() : '';
+
+  const ensureSku = (sku) => {
+    const k = String(sku || '').trim();
+    if (!k) return null;
+    if (!_btSkuMap[k]) _btSkuMap[k] = { sku: k, mtdAch: 0, netSale: 0, todayBooking: 0, popSet: new Set() };
+    return _btSkuMap[k];
+  };
+
+  for (const r of (bd.salesDumpRows || [])) {
+    if (!r.dsr || !matchesSelectedDsr(r.dsr)) continue;
+    if (String(r.brand || '').trim().toUpperCase() !== brandKey) continue;
+    if (cutoffDate && r.fullDate && String(r.fullDate).slice(0, 10) > cutoffDate) continue;
+    const item = ensureSku(r.sku);
+    if (!item) continue;
+    const qty = Number(r.qtyCtn || 0) || 0;
+    item.mtdAch += qty;
+    item.netSale += Number(r.netSale || 0) || 0;
+    if (r.pop && qty > 0) item.popSet.add(stdPop(r.pop));
+  }
+  for (const r of (bd.bookingRows || [])) {
+    if (!r.dsr || !matchesSelectedDsr(r.dsr)) continue;
+    if (String(r.brand || '').trim().toUpperCase() !== brandKey) continue;
+    const item = ensureSku(r.sku);
+    if (!item) continue;
+    item.todayBooking += Number(r.ctn ?? r.qtyCtn ?? 0) || 0;
+  }
+
+  const skus = Object.values(_btSkuMap).sort((a, b) => a.sku.localeCompare(b.sku));
+  if (!skus.length) {
+    sSel.innerHTML = '<option value="__ALL__">All SKUs (Poora Brand — koi SKU data nahi)</option>';
+    sSel.value = '__ALL__';
+    return;
+  }
+  sSel.innerHTML = `<option value="__ALL__">All SKUs (${skus.length} SKUs — Poora Brand)</option>` +
+    skus.map((s) => `<option value="${esc(s.sku)}">${esc(s.sku)} — ${btFmt2(s.mtdAch)} CTN</option>`).join('');
+  sSel.value = (prevSku && (prevSku === '__ALL__' || _btSkuMap[prevSku])) ? prevSku : '__ALL__';
 }
 
 function renderBrandDetailCard() {
@@ -2978,6 +3042,57 @@ function renderBrandDetailCard() {
   const sel = $('btBrandSelect');
   if (!box || !sel || !_btRowsCache.length) return;
   const val = sel.value || _btRowsCache[0].brand;
+  const skuVal = $('btSkuSelect')?.value || '__ALL__';
+
+  if (val !== '__ALL__' && skuVal !== '__ALL__' && _btSkuMap[skuVal]) {
+    const sk = _btSkuMap[skuVal];
+    const totalBrandDump = Object.values(_btSkuMap).reduce((sum, x) => sum + Math.max(0, x.mtdAch), 0);
+    const sharePct = totalBrandDump > 0 ? (sk.mtdAch / totalBrandDump) : 0;
+    const shops = sk.popSet.size;
+    const uniqueCoverage = _btTotalOutlets > 0 ? shops / _btTotalOutlets : 0;
+
+    box.innerHTML = `
+      <div class="card" style="padding:14px;">
+        <div class="card-title" style="margin-bottom:10px;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:14.5px;color:#0f766e;">📦 ${esc(sk.sku)}</span>
+          <span class="pill pill-blue" style="font-size:10.5px;">${esc(val)}</span>
+        </div>
+        <div class="kpi-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div class="kpi" style="padding:12px;background:#f8fafc;">
+            <div class="kpi-label">MTD Achievement</div>
+            <div class="kpi-val" style="font-size:21px;color:#0f172a;">${btFmt2(sk.mtdAch)}</div>
+            <div class="kpi-sub">Sold CTN (cutoff applied)</div>
+          </div>
+          <div class="kpi" style="padding:12px;background:#f8fafc;">
+            <div class="kpi-label">Today Booking</div>
+            <div class="kpi-val" style="font-size:21px;color:#0f3b8c;">${btFmt2(sk.todayBooking)}</div>
+            <div class="kpi-sub">Booked CTN</div>
+          </div>
+          <div class="kpi" style="padding:12px;">
+            <div class="kpi-label">Brand Share</div>
+            <div class="kpi-val" style="font-size:20px;color:#0f766e;">${btFmtPct(sharePct)}</div>
+            <div class="kpi-sub">Is brand ki sale ka hissa</div>
+          </div>
+          <div class="kpi" style="padding:12px;">
+            <div class="kpi-label">Net Sale Value</div>
+            <div class="kpi-val" style="font-size:19px;color:#334155;">${Math.round(sk.netSale).toLocaleString()}</div>
+            <div class="kpi-sub">PKR</div>
+          </div>
+        </div>
+        <div class="kpi" style="padding:12px;background:#ecfdf5;border-color:#a7f3d0;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="kpi-label" style="color:#065f46;">Unique Coverage</div>
+            <div class="kpi-sub" style="margin-top:2px;">${shops} / ${_btTotalOutlets} Outlets</div>
+          </div>
+          <div class="kpi-val" style="font-size:22px;color:#047857;">${btFmtPct(uniqueCoverage)}</div>
+        </div>
+        <div style="margin-top:8px;font-size:11px;color:#64748b;font-weight:600;">
+          Note: SKU-wise monthly target alag nahi hota; Target, Balance aur RPD poore brand ke liye "All SKUs" par dikhte hain.
+        </div>
+      </div>
+    `;
+    return;
+  }
 
   let r;
   if (val === '__ALL__') {
@@ -3445,7 +3560,8 @@ $('kpiDivFilter').addEventListener('change', renderKpiTab);
     renderActiveTabOnly();
   });
 });
-$('btBrandSelect')?.addEventListener('change', () => renderBrandDetailCard());
+$('btBrandSelect')?.addEventListener('change', () => { syncBrandSkuOptions(false); renderBrandDetailCard(); });
+$('btSkuSelect')?.addEventListener('change', () => renderBrandDetailCard());
 $('stockSearch').addEventListener('input', renderStockTab);
 
 document.querySelectorAll('[data-quick]').forEach((btn) => {
