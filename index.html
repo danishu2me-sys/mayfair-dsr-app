@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#1d4ed8" />
 <title>Mayfair DSR App</title>
 <link rel="manifest" href="manifest.json" />
-<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="icon" href="icon-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
 <style>
   :root {
     --bg: #f1f5f9;
@@ -289,7 +290,7 @@
 <div id="loginScreen" class="login-wrap">
   <div class="login-card">
     <div class="brand-row">
-      <img src="icon.svg" alt="Mayfair DSR" />
+      <img src="icon-192.png" alt="Mayfair DSR" style="width:76px;height:76px;border-radius:18px;box-shadow:0 4px 12px rgba(15,23,42,0.12);" />
       <div>
         <div class="brand-title">Mayfair DSR App</div>
         <div class="brand-sub">Rehman Enterprises BR2 — Karachi</div>
@@ -307,7 +308,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v42 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v43 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -1225,7 +1226,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v42 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v43 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1266,11 +1267,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v42 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v43 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v42 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v43 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
