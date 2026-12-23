@@ -307,7 +307,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v41 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v42 (Back Fix + Offline + Bill Fix)</div>
     </p>
   </div>
 </div>
@@ -488,7 +488,7 @@
         <div class="field" style="margin-bottom:0;">
           <input id="zeroSearch" type="text" placeholder="Dukan ka naam ya code talash karein..." />
         </div>
-        <div id="zeroSubMeta" style="font-size:11px;color:#64748b;margin-top:7px;">—</div>
+        <div id="zeroSubMeta" style="font-size:14px;font-weight:800;color:#0f172a;margin-top:10px;padding:9px 11px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;line-height:1.45;">—</div>
       </div>
       <div id="zeroList"></div>
     </section>
@@ -1225,7 +1225,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v41 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v42 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1266,11 +1266,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v41 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v42 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v41 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v42 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -1649,7 +1649,7 @@ function renderZeroShops() {
 
   const activeCount = secOutlets.length - zeros.length;
   $('zeroCountPill').textContent = `${filtered.length} Zero`;
-  $('zeroSubMeta').textContent = `${secFilter === 'ALL' ? 'Saare Sections' : secFilter} • ${brFilter === 'ALL' ? 'Overall' : brFilter}: Total ${secOutlets.length} dukanain | Active ${activeCount} | Zero ${zeros.length}`;
+  $('zeroSubMeta').innerHTML = `<div style="font-size:12px;color:#334155;font-weight:700;margin-bottom:3px;">${secFilter === 'ALL' ? 'Saare Sections' : secFilter} • ${brFilter === 'ALL' ? 'Overall' : brFilter}</div><div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14.5px;font-weight:800;"><span style="color:#0f172a;">Total: ${secOutlets.length} dukanain</span><span style="color:#15803d;">Active: ${activeCount}</span><span style="color:#dc2626;">Zero: ${zeros.length}</span></div>`;
 
   $('zeroList').innerHTML = filtered.length
     ? filtered.slice(0, 150).map((z) => `
