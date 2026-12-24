@@ -308,7 +308,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v43 (Back Fix + Offline + Bill Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v44 (Month Closing Text)</div>
     </p>
   </div>
 </div>
@@ -368,9 +368,9 @@
 
       <div class="kpi-grid" style="grid-template-columns:1fr 1fr;">
         <div class="kpi" style="padding:10px;">
-          <div class="kpi-label">MTD % (Pace)</div>
-          <div id="kMtdPct" class="kpi-val" style="font-size:18px;color:#2563eb;">0%</div>
-          <div id="kMtdSub" class="kpi-sub" style="font-size:10.5px;color:#0f172a;font-weight:700;line-height:1.35;">CM MTD: 0.0 • Avg: 0.0/d</div>
+          <div class="kpi-label">Month Closing</div>
+          <div id="kMtdPct" class="kpi-val" style="font-size:15.5px;color:#2563eb;line-height:1.25;">0 CTN &bull; 0%</div>
+          <div id="kMtdSub" class="kpi-sub" style="font-size:10.5px;color:#0f172a;font-weight:700;line-height:1.35;">Month ki closing 0 CTN pe ja rahi hai aur 0% pe</div>
         </div>
         <div class="kpi" style="padding:10px;">
           <div class="kpi-label">RPD (Rozana Darkar)</div>
@@ -1226,7 +1226,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v43 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v44 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1267,11 +1267,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v43 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v44 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v43 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v44 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -1527,8 +1527,10 @@ function renderDsrDashboard() {
   $('kAchivPct').textContent = `${(achivPct * 100).toFixed(1)}%`;
   const cmMtd = daysPassed > 0 ? (totalAchiv / daysPassed) * totalDays : 0;
   const cmAvg = daysPassed > 0 ? (totalAchiv / daysPassed) : 0;
-  $('kMtdPct').textContent = `${(mtdPct * 100).toFixed(1)}%`;
-  if ($('kMtdSub')) $('kMtdSub').textContent = `CM MTD: ${cmMtd.toFixed(1)} • Avg: ${cmAvg.toFixed(1)}/d`;
+  const closeCtn = Math.round(cmMtd);
+  const closePct = (mtdPct * 100).toFixed(1);
+  $('kMtdPct').textContent = `${closeCtn} CTN • ${closePct}%`;
+  if ($('kMtdSub')) $('kMtdSub').textContent = `Month ki closing ${closeCtn} CTN pe ja rahi hai aur ${closePct}% pe`;
   $('kRem').textContent = btg.toFixed(1);
   $('kDaysLeft').textContent = `${daysLeft} din baqi`;
   $('kRpd').textContent = rpd.toFixed(1);
