@@ -586,7 +586,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v46 (PJP Control + New/Close Shop)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v47 (Excel .xlsx Export)</div>
     </p>
   </div>
 </div>
@@ -1196,7 +1196,7 @@
     </div>
     <div class="ci-top-btns">
       <button id="btnCiNewShop" class="ci-add-btn" type="button">＋ New Shop</button>
-      <button id="btnCiExportCsv" class="ci-exp-btn hidden" type="button">📥 CSV</button>
+      <button id="btnCiExportCsv" class="ci-exp-btn hidden" type="button">📥 Excel</button>
       <button id="btnCiClose" class="icon-btn icon-btn-sm" type="button">✕ Close</button>
     </div>
   </div>
@@ -1581,7 +1581,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v46 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v47 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1622,11 +1622,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v46 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v47 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v46 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v47 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -4507,27 +4507,268 @@ function renderCustInfoList() {
   });
 }
 
+function _xlXmlEsc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&apos;')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+}
+function _xlColName(idx) {
+  let s = '', n = idx + 1;
+  while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+}
+function _xlCrc32(u8) {
+  if (!_xlCrc32.t) {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    _xlCrc32.t = t;
+  }
+  const t = _xlCrc32.t;
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = t[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function _xlZipBuild(files) {
+  const enc = new TextEncoder();
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const f of files) {
+    const nameB = enc.encode(f.name);
+    const dataB = enc.encode(f.data);
+    const crc = _xlCrc32(dataB);
+    const lfh = new Uint8Array(30 + nameB.length);
+    const lv = new DataView(lfh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, dataB.length, true);
+    lv.setUint32(22, dataB.length, true);
+    lv.setUint16(26, nameB.length, true);
+    lv.setUint16(28, 0, true);
+    lfh.set(nameB, 30);
+    locals.push(lfh, dataB);
+
+    const cdh = new Uint8Array(46 + nameB.length);
+    const cv = new DataView(cdh.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, dataB.length, true);
+    cv.setUint32(24, dataB.length, true);
+    cv.setUint16(28, nameB.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    cdh.set(nameB, 46);
+    centrals.push(cdh);
+    offset += lfh.length + dataB.length;
+  }
+  const cdSize = centrals.reduce((a, b) => a + b.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+  const totalLen = offset + cdSize + eocd.length;
+  const out = new Uint8Array(totalLen);
+  let pos = 0;
+  for (const b of locals) { out.set(b, pos); pos += b.length; }
+  for (const b of centrals) { out.set(b, pos); pos += b.length; }
+  out.set(eocd, pos);
+  return out;
+}
+
+function buildStyledCustInfoXlsx(dataRows, titleText) {
+  const headers = ['POP CODE', 'POP NAME', 'DSR NAME', 'SECTION', 'CUST NAME', 'MOBILE NO', 'STATUS'];
+  const widths = headers.map((h, ci) => {
+    let maxL = h.length + 4;
+    for (const r of dataRows) maxL = Math.max(maxL, String(r[ci] || '').length + 3);
+    return Math.min(Math.max(maxL, ci === 5 ? 16 : 12), 42);
+  });
+  const lastCol = _xlColName(headers.length - 1);
+  const lastRowNum = 2 + dataRows.length;
+
+  let sheetData = '';
+  // Row 1: Title Banner
+  sheetData += `<row r="1" ht="26" customHeight="1"><c r="A1" t="inlineStr" s="1"><is><t>${_xlXmlEsc(titleText)}</t></is></c>`;
+  for (let c = 1; c < headers.length; c++) sheetData += `<c r="${_xlColName(c)}1" s="1"/>`;
+  sheetData += `</row>`;
+
+  // Row 2: Header Row
+  sheetData += `<row r="2" ht="22" customHeight="1">`;
+  for (let c = 0; c < headers.length; c++) {
+    sheetData += `<c r="${_xlColName(c)}2" t="inlineStr" s="2"><is><t>${_xlXmlEsc(headers[c])}</t></is></c>`;
+  }
+  sheetData += `</row>`;
+
+  // Data Rows (all text inlineStr so leading 0 in MOBILE NO and long POP CODE stay exact!)
+  for (let ri = 0; ri < dataRows.length; ri++) {
+    const rNum = 3 + ri;
+    const row = dataRows[ri];
+    const zebra = (ri % 2 === 1);
+    const stLow = String(row[6] || '').toLowerCase();
+    sheetData += `<row r="${rNum}" ht="19" customHeight="1">`;
+    for (let c = 0; c < headers.length; c++) {
+      let sIdx = zebra ? 4 : 3;
+      if (c === 0 || c === 5) sIdx = zebra ? 6 : 5; // centered text
+      if (c === 6) {
+        if (stLow.includes('closed')) sIdx = 8;
+        else if (stLow.includes('new')) sIdx = 9;
+        else sIdx = 7;
+      }
+      sheetData += `<c r="${_xlColName(c)}${rNum}" t="inlineStr" s="${sIdx}"><is><t xml:space="preserve">${_xlXmlEsc(row[c] || '')}</t></is></c>`;
+    }
+    sheetData += `</row>`;
+  }
+
+  const colsXml = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
+  const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetViews><sheetView showGridLines="1" workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+  <sheetFormatPr defaultRowHeight="18"/>
+  <cols>${colsXml}</cols>
+  <sheetData>${sheetData}</sheetData>
+  <autoFilter ref="A2:${lastCol}${Math.max(lastRowNum, 2)}"/>
+  <mergeCells count="1"><mergeCell ref="A1:${lastCol}1"/></mergeCells>
+  <pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>
+</worksheet>`;
+
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="6">
+    <font><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
+    <font><b/><sz val="13"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF166534"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF991B1B"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF1D4ED8"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="8">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF0F2942"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFDBEAFE"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FF94A3B8"/></left>
+      <right style="thin"><color rgb="FF94A3B8"/></right>
+      <top style="thin"><color rgb="FF94A3B8"/></top>
+      <bottom style="thin"><color rgb="FF94A3B8"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="10">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+    <xf numFmtId="49" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+    <xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="49" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="49" fontId="3" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="49" fontId="4" fillId="6" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="49" fontId="5" fillId="7" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+  </cellXfs>
+</styleSheet>`;
+
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+  const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+  const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="PJP_CustInfo" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+
+  const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+  return _xlZipBuild([
+    { name: '[Content_Types].xml', data: contentTypes },
+    { name: '_rels/.rels', data: rootRels },
+    { name: 'xl/workbook.xml', data: wbXml },
+    { name: 'xl/_rels/workbook.xml.rels', data: wbRels },
+    { name: 'xl/styles.xml', data: stylesXml },
+    { name: 'xl/worksheets/sheet1.xml', data: sheetXml }
+  ]);
+}
+
 function exportCustInfoCsv() {
-  const rows = [['Type', 'DSR', 'Section', 'Shop Code', 'Shop Name', 'Customer Name', 'Mobile No', 'Status', 'Updated At']];
+  // Build POP -> DSR lookup from outletRows so older blank-DSR entries auto-fill!
+  const popToDsr = new Map();
+  for (const r of (state.cloud?.bookingData?.outletRows || [])) {
+    const pc = stdPop(r.popCode || r.popLongCode || '');
+    if (pc && r.dsr) popToDsr.set(pc, String(r.dsr).trim());
+  }
+
+  const dataRows = [];
   for (const [k, r] of Object.entries(_custInfoMap)) {
     if (!r || typeof r !== 'object') continue;
-    rows.push([
-      r.isNewShop ? 'NEW SHOP' : (ciIsClosed(r) ? 'CLOSED' : 'UPDATED'),
-      r.dsr || '',
-      r.section || '',
-      r.popCode || r.stdCode || k,
-      r.popName || '',
-      r.custName || '',
-      r.custPhone || '',
-      ciIsClosed(r) ? 'Closed' : 'Open',
-      r.updatedAt || ''
+    const popCode = String(r.popCode || r.stdCode || k).trim();
+    const dsrName = String(r.dsr || popToDsr.get(stdPop(popCode)) || '').trim();
+    const statusLabel = r.isNewShop ? 'New Shop' : (ciIsClosed(r) ? 'Closed' : 'Open');
+    dataRows.push([
+      popCode,
+      String(r.popName || '').trim(),
+      dsrName,
+      String(r.section || '').trim(),
+      String(r.custName || '').trim(),
+      String(r.custPhone || '').trim(),
+      statusLabel
     ]);
   }
-  const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  dataRows.sort((a, b) => a[2].localeCompare(b[2]) || a[3].localeCompare(b[3]) || a[1].localeCompare(b[1]));
+
+  const dtStr = new Date().toISOString().slice(0, 10);
+  const title = `MAYFAIR PJP & CUSTOMER INFO REPORT — ${dtStr}  |  Total Records: ${dataRows.length}`;
+  const xlsxBytes = buildStyledCustInfoXlsx(dataRows, title);
+  const blob = new Blob([xlsxBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `Mayfair_PJP_CustInfo_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `Mayfair_PJP_CustInfo_${dtStr}.xlsx`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
