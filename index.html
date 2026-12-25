@@ -586,7 +586,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v47 (Excel .xlsx Export)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v49 (Admin Panel Fix)</div>
     </p>
   </div>
 </div>
@@ -1238,9 +1238,9 @@
     <div id="ciPopNewFields" class="hidden">
       <label class="ci-field-lbl" for="ciPopNewShopName">New Shop ka Naam *</label>
       <input id="ciPopNewShopName" class="ci-input" type="text" placeholder="Maslan: Bismillah General Store">
-      <label class="ci-field-lbl" for="ciPopNewSection">Section</label>
-      <input id="ciPopNewSection" class="ci-input" type="text" list="ciSectionDatalist" placeholder="Maslan: BLOCK 5 / MONDAY">
-      <datalist id="ciSectionDatalist"></datalist>
+      <label class="ci-field-lbl" for="ciPopNewSectionSel">Section</label>
+      <select id="ciPopNewSectionSel" class="ci-input"></select>
+      <input id="ciPopNewSectionCustom" class="ci-input hidden" type="text" style="margin-top:6px;" placeholder="Naya Section naam likhein...">
     </div>
 
     <label class="ci-field-lbl" for="ciPopName">Customer / Malik ka Naam</label>
@@ -1581,7 +1581,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v47 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v49 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1622,11 +1622,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v47 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v49 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v47 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v49 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -4201,8 +4201,12 @@ function saveCustInfoLocal() {
 function ciSafeKey(stdCode) {
   return String(stdCode || '').replace(/[^a-zA-Z0-9_-]/g, '_');
 }
+function ciIsAdminOrManager() {
+  const r = String(state.session?.role || '').toLowerCase();
+  return r === 'admin' || r === 'tsm' || r === 'tse';
+}
 function ciCurrentDsrLabel() {
-  if (isTeamRole()) {
+  if (ciIsAdminOrManager()) {
     const df = $('ciDsrFilter')?.value || state.selectedDsr || 'ALL';
     if (df && df !== 'ALL' && !df.startsWith('GROUP:')) return df;
     return state.selectedDsr || 'ADMIN';
@@ -4250,8 +4254,26 @@ function ciIsUpdated(rec) {
   return Boolean((rec.custName && rec.custName.trim()) || (rec.custPhone && rec.custPhone.trim()));
 }
 function ciBuildCombinedList() {
-  const { outlets } = getZeroContext();
-  const isAdmin = isTeamRole();
+  const outlets = ciIsAdminOrManager()
+    ? (() => {
+        const seen = new Set();
+        const arr = [];
+        for (const r of (state.cloud?.bookingData?.outletRows || [])) {
+          const pc = stdPop(r.popCode || r.popLongCode || '');
+          if (!pc || seen.has(pc)) continue;
+          seen.add(pc);
+          arr.push({
+            popCode: String(r.popCode || pc).trim(),
+            stdCode: pc,
+            popName: String(r.popName || 'Unknown Shop').trim(),
+            section: String(r.section || 'General').trim(),
+            dsr: String(r.dsr || '').trim()
+          });
+        }
+        return arr;
+      })()
+    : getZeroContext().outlets;
+  const isAdmin = ciIsAdminOrManager();
   const chosenDsr = isAdmin ? ($('ciDsrFilter')?.value || 'ALL') : 'SELF';
   const map = new Map();
 
@@ -4259,9 +4281,9 @@ function ciBuildCombinedList() {
     const key = ciSafeKey(o.stdCode);
     const rec = _custInfoMap[key] || null;
     if (isAdmin && chosenDsr !== 'ALL') {
-      const dMatch = String(rec?.dsr || '').toLowerCase() === chosenDsr.toLowerCase()
-        || (state.selectedDsr === chosenDsr);
-      if (!dMatch && state.selectedDsr === 'ALL') continue;
+      const rowDsr = String(rec?.dsr || o.dsr || '').toLowerCase();
+      const targetDsr = chosenDsr.toLowerCase();
+      if (!rowDsr || (rowDsr !== targetDsr && !rowDsr.includes(targetDsr) && !targetDsr.includes(rowDsr))) continue;
     }
     map.set(key, {
       key,
@@ -4269,7 +4291,7 @@ function ciBuildCombinedList() {
       popCode: o.popCode,
       popName: o.popName,
       section: o.section,
-      dsr: rec?.dsr || (isAdmin ? '' : ciCurrentDsrLabel()),
+      dsr: rec?.dsr || o.dsr || (isAdmin ? '' : ciCurrentDsrLabel()),
       isNewShop: Boolean(rec?.isNewShop),
       rec
     });
@@ -4345,8 +4367,31 @@ function openNewShopPopup() {
   $('ciPopNewFields').classList.remove('hidden');
   $('ciPopStatusWrap').classList.add('hidden');
   $('ciPopNewShopName').value = '';
+  const { outlets } = getZeroContext();
+  const secSet = new Set(outlets.map((o) => o.section || 'General'));
+  for (const r of Object.values(_custInfoMap)) {
+    if (r && r.section) secSet.add(String(r.section).trim());
+  }
+  const secs = Array.from(secSet).filter(Boolean).sort();
   const curSec = $('ciSectionFilter')?.value || 'ALL';
-  $('ciPopNewSection').value = curSec !== 'ALL' ? curSec : '';
+  const secSelPop = $('ciPopNewSectionSel');
+  if (secSelPop) {
+    secSelPop.innerHTML =
+      secs.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('') +
+      '<option value="__CUSTOM__">+ Naya Section Likhein...</option>';
+    if (curSec !== 'ALL' && secs.includes(curSec)) {
+      secSelPop.value = curSec;
+    } else if (secs.length > 0) {
+      secSelPop.value = secs[0];
+    } else {
+      secSelPop.value = '__CUSTOM__';
+    }
+    const custIn = $('ciPopNewSectionCustom');
+    if (custIn) {
+      custIn.value = '';
+      custIn.classList.toggle('hidden', secSelPop.value !== '__CUSTOM__');
+    }
+  }
   $('ciPopName').value = '';
   $('ciPopPhone').value = '';
   $('ciPopMsg').textContent = '';
@@ -4359,14 +4404,15 @@ function closeCustEditPopup() {
   _ciIsNewMode = false;
 }
 function renderCustInfoList() {
-  const isAdmin = isTeamRole();
+  const isAdmin = ciIsAdminOrManager();
   $('ciAdminDsrWrap').classList.toggle('hidden', !isAdmin);
   $('btnCiExportCsv').classList.toggle('hidden', !isAdmin);
 
   if (isAdmin) {
     const dsrSel = $('ciDsrFilter');
     const prevDsr = dsrSel.value || 'ALL';
-    const dsrSet = new Set(getAllowedDsrs());
+    const dsrSet = new Set(typeof getAllowedDsrs === 'function' ? getAllowedDsrs() : []);
+    for (const r of (state.cloud?.bookingData?.outletRows || [])) { if (r && r.dsr) dsrSet.add(String(r.dsr).trim()); }
     for (const rec of Object.values(_custInfoMap)) {
       if (rec && rec.dsr) dsrSet.add(rec.dsr);
     }
@@ -4787,6 +4833,11 @@ function initCustInfoModule() {
   $('btnCiExportCsv')?.addEventListener('click', exportCustInfoCsv);
   $('ciDsrFilter')?.addEventListener('change', renderCustInfoList);
   $('ciSectionFilter')?.addEventListener('change', renderCustInfoList);
+  $('ciPopNewSectionSel')?.addEventListener('change', () => {
+    const isCustom = $('ciPopNewSectionSel').value === '__CUSTOM__';
+    $('ciPopNewSectionCustom')?.classList.toggle('hidden', !isCustom);
+    if (isCustom) setTimeout(() => { try { $('ciPopNewSectionCustom').focus(); } catch (_) {} }, 50);
+  });
   $('ciSearch')?.addEventListener('input', renderCustInfoList);
   document.querySelectorAll('.ci-chip').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -4806,7 +4857,8 @@ function initCustInfoModule() {
     const custPhone = ($('ciPopPhone').value || '').trim();
     if (_ciIsNewMode) {
       const shopName = ($('ciPopNewShopName').value || '').trim();
-      const section = ($('ciPopNewSection').value || 'General').trim();
+      const selSecVal = $('ciPopNewSectionSel')?.value || '';
+      const section = (selSecVal === '__CUSTOM__' ? ($('ciPopNewSectionCustom')?.value || '') : selSecVal).trim() || 'General';
       if (!shopName) {
         $('ciPopMsg').style.color = '#dc2626';
         $('ciPopMsg').textContent = 'Pehle shop ka naam likhein!';
