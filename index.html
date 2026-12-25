@@ -634,7 +634,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v50 (Multi-Sheet DSR Excel)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v51 (Multi-Sheet DSR Excel)</div>
     </p>
   </div>
 </div>
@@ -1631,7 +1631,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v50 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v51 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1672,11 +1672,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v50 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v51 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v50 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v51 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -4266,6 +4266,7 @@ function ciCurrentDsrLabel() {
 }
 function ciDsrMatchesSelection(rowDsr) {
   if (!ciIsAdminOrManager()) return true;
+  if (_ciSelectedDsrs.has('__NONE__')) return false;
   if (_ciSelectedDsrs.size === 0 || _ciSelectedDsrs.size === _ciAllDsrsList.length) return true;
   const r = String(rowDsr || '').trim().toLowerCase();
   if (!r) return false;
@@ -4277,14 +4278,20 @@ function ciDsrMatchesSelection(rowDsr) {
 }
 function ciRenderDsrCheckboxes(dsrs) {
   _ciAllDsrsList = dsrs;
-  // Prune removed DSRs
-  for (const s of Array.from(_ciSelectedDsrs)) {
-    if (!dsrs.includes(s)) _ciSelectedDsrs.delete(s);
+  // Prune removed DSRs (keep __NONE__ sentinel!)
+  const isNone = _ciSelectedDsrs.has('__NONE__');
+  if (isNone) {
+    _ciSelectedDsrs = new Set(['__NONE__']);
+  } else {
+    for (const s of Array.from(_ciSelectedDsrs)) {
+      if (!dsrs.includes(s)) _ciSelectedDsrs.delete(s);
+    }
   }
-  const allChecked = _ciSelectedDsrs.size === 0 || _ciSelectedDsrs.size === dsrs.length;
+  const allChecked = !isNone && (_ciSelectedDsrs.size === 0 || _ciSelectedDsrs.size === dsrs.length);
   const labelEl = $('ciDsrMsLabel');
   if (labelEl) {
-    if (allChecked) labelEl.textContent = `☑ All DSRs (${dsrs.length})`;
+    if (isNone) labelEl.textContent = `☐ 0 DSRs Selected`;
+    else if (allChecked) labelEl.textContent = `☑ All DSRs (${dsrs.length})`;
     else if (_ciSelectedDsrs.size === 1) labelEl.textContent = `☑ ${Array.from(_ciSelectedDsrs)[0]}`;
     else labelEl.textContent = `☑ ${_ciSelectedDsrs.size} DSRs Selected`;
   }
@@ -4293,7 +4300,7 @@ function ciRenderDsrCheckboxes(dsrs) {
   panel.innerHTML =
     `<label class="ci-ms-item ci-ms-all"><input type="checkbox" id="ciMsCheckAll" ${allChecked ? 'checked' : ''}><span>All DSRs (${dsrs.length})</span></label>` +
     dsrs.map((d) => {
-      const checked = allChecked || _ciSelectedDsrs.has(d);
+      const checked = !isNone && (allChecked || _ciSelectedDsrs.has(d));
       return `<label class="ci-ms-item"><input type="checkbox" data-msdsr="${esc(d)}" ${checked ? 'checked' : ''}><span>${esc(d)}</span></label>`;
     }).join('');
 
@@ -4386,7 +4393,7 @@ function ciBuildCombinedList() {
       })()
     : getZeroContext().outlets;
   const isAdmin = ciIsAdminOrManager();
-  const allSelected = !isAdmin || _ciSelectedDsrs.size === 0 || _ciSelectedDsrs.size === _ciAllDsrsList.length;
+  const allSelected = !isAdmin || (!_ciSelectedDsrs.has('__NONE__') && (_ciSelectedDsrs.size === 0 || _ciSelectedDsrs.size === _ciAllDsrsList.length));
   const map = new Map();
 
   for (const o of outlets) {
@@ -4661,7 +4668,7 @@ function _xlXmlEsc(v) {
   return String(v === null || v === undefined ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&apos;')
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\uFFFE\uFFFF]/g, '');
 }
 function _xlColName(idx) {
   let s = '', n = idx + 1;
@@ -4699,7 +4706,7 @@ function _xlZipBuild(files) {
     lv.setUint16(6, 0x0800, true);
     lv.setUint16(8, 0, true);
     lv.setUint16(10, 0, true);
-    lv.setUint16(12, 0, true);
+    lv.setUint16(12, 0x5421, true);
     lv.setUint32(14, crc, true);
     lv.setUint32(18, dataB.length, true);
     lv.setUint32(22, dataB.length, true);
@@ -4716,7 +4723,7 @@ function _xlZipBuild(files) {
     cv.setUint16(8, 0x0800, true);
     cv.setUint16(10, 0, true);
     cv.setUint16(12, 0, true);
-    cv.setUint16(14, 0, true);
+    cv.setUint16(14, 0x5421, true);
     cv.setUint32(16, crc, true);
     cv.setUint32(20, dataB.length, true);
     cv.setUint32(24, dataB.length, true);
@@ -4752,14 +4759,20 @@ function _xlZipBuild(files) {
 }
 
 function _xlSafeSheetName(name, usedNames) {
-  let clean = String(name || 'DSR').replace(/[:\\/?*\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+  let clean = String(name || 'DSR')
+    .replace(/[:\\/?*\[\]]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^'+|'+$/g, '')
+    .trim();
   if (!clean) clean = 'DSR';
-  if (clean.length > 31) clean = clean.slice(0, 31).trim();
+  if (clean.length > 31) clean = clean.slice(0, 31).replace(/\s+$/, '').replace(/'+$/, '').trim();
+  if (!clean) clean = 'DSR';
   let candidate = clean;
   let n = 2;
   while (usedNames.has(candidate.toLowerCase())) {
     const suffix = ` (${n++})`;
-    candidate = (clean.slice(0, 31 - suffix.length) + suffix).trim();
+    candidate = (clean.slice(0, 31 - suffix.length).trim() + suffix).trim();
   }
   usedNames.add(candidate.toLowerCase());
   return candidate;
@@ -4808,7 +4821,8 @@ function _xlMakeWorksheetXml(headers, dataRows, titleText, widthsOverride) {
   const colsXml = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-  <sheetViews><sheetView showGridLines="1" workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+  <dimension ref="A1:${lastCol}${Math.max(lastRowNum, 2)}"/>
+  <sheetViews><sheetView showGridLines="1" workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A3" sqref="A3"/></sheetView></sheetViews>
   <sheetFormatPr defaultRowHeight="18"/>
   <cols>${colsXml}</cols>
   <sheetData>${sheetData}</sheetData>
@@ -4862,6 +4876,10 @@ function buildMultiSheetCustInfoXlsx(sheetSpecs) {
     <xf numFmtId="49" fontId="4" fillId="6" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
     <xf numFmtId="49" fontId="5" fillId="7" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
   </cellXfs>
+  <cellStyles count="1">
+    <cellStyle name="Normal" xfId="0" builtinId="0"/>
+  </cellStyles>
+  <dxfs count="0"/>
 </styleSheet>`;
 
   const overrides = sheetSpecs.map((_, i) =>
@@ -4887,6 +4905,7 @@ ${overrides}
   ).join('\n');
   const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <bookViews><workbookView xWindow="0" yWindow="0" windowWidth="24000" windowHeight="12000" activeTab="0"/></bookViews>
   <sheets>
 ${sheetsXml}
   </sheets>
@@ -4990,7 +5009,7 @@ function exportCustInfoCsv() {
   const blob = new Blob([xlsxBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `Mayfair_PJP_AllDSRs_${dtStr}.xlsx`;
+  a.download = dsrKeys.length > 1 ? `Mayfair_PJP_AllDSRs_${dtStr}.xlsx` : `Mayfair_PJP_${dsrKeys[0].replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 28)}_${dtStr}.xlsx`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
