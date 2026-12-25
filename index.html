@@ -560,6 +560,54 @@
     cursor: pointer;
   }
 
+
+  .ci-ms-wrap { position: relative; }
+  .ci-ms-btn {
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+  .ci-ms-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 9900;
+    background: #fff;
+    border: 1px solid #94a3b8;
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(15,23,42,0.22);
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 6px;
+  }
+  .ci-ms-panel.hidden { display: none !important; }
+  .ci-ms-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0f172a;
+    cursor: pointer;
+  }
+  .ci-ms-item:hover { background: #f1f5f9; }
+  .ci-ms-item input[type="checkbox"] { width: 15px; height: 15px; accent-color: #1d4ed8; cursor: pointer; }
+  .ci-ms-all { border-bottom: 1px solid #e2e8f0; margin-bottom: 4px; padding-bottom: 7px; font-weight: 800; color: #1e3a8a; }
+
 </style>
 </head>
 <body>
@@ -586,7 +634,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v49 (Admin Panel Fix)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v50 (Multi-Sheet DSR Excel)</div>
     </p>
   </div>
 </div>
@@ -1202,10 +1250,12 @@
   </div>
   <div class="ci-body">
     <div class="ci-controls">
-      <div id="ciAdminDsrWrap" class="hidden">
-        <select id="ciDsrFilter" class="ci-input">
-          <option value="ALL">All DSRs (Admin View)</option>
-        </select>
+      <div id="ciAdminDsrWrap" class="ci-ms-wrap hidden">
+        <button id="ciDsrMsBtn" class="ci-ms-btn" type="button">
+          <span id="ciDsrMsLabel">☑ All DSRs</span>
+          <span>▾</span>
+        </button>
+        <div id="ciDsrMsPanel" class="ci-ms-panel hidden"></div>
       </div>
       <select id="ciSectionFilter" class="ci-input">
         <option value="ALL">Saare Sections</option>
@@ -1581,7 +1631,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v49 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v50 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1622,11 +1672,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v49 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v50 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v49 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v50 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -4183,6 +4233,8 @@ let _ciEditingShop = null;
 let _ciIsNewMode = false;
 let _ciEditingClosed = false;
 let _ciActiveFilter = 'all';
+let _ciSelectedDsrs = new Set(); // empty = ALL DSRs selected
+let _ciAllDsrsList = [];
 let _ciLongPressTimer = null;
 
 function loadCustInfoLocal() {
@@ -4207,11 +4259,71 @@ function ciIsAdminOrManager() {
 }
 function ciCurrentDsrLabel() {
   if (ciIsAdminOrManager()) {
-    const df = $('ciDsrFilter')?.value || state.selectedDsr || 'ALL';
-    if (df && df !== 'ALL' && !df.startsWith('GROUP:')) return df;
+    if (_ciSelectedDsrs.size === 1) return Array.from(_ciSelectedDsrs)[0];
     return state.selectedDsr || 'ADMIN';
   }
   return ($('hdrSub')?.textContent || $('hdrTitle')?.textContent || 'DSR').trim();
+}
+function ciDsrMatchesSelection(rowDsr) {
+  if (!ciIsAdminOrManager()) return true;
+  if (_ciSelectedDsrs.size === 0 || _ciSelectedDsrs.size === _ciAllDsrsList.length) return true;
+  const r = String(rowDsr || '').trim().toLowerCase();
+  if (!r) return false;
+  for (const sel of _ciSelectedDsrs) {
+    const t = String(sel || '').trim().toLowerCase();
+    if (r === t || r.includes(t) || t.includes(r)) return true;
+  }
+  return false;
+}
+function ciRenderDsrCheckboxes(dsrs) {
+  _ciAllDsrsList = dsrs;
+  // Prune removed DSRs
+  for (const s of Array.from(_ciSelectedDsrs)) {
+    if (!dsrs.includes(s)) _ciSelectedDsrs.delete(s);
+  }
+  const allChecked = _ciSelectedDsrs.size === 0 || _ciSelectedDsrs.size === dsrs.length;
+  const labelEl = $('ciDsrMsLabel');
+  if (labelEl) {
+    if (allChecked) labelEl.textContent = `☑ All DSRs (${dsrs.length})`;
+    else if (_ciSelectedDsrs.size === 1) labelEl.textContent = `☑ ${Array.from(_ciSelectedDsrs)[0]}`;
+    else labelEl.textContent = `☑ ${_ciSelectedDsrs.size} DSRs Selected`;
+  }
+  const panel = $('ciDsrMsPanel');
+  if (!panel) return;
+  panel.innerHTML =
+    `<label class="ci-ms-item ci-ms-all"><input type="checkbox" id="ciMsCheckAll" ${allChecked ? 'checked' : ''}><span>All DSRs (${dsrs.length})</span></label>` +
+    dsrs.map((d) => {
+      const checked = allChecked || _ciSelectedDsrs.has(d);
+      return `<label class="ci-ms-item"><input type="checkbox" data-msdsr="${esc(d)}" ${checked ? 'checked' : ''}><span>${esc(d)}</span></label>`;
+    }).join('');
+
+  const chkAll = panel.querySelector('#ciMsCheckAll');
+  if (chkAll) {
+    chkAll.addEventListener('change', () => {
+      if (chkAll.checked) {
+        _ciSelectedDsrs.clear();
+      } else {
+        _ciSelectedDsrs = new Set(['__NONE__']);
+      }
+      renderCustInfoList();
+    });
+  }
+  panel.querySelectorAll('input[data-msdsr]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      // Expand ALL into explicit set first if currently in ALL mode
+      if (_ciSelectedDsrs.size === 0) {
+        _ciSelectedDsrs = new Set(dsrs);
+      } else {
+        _ciSelectedDsrs.delete('__NONE__');
+      }
+      const d = cb.getAttribute('data-msdsr');
+      if (cb.checked) _ciSelectedDsrs.add(d);
+      else _ciSelectedDsrs.delete(d);
+      if (_ciSelectedDsrs.size === dsrs.length) _ciSelectedDsrs.clear();
+      if (_ciSelectedDsrs.size === 0 && !cb.checked) _ciSelectedDsrs.add('__NONE__');
+      renderCustInfoList();
+    });
+  });
 }
 async function syncCustInfoFromCloud() {
   try {
@@ -4274,17 +4386,13 @@ function ciBuildCombinedList() {
       })()
     : getZeroContext().outlets;
   const isAdmin = ciIsAdminOrManager();
-  const chosenDsr = isAdmin ? ($('ciDsrFilter')?.value || 'ALL') : 'SELF';
+  const allSelected = !isAdmin || _ciSelectedDsrs.size === 0 || _ciSelectedDsrs.size === _ciAllDsrsList.length;
   const map = new Map();
 
   for (const o of outlets) {
     const key = ciSafeKey(o.stdCode);
     const rec = _custInfoMap[key] || null;
-    if (isAdmin && chosenDsr !== 'ALL') {
-      const rowDsr = String(rec?.dsr || o.dsr || '').toLowerCase();
-      const targetDsr = chosenDsr.toLowerCase();
-      if (!rowDsr || (rowDsr !== targetDsr && !rowDsr.includes(targetDsr) && !targetDsr.includes(rowDsr))) continue;
-    }
+    if (isAdmin && !allSelected && !ciDsrMatchesSelection(rec?.dsr || o.dsr)) continue;
     map.set(key, {
       key,
       stdCode: o.stdCode,
@@ -4304,11 +4412,11 @@ function ciBuildCombinedList() {
     if (!rec.isNewShop && !map.has(k)) {
       // Admin sees all updated/closed shops from every DSR even if filtered out of current outlet view
       if (!isAdmin) continue;
-      if (chosenDsr !== 'ALL' && String(rec.dsr || '').toLowerCase() !== chosenDsr.toLowerCase()) continue;
+      if (!allSelected && !ciDsrMatchesSelection(rec.dsr)) continue;
     } else if (rec.isNewShop && !map.has(k)) {
       const recDsr = String(rec.dsr || '').toLowerCase();
       if (isAdmin) {
-        if (chosenDsr !== 'ALL' && recDsr !== chosenDsr.toLowerCase()) continue;
+        if (!allSelected && !ciDsrMatchesSelection(rec.dsr)) continue;
       } else {
         const hdrName = String($('hdrTitle')?.textContent || '').toLowerCase();
         const hdrSub = String($('hdrSub')?.textContent || '').toLowerCase();
@@ -4409,17 +4517,13 @@ function renderCustInfoList() {
   $('btnCiExportCsv').classList.toggle('hidden', !isAdmin);
 
   if (isAdmin) {
-    const dsrSel = $('ciDsrFilter');
-    const prevDsr = dsrSel.value || 'ALL';
     const dsrSet = new Set(typeof getAllowedDsrs === 'function' ? getAllowedDsrs() : []);
     for (const r of (state.cloud?.bookingData?.outletRows || [])) { if (r && r.dsr) dsrSet.add(String(r.dsr).trim()); }
     for (const rec of Object.values(_custInfoMap)) {
-      if (rec && rec.dsr) dsrSet.add(rec.dsr);
+      if (rec && rec.dsr) dsrSet.add(String(rec.dsr).trim());
     }
-    const dsrs = Array.from(dsrSet).sort();
-    dsrSel.innerHTML = `<option value="ALL">All DSRs (${dsrs.length})</option>` +
-      dsrs.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
-    if (dsrs.includes(prevDsr) || prevDsr === 'ALL') dsrSel.value = prevDsr;
+    const dsrs = Array.from(dsrSet).filter(Boolean).sort();
+    ciRenderDsrCheckboxes(dsrs);
   }
 
   const allItems = ciBuildCombinedList();
@@ -4647,30 +4751,40 @@ function _xlZipBuild(files) {
   return out;
 }
 
-function buildStyledCustInfoXlsx(dataRows, titleText) {
-  const headers = ['POP CODE', 'POP NAME', 'DSR NAME', 'SECTION', 'CUST NAME', 'MOBILE NO', 'STATUS'];
-  const widths = headers.map((h, ci) => {
-    let maxL = h.length + 4;
+function _xlSafeSheetName(name, usedNames) {
+  let clean = String(name || 'DSR').replace(/[:\\/?*\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!clean) clean = 'DSR';
+  if (clean.length > 31) clean = clean.slice(0, 31).trim();
+  let candidate = clean;
+  let n = 2;
+  while (usedNames.has(candidate.toLowerCase())) {
+    const suffix = ` (${n++})`;
+    candidate = (clean.slice(0, 31 - suffix.length) + suffix).trim();
+  }
+  usedNames.add(candidate.toLowerCase());
+  return candidate;
+}
+
+function _xlMakeWorksheetXml(headers, dataRows, titleText, widthsOverride) {
+  const widths = widthsOverride || headers.map((h, ci) => {
+    let maxL = h.length + 6; // extra space for AutoFilter dropdown arrow
     for (const r of dataRows) maxL = Math.max(maxL, String(r[ci] || '').length + 3);
-    return Math.min(Math.max(maxL, ci === 5 ? 16 : 12), 42);
+    return Math.min(Math.max(maxL, ci === 5 ? 18 : 13), 44);
   });
   const lastCol = _xlColName(headers.length - 1);
   const lastRowNum = 2 + dataRows.length;
 
   let sheetData = '';
-  // Row 1: Title Banner
   sheetData += `<row r="1" ht="26" customHeight="1"><c r="A1" t="inlineStr" s="1"><is><t>${_xlXmlEsc(titleText)}</t></is></c>`;
   for (let c = 1; c < headers.length; c++) sheetData += `<c r="${_xlColName(c)}1" s="1"/>`;
   sheetData += `</row>`;
 
-  // Row 2: Header Row
   sheetData += `<row r="2" ht="22" customHeight="1">`;
   for (let c = 0; c < headers.length; c++) {
     sheetData += `<c r="${_xlColName(c)}2" t="inlineStr" s="2"><is><t>${_xlXmlEsc(headers[c])}</t></is></c>`;
   }
   sheetData += `</row>`;
 
-  // Data Rows (all text inlineStr so leading 0 in MOBILE NO and long POP CODE stay exact!)
   for (let ri = 0; ri < dataRows.length; ri++) {
     const rNum = 3 + ri;
     const row = dataRows[ri];
@@ -4679,19 +4793,20 @@ function buildStyledCustInfoXlsx(dataRows, titleText) {
     sheetData += `<row r="${rNum}" ht="19" customHeight="1">`;
     for (let c = 0; c < headers.length; c++) {
       let sIdx = zebra ? 4 : 3;
-      if (c === 0 || c === 5) sIdx = zebra ? 6 : 5; // centered text
-      if (c === 6) {
+      if (headers.length === 7 && (c === 0 || c === 5)) sIdx = zebra ? 6 : 5;
+      if (headers.length === 6 && c >= 1) sIdx = zebra ? 6 : 5;
+      if (headers.length === 7 && c === 6) {
         if (stLow.includes('closed')) sIdx = 8;
         else if (stLow.includes('new')) sIdx = 9;
         else sIdx = 7;
       }
-      sheetData += `<c r="${_xlColName(c)}${rNum}" t="inlineStr" s="${sIdx}"><is><t xml:space="preserve">${_xlXmlEsc(row[c] || '')}</t></is></c>`;
+      sheetData += `<c r="${_xlColName(c)}${rNum}" t="inlineStr" s="${sIdx}"><is><t xml:space="preserve">${_xlXmlEsc(row[c] === undefined || row[c] === null ? '' : row[c])}</t></is></c>`;
     }
     sheetData += `</row>`;
   }
 
   const colsXml = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
-  const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <sheetViews><sheetView showGridLines="1" workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
   <sheetFormatPr defaultRowHeight="18"/>
@@ -4701,12 +4816,14 @@ function buildStyledCustInfoXlsx(dataRows, titleText) {
   <mergeCells count="1"><mergeCell ref="A1:${lastCol}1"/></mergeCells>
   <pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>
 </worksheet>`;
+}
 
+function buildMultiSheetCustInfoXlsx(sheetSpecs) {
   const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <fonts count="6">
     <font><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
-    <font><b/><sz val="13"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
     <font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
     <font><b/><sz val="10"/><color rgb="FF166534"/><name val="Calibri"/></font>
     <font><b/><sz val="10"/><color rgb="FF991B1B"/><name val="Calibri"/></font>
@@ -4747,13 +4864,17 @@ function buildStyledCustInfoXlsx(dataRows, titleText) {
   </cellXfs>
 </styleSheet>`;
 
+  const overrides = sheetSpecs.map((_, i) =>
+    `  <Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`
+  ).join('\n');
+
   const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
   <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
-  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+${overrides}
 </Types>`;
 
   const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -4761,60 +4882,115 @@ function buildStyledCustInfoXlsx(dataRows, titleText) {
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
 </Relationships>`;
 
+  const sheetsXml = sheetSpecs.map((s, i) =>
+    `    <sheet name="${_xlXmlEsc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`
+  ).join('\n');
   const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-  <sheets><sheet name="PJP_CustInfo" sheetId="1" r:id="rId1"/></sheets>
+  <sheets>
+${sheetsXml}
+  </sheets>
 </workbook>`;
 
+  const relsXml = sheetSpecs.map((_, i) =>
+    `  <Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`
+  ).join('\n');
   const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
-  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+${relsXml}
+  <Relationship Id="rId${sheetSpecs.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
 </Relationships>`;
 
-  return _xlZipBuild([
+  const zipFiles = [
     { name: '[Content_Types].xml', data: contentTypes },
     { name: '_rels/.rels', data: rootRels },
     { name: 'xl/workbook.xml', data: wbXml },
     { name: 'xl/_rels/workbook.xml.rels', data: wbRels },
-    { name: 'xl/styles.xml', data: stylesXml },
-    { name: 'xl/worksheets/sheet1.xml', data: sheetXml }
-  ]);
+    { name: 'xl/styles.xml', data: stylesXml }
+  ];
+  sheetSpecs.forEach((s, i) => {
+    zipFiles.push({
+      name: `xl/worksheets/sheet${i + 1}.xml`,
+      data: _xlMakeWorksheetXml(s.headers, s.rows, s.title)
+    });
+  });
+  return _xlZipBuild(zipFiles);
 }
 
 function exportCustInfoCsv() {
-  // Build POP -> DSR lookup from outletRows so older blank-DSR entries auto-fill!
-  const popToDsr = new Map();
-  for (const r of (state.cloud?.bookingData?.outletRows || [])) {
-    const pc = stdPop(r.popCode || r.popLongCode || '');
-    if (pc && r.dsr) popToDsr.set(pc, String(r.dsr).trim());
+  // Export ALL PJP shops matching current DSR checkboxes + Section filter (NOT just edited rows!)
+  const allItems = ciBuildCombinedList();
+  const chosenSec = $('ciSectionFilter')?.value || 'ALL';
+  const filtered = allItems.filter((o) => chosenSec === 'ALL' || (o.section || 'General') === chosenSec);
+
+  if (!filtered.length) {
+    alert('Export ke liye koi shop selected nahi hai!');
+    return;
   }
 
-  const dataRows = [];
-  for (const [k, r] of Object.entries(_custInfoMap)) {
-    if (!r || typeof r !== 'object') continue;
-    const popCode = String(r.popCode || r.stdCode || k).trim();
-    const dsrName = String(r.dsr || popToDsr.get(stdPop(popCode)) || '').trim();
-    const statusLabel = r.isNewShop ? 'New Shop' : (ciIsClosed(r) ? 'Closed' : 'Open');
-    dataRows.push([
-      popCode,
-      String(r.popName || '').trim(),
+  // Group rows by DSR NAME
+  const byDsr = new Map();
+  for (const item of filtered) {
+    const rec = item.rec || {};
+    const dsrName = String(item.dsr || rec.dsr || 'UNASSIGNED').trim() || 'UNASSIGNED';
+    if (!byDsr.has(dsrName)) byDsr.set(dsrName, []);
+    const statusLabel = item.isNewShop ? 'New Shop' : (ciIsClosed(rec) ? 'Closed' : 'Open');
+    byDsr.get(dsrName).push([
+      String(item.popCode || item.stdCode || '').trim(),
+      String(item.popName || '').trim(),
       dsrName,
-      String(r.section || '').trim(),
-      String(r.custName || '').trim(),
-      String(r.custPhone || '').trim(),
+      String(item.section || '').trim(),
+      String(rec.custName || '').trim(),
+      String(rec.custPhone || '').trim(),
       statusLabel
     ]);
   }
-  dataRows.sort((a, b) => a[2].localeCompare(b[2]) || a[3].localeCompare(b[3]) || a[1].localeCompare(b[1]));
 
   const dtStr = new Date().toISOString().slice(0, 10);
-  const title = `MAYFAIR PJP & CUSTOMER INFO REPORT — ${dtStr}  |  Total Records: ${dataRows.length}`;
-  const xlsxBytes = buildStyledCustInfoXlsx(dataRows, title);
+  const usedNames = new Set();
+  const sheetSpecs = [];
+  const dsrKeys = Array.from(byDsr.keys()).sort();
+
+  // Tab 1: ALL_SUMMARY when multiple DSRs are exported
+  if (dsrKeys.length > 1) {
+    const sumRows = [];
+    let gTot = 0, gUpd = 0, gNew = 0, gClosed = 0, gOpen = 0;
+    for (const d of dsrKeys) {
+      const list = byDsr.get(d);
+      const tot = list.length;
+      const upd = list.filter((r) => (r[4] || r[5])).length;
+      const nw = list.filter((r) => r[6] === 'New Shop').length;
+      const cl = list.filter((r) => r[6] === 'Closed').length;
+      const op = list.filter((r) => r[6] === 'Open').length;
+      gTot += tot; gUpd += upd; gNew += nw; gClosed += cl; gOpen += op;
+      sumRows.push([d, String(tot), String(op), String(upd), String(nw), String(cl)]);
+    }
+    sumRows.push(['TOTAL ALL DSRs', String(gTot), String(gOpen), String(gUpd), String(gNew), String(gClosed)]);
+    sheetSpecs.push({
+      name: _xlSafeSheetName('ALL_SUMMARY', usedNames),
+      headers: ['DSR NAME', 'TOTAL SHOPS', 'OPEN', 'UPDATED', 'NEW SHOPS', 'CLOSED'],
+      rows: sumRows,
+      title: `MAYFAIR PJP & CUSTOMER INFO SUMMARY — ${dtStr}  |  DSRs: ${dsrKeys.length}  |  Shops: ${gTot}`
+    });
+  }
+
+  // Separate sheet per DSR
+  const dsrHeaders = ['POP CODE', 'POP NAME', 'DSR NAME', 'SECTION', 'CUST NAME', 'MOBILE NO', 'STATUS'];
+  for (const d of dsrKeys) {
+    const rows = byDsr.get(d).sort((a, b) => a[3].localeCompare(b[3]) || a[1].localeCompare(b[1]));
+    sheetSpecs.push({
+      name: _xlSafeSheetName(d, usedNames),
+      headers: dsrHeaders,
+      rows,
+      title: `${d} — PJP & CUSTOMER INFO (${dtStr})  |  Shops: ${rows.length}`
+    });
+  }
+
+  const xlsxBytes = buildMultiSheetCustInfoXlsx(sheetSpecs);
   const blob = new Blob([xlsxBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `Mayfair_PJP_CustInfo_${dtStr}.xlsx`;
+  a.download = `Mayfair_PJP_AllDSRs_${dtStr}.xlsx`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
@@ -4831,7 +5007,14 @@ function initCustInfoModule() {
   $('btnCiClose')?.addEventListener('click', () => $('custInfoOverlay').classList.add('hidden'));
   $('btnCiNewShop')?.addEventListener('click', openNewShopPopup);
   $('btnCiExportCsv')?.addEventListener('click', exportCustInfoCsv);
-  $('ciDsrFilter')?.addEventListener('change', renderCustInfoList);
+  $('ciDsrMsBtn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    $('ciDsrMsPanel')?.classList.toggle('hidden');
+  });
+  document.addEventListener('click', (e) => {
+    const wrap = $('ciAdminDsrWrap');
+    if (wrap && !wrap.contains(e.target)) $('ciDsrMsPanel')?.classList.add('hidden');
+  });
   $('ciSectionFilter')?.addEventListener('change', renderCustInfoList);
   $('ciPopNewSectionSel')?.addEventListener('change', () => {
     const isCustom = $('ciPopNewSectionSel').value === '__CUSTOM__';

@@ -1,4 +1,4 @@
-const CACHE = 'mayfair-dsr-v49';
+const CACHE = 'mayfair-dsr-v50';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './mayfair-logo.png'];
 
 self.addEventListener('install', (e) => {
