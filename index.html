@@ -282,6 +282,207 @@
   .to-val-off { color: #94a3b8; font-weight: 600; }
   .bottom-nav .nav-btn { padding: 6px 2px; font-size: 10.5px; font-weight: 700; min-width: 0; gap: 2px; }
   .bottom-nav .nav-ico { font-size: 21px; line-height: 1.1; }
+
+  .topbar-actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
+  .icon-btn-sm {
+    padding: 5px 8px !important;
+    font-size: 10.5px !important;
+    border-radius: 8px !important;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+  .ci-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: #f1f5f9;
+    display: flex;
+    flex-direction: column;
+  }
+  .ci-overlay.hidden { display: none !important; }
+  .ci-header {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    color: #fff;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.18);
+  }
+  .ci-title { font-size: 15px; font-weight: 800; line-height: 1.2; }
+  .ci-sub { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+  .ci-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px 24px;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .ci-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #fff;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 10px;
+  }
+  .ci-input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #0f172a;
+    background: #fff;
+    box-sizing: border-box;
+  }
+  .ci-stats {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .ci-stat {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .ci-stat.act { background: #dcfce7; color: #166534; }
+  .ci-stat.inact { background: #fee2e2; color: #991b1b; }
+  .ci-shop-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    user-select: none;
+    -webkit-user-select: none;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+  }
+  .ci-shop-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .ci-shop-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.3;
+    cursor: pointer;
+    flex: 1;
+  }
+  .ci-shop-meta {
+    font-size: 10.5px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+  .ci-saved-info {
+    font-size: 11.5px;
+    color: #1e3a8a;
+    font-weight: 700;
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .ci-saved-info a { color: #0f766e; text-decoration: none; }
+  .ci-tag-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 7px;
+    align-items: center;
+  }
+  .ci-tag-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #64748b;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ci-tag-btn.is-active {
+    background: #16a34a;
+    border-color: #15803d;
+    color: #fff;
+  }
+  .ci-tag-btn.is-inactive {
+    background: #dc2626;
+    border-color: #b91c1c;
+    color: #fff;
+  }
+  .ci-edit-icon {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 7px;
+    padding: 3px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .ci-hint {
+    font-size: 10.5px;
+    color: #475569;
+    margin-top: 2px;
+  }
+  .ci-popup-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9800;
+    background: rgba(15,23,42,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .ci-popup-backdrop.hidden { display: none !important; }
+  .ci-popup {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 360px;
+    padding: 16px;
+    box-shadow: 0 12px 32px rgba(15,23,42,0.28);
+  }
+  .ci-popup h3 { margin: 0 0 2px 0; font-size: 15px; color: #0f172a; }
+  .ci-popup-sub { font-size: 11px; color: #64748b; margin-bottom: 12px; }
+  .ci-field-lbl { display: block; font-size: 11px; font-weight: 700; color: #334155; margin: 8px 0 3px; }
+  .ci-popup-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .ci-btn-save {
+    flex: 1;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 12px;
+    background: #1d4ed8;
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .ci-btn-cancel {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 9px 14px;
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
 </style>
 </head>
 <body>
@@ -308,7 +509,7 @@
     <button id="btnLogin" class="btn btn-primary btn-block" type="button">🔐 Login</button>
     <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">
       Har DSR ko sirf apna data aur apnay paigham dikhenge.<br/>
-      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v44 (Month Closing Text)</div>
+      ID/PIN ke liye TSM / Manager se rabta karein.<div style="margin-top:6px;font-size:10px;color:#94a3b8;font-weight:700;">App Version: v45 (Customer Info)</div>
     </p>
   </div>
 </div>
@@ -321,8 +522,9 @@
       <div id="hdrSub" class="topbar-sub">Loading...</div>
     </div>
     <div class="topbar-actions">
-      <button id="btnRefresh" class="icon-btn" type="button">🔄 Update App</button>
-      <button id="btnLogout" class="icon-btn" type="button">🚪 Log Out</button>
+      <button id="btnCustInfo" class="icon-btn icon-btn-sm" type="button" style="background:rgba(255,255,255,0.22);font-weight:800;">👤 Cust Info</button>
+      <button id="btnRefresh" class="icon-btn icon-btn-sm" type="button">🔄 Update</button>
+      <button id="btnLogout" class="icon-btn icon-btn-sm" type="button">🚪 Out</button>
     </div>
   </header>
 
@@ -1226,7 +1428,7 @@ async function syncAll(forceRefresh = false) {
       renderActiveTabOnly();
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
       if (navigator.onLine === false) {
-        $('syncBar').textContent = `📦 v44 Offline — Saved (${cachedTs})`;
+        $('syncBar').textContent = `📦 v45 Offline — Saved (${cachedTs})`;
         return;
       }
       $('syncBar').textContent = `⚡ Saved (${cachedTs}) • Update check ho raha hai...`;
@@ -1267,11 +1469,11 @@ async function syncAll(forceRefresh = false) {
       }
       const ts = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Abhi';
       const tgtCount = (state.cloud?.bookingData?.targetRows || []).length;
-      $('syncBar').textContent = `✅ v44 • ${ts} • (${tgtCount} targets)`;
+      $('syncBar').textContent = `✅ v45 • ${ts} • (${tgtCount} targets)`;
     } catch (err) {
       console.warn('Sync offline/skipped:', err);
       const cachedTs = state.cloud?.meta?.updatedAt ? fmtTime(state.cloud.meta.updatedAt) : 'Saved';
-      $('syncBar').textContent = `📦 v44 Offline — Saved (${cachedTs})`;
+      $('syncBar').textContent = `📦 v45 Offline — Saved (${cachedTs})`;
     }
   })();
   _syncInFlight = run;
@@ -3817,6 +4019,276 @@ if ('serviceWorker' in navigator) {
     if (saved && saved.id) enterApp(saved);
   } catch {}
 })();
+
+
+// ==================== CUSTOMER INFO MODULE (v45) ====================
+const CI_STORE_KEY = 'mayfair_dsr_cust_info_v1';
+let _custInfoMap = {};
+let _ciEditingShop = null;
+let _ciEditingStatus = 'active';
+let _ciLongPressTimer = null;
+
+function loadCustInfoLocal() {
+  try {
+    const raw = localStorage.getItem(CI_STORE_KEY);
+    _custInfoMap = raw ? (JSON.parse(raw) || {}) : {};
+  } catch (_) {
+    _custInfoMap = {};
+  }
+}
+function saveCustInfoLocal() {
+  try {
+    localStorage.setItem(CI_STORE_KEY, JSON.stringify(_custInfoMap));
+  } catch (_) {}
+}
+function ciSafeKey(stdCode) {
+  return String(stdCode || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+}
+async function syncCustInfoFromCloud() {
+  try {
+    const res = await fetch(`${FB_BASE}/dsr_cust_info.json`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && typeof data === 'object') {
+      _custInfoMap = { ..._custInfoMap, ...data };
+      saveCustInfoLocal();
+    }
+  } catch (_) {}
+}
+async function pushCustInfoShopToCloud(stdCode, entry) {
+  try {
+    const key = ciSafeKey(stdCode);
+    if (!key) return;
+    await fetch(`${FB_BASE}/dsr_cust_info/${key}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entry)
+    });
+  } catch (_) {}
+}
+function getShopEffectiveStatus(o, overallActive) {
+  const rec = _custInfoMap[ciSafeKey(o.stdCode)];
+  if (rec && (rec.status === 'active' || rec.status === 'inactive')) return rec.status;
+  return overallActive.has(o.stdCode) ? 'active' : 'inactive';
+}
+function setShopManualStatus(stdCode, popCode, popName, section, status) {
+  const key = ciSafeKey(stdCode);
+  const prev = _custInfoMap[key] || {};
+  const entry = {
+    ...prev,
+    stdCode,
+    popCode,
+    popName,
+    section,
+    status,
+    updatedAt: new Date().toISOString()
+  };
+  _custInfoMap[key] = entry;
+  saveCustInfoLocal();
+  pushCustInfoShopToCloud(stdCode, entry);
+  renderCustInfoList();
+}
+function openCustEditPopup(o, overallActive) {
+  _ciEditingShop = o;
+  const rec = _custInfoMap[ciSafeKey(o.stdCode)] || {};
+  _ciEditingStatus = getShopEffectiveStatus(o, overallActive);
+  $('ciPopShopName').textContent = o.popName || 'Shop';
+  $('ciPopShopMeta').textContent = `${o.popCode || o.stdCode} • ${o.section || 'General'}`;
+  $('ciPopName').value = rec.custName || '';
+  $('ciPopPhone').value = rec.custPhone || '';
+  $('ciPopMsg').textContent = '';
+  updateCiPopStatusBtns();
+  $('custEditBackdrop').classList.remove('hidden');
+  setTimeout(() => { try { $('ciPopName').focus(); } catch (_) {} }, 80);
+}
+function updateCiPopStatusBtns() {
+  $('ciPopActBtn').classList.toggle('is-active', _ciEditingStatus === 'active');
+  $('ciPopInactBtn').classList.toggle('is-inactive', _ciEditingStatus === 'inactive');
+}
+function closeCustEditPopup() {
+  $('custEditBackdrop').classList.add('hidden');
+  _ciEditingShop = null;
+}
+function renderCustInfoList() {
+  const { outlets, overallActive } = getZeroContext();
+  const secSel = $('ciSectionFilter');
+  const prevSec = secSel.value || 'ALL';
+  const secs = Array.from(new Set(outlets.map((o) => o.section))).sort();
+  secSel.innerHTML = `<option value="ALL">Saare Sections (${outlets.length})</option>` +
+    secs.map((s) => {
+      const cnt = outlets.filter((o) => o.section === s).length;
+      return `<option value="${esc(s)}">${esc(s)} (${cnt})</option>`;
+    }).join('');
+  if (secs.includes(prevSec) || prevSec === 'ALL') secSel.value = prevSec;
+
+  const chosenSec = secSel.value || 'ALL';
+  const q = ($('ciSearch').value || '').trim().toLowerCase();
+
+  let list = outlets.filter((o) => chosenSec === 'ALL' || o.section === chosenSec);
+  if (q) {
+    list = list.filter((o) => {
+      const rec = _custInfoMap[ciSafeKey(o.stdCode)] || {};
+      return (o.popName || '').toLowerCase().includes(q)
+        || (o.popCode || '').toLowerCase().includes(q)
+        || (o.section || '').toLowerCase().includes(q)
+        || (rec.custName || '').toLowerCase().includes(q)
+        || (rec.custPhone || '').toLowerCase().includes(q);
+    });
+  }
+
+  let actCnt = 0, inactCnt = 0;
+  for (const o of list) {
+    if (getShopEffectiveStatus(o, overallActive) === 'active') actCnt++;
+    else inactCnt++;
+  }
+  $('ciStatTotal').textContent = `Total: ${list.length}`;
+  $('ciStatActive').textContent = `Active: ${actCnt}`;
+  $('ciStatInactive').textContent = `Inactive: ${inactCnt}`;
+  $('ciSub').textContent = `${$('hdrTitle').textContent || 'DSR'} • ${list.length} shops`;
+
+  const container = $('ciShopList');
+  if (!list.length) {
+    container.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px;font-size:13px;">Koi shop nahi mili.</div>';
+    return;
+  }
+
+  container.innerHTML = list.map((o) => {
+    const rec = _custInfoMap[ciSafeKey(o.stdCode)] || {};
+    const st = getShopEffectiveStatus(o, overallActive);
+    const savedLine = (rec.custName || rec.custPhone)
+      ? `<div class="ci-saved-info">${rec.custName ? `<span>👤 ${esc(rec.custName)}</span>` : ''}${rec.custPhone ? `<a href="tel:${esc(rec.custPhone.replace(/[^0-9+]/g, ''))}">📞 ${esc(rec.custPhone)}</a>` : ''}</div>`
+      : '';
+    return `<div class="ci-shop-card" data-std="${esc(o.stdCode)}">
+      <div class="ci-shop-top">
+        <div class="ci-shop-name" data-role="shop-hold">${esc(o.popName)}</div>
+        <button type="button" class="ci-edit-icon" data-role="shop-edit" title="Edit Customer Info">✎</button>
+      </div>
+      <div class="ci-shop-meta">${esc(o.popCode)} &bull; ${esc(o.section)}</div>
+      ${savedLine}
+      <div class="ci-tag-row">
+        <button type="button" class="ci-tag-btn ${st === 'active' ? 'is-active' : ''}" data-role="tag-active">Active</button>
+        <button type="button" class="ci-tag-btn ${st === 'inactive' ? 'is-inactive' : ''}" data-role="tag-inactive">Inactive</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const byStd = new Map(list.map((o) => [o.stdCode, o]));
+  container.querySelectorAll('.ci-shop-card').forEach((card) => {
+    const std = card.getAttribute('data-std');
+    const o = byStd.get(std);
+    if (!o) return;
+    const nameEl = card.querySelector('[data-role="shop-hold"]');
+    const editBtn = card.querySelector('[data-role="shop-edit"]');
+    const actBtn = card.querySelector('[data-role="tag-active"]');
+    const inactBtn = card.querySelector('[data-role="tag-inactive"]');
+
+    const startHold = () => {
+      clearTimeout(_ciLongPressTimer);
+      _ciLongPressTimer = setTimeout(() => openCustEditPopup(o, overallActive), 450);
+    };
+    const cancelHold = () => { clearTimeout(_ciLongPressTimer); };
+
+    nameEl.addEventListener('touchstart', startHold, { passive: true });
+    nameEl.addEventListener('touchend', cancelHold);
+    nameEl.addEventListener('touchmove', cancelHold);
+    nameEl.addEventListener('touchcancel', cancelHold);
+    nameEl.addEventListener('mousedown', startHold);
+    nameEl.addEventListener('mouseup', cancelHold);
+    nameEl.addEventListener('mouseleave', cancelHold);
+    nameEl.addEventListener('contextmenu', (e) => { e.preventDefault(); cancelHold(); openCustEditPopup(o, overallActive); });
+
+    editBtn.addEventListener('click', () => openCustEditPopup(o, overallActive));
+    actBtn.addEventListener('click', () => setShopManualStatus(o.stdCode, o.popCode, o.popName, o.section, 'active'));
+    inactBtn.addEventListener('click', () => setShopManualStatus(o.stdCode, o.popCode, o.popName, o.section, 'inactive'));
+  });
+}
+
+loadCustInfoLocal();
+$('btnCustInfo')?.addEventListener('click', () => {
+  $('custInfoOverlay').classList.remove('hidden');
+  renderCustInfoList();
+  syncCustInfoFromCloud().then(() => {
+    if (!$('custInfoOverlay').classList.contains('hidden')) renderCustInfoList();
+  });
+});
+$('btnCiClose')?.addEventListener('click', () => $('custInfoOverlay').classList.add('hidden'));
+$('ciSectionFilter')?.addEventListener('change', renderCustInfoList);
+$('ciSearch')?.addEventListener('input', renderCustInfoList);
+$('ciPopActBtn')?.addEventListener('click', () => { _ciEditingStatus = 'active'; updateCiPopStatusBtns(); });
+$('ciPopInactBtn')?.addEventListener('click', () => { _ciEditingStatus = 'inactive'; updateCiPopStatusBtns(); });
+$('btnCiPopCancel')?.addEventListener('click', closeCustEditPopup);
+$('custEditBackdrop')?.addEventListener('click', (e) => { if (e.target === $('custEditBackdrop')) closeCustEditPopup(); });
+$('btnCiPopSave')?.addEventListener('click', async () => {
+  if (!_ciEditingShop) return;
+  const o = _ciEditingShop;
+  const key = ciSafeKey(o.stdCode);
+  const entry = {
+    stdCode: o.stdCode,
+    popCode: o.popCode,
+    popName: o.popName,
+    section: o.section,
+    custName: ($('ciPopName').value || '').trim(),
+    custPhone: ($('ciPopPhone').value || '').trim(),
+    status: _ciEditingStatus,
+    updatedAt: new Date().toISOString()
+  };
+  _custInfoMap[key] = entry;
+  saveCustInfoLocal();
+  $('ciPopMsg').textContent = '✅ Saved!';
+  renderCustInfoList();
+  pushCustInfoShopToCloud(o.stdCode, entry);
+  setTimeout(closeCustEditPopup, 450);
+});
+
 </script>
+
+<!-- ==================== CUSTOMER INFO OVERLAY ==================== -->
+<div id="custInfoOverlay" class="ci-overlay hidden">
+  <div class="ci-header">
+    <div>
+      <div class="ci-title">👤 Customer Info</div>
+      <div id="ciSub" class="ci-sub">Saare Sections ki Shops</div>
+    </div>
+    <button id="btnCiClose" class="icon-btn icon-btn-sm" type="button">✕ Close</button>
+  </div>
+  <div class="ci-body">
+    <div class="ci-controls">
+      <select id="ciSectionFilter" class="ci-input">
+        <option value="ALL">Saare Sections</option>
+      </select>
+      <input id="ciSearch" class="ci-input" type="search" placeholder="Shop naam, code, ya mobile search karein...">
+      <div class="ci-stats">
+        <span id="ciStatTotal" class="ci-stat">Total: 0</span>
+        <span id="ciStatActive" class="ci-stat act">Active: 0</span>
+        <span id="ciStatInactive" class="ci-stat inact">Inactive: 0</span>
+      </div>
+      <div class="ci-hint">💡 Shop naam par <strong>click &amp; hold (press kar ke rakhein)</strong> ya ✎ dabayein — naam &amp; mobile save karne ka form khul jayega.</div>
+    </div>
+    <div id="ciShopList"></div>
+  </div>
+</div>
+
+<!-- ==================== CUST INFO EDIT POPUP ==================== -->
+<div id="custEditBackdrop" class="ci-popup-backdrop hidden">
+  <div class="ci-popup">
+    <h3 id="ciPopShopName">Shop Name</h3>
+    <div id="ciPopShopMeta" class="ci-popup-sub">Code • Section</div>
+    <label class="ci-field-lbl" for="ciPopName">Customer / Malik ka Naam</label>
+    <input id="ciPopName" class="ci-input" type="text" placeholder="Maslan: Haji Imran">
+    <label class="ci-field-lbl" for="ciPopPhone">Mobile Number</label>
+    <input id="ciPopPhone" class="ci-input" type="tel" placeholder="Maslan: 0300-1234567">
+    <label class="ci-field-lbl">Status</label>
+    <div class="ci-tag-row" style="margin-top:4px;">
+      <button id="ciPopActBtn" type="button" class="ci-tag-btn">Active</button>
+      <button id="ciPopInactBtn" type="button" class="ci-tag-btn">Inactive</button>
+    </div>
+    <div id="ciPopMsg" style="font-size:11px;color:#15803d;font-weight:700;margin-top:6px;min-height:14px;"></div>
+    <div class="ci-popup-actions">
+      <button id="btnCiPopCancel" type="button" class="ci-btn-cancel">Cancel</button>
+      <button id="btnCiPopSave" type="button" class="ci-btn-save">Save Info</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
