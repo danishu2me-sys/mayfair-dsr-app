@@ -918,8 +918,16 @@
               <input id="dspbDaysLeft" type="number" min="1" max="31" value="1" oninput="renderDsrSpbTracker()" style="width:100%;padding:9px 4px;border-radius:10px;border:1.5px solid #0f766e;background:#f0fdfa;font-weight:800;font-size:13px;text-align:center;" />
             </div>
           </div>
-          <div class="field" style="margin-bottom:10px;">
-            <input id="dspbSearch" type="text" placeholder="Shop ya SKU search karein..." oninput="renderDsrSpbTracker()" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px;" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <div class="field" style="margin:0;">
+              <select id="dspbBasisMode" onchange="renderDsrSpbTracker()" style="width:100%;padding:9px 8px;border-radius:10px;border:1px solid #cbd5e1;font-size:12.5px;font-weight:700;background:#fff;">
+                <option value="AVG" selected>Basis: Avg Daily Bills</option>
+                <option value="SHOPS">Basis: Section Shops</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0;">
+              <input id="dspbSearch" type="text" placeholder="Shop ya SKU search karein..." oninput="renderDsrSpbTracker()" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px;" />
+            </div>
           </div>
           <div id="dspbDsrNotice" style="font-size:11.5px;font-weight:700;color:#0f766e;margin-bottom:8px;"></div>
           <div id="dspbCardsList" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -5318,6 +5326,7 @@ function renderDsrSpbTracker() {
 
   const cmBillSet = new Set();
   const cmLineSet = new Set();
+  const cmDateSet = new Set();
   const lmBillSet = new Set();
   const lmLineSet = new Set();
   const hotSkuShops = new Map();
@@ -5331,6 +5340,7 @@ function renderDsrSpbTracker() {
     const inv = String(r.invoiceNo || '').trim();
     const bKey = inv ? `INV|${inv}` : `${pop}|${dt}`;
     cmBillSet.add(bKey);
+    if (dt) cmDateSet.add(dt);
     if (r.sku) {
       cmLineSet.add(`${bKey}|${r.sku}`);
       if (!hotSkuShops.has(r.sku)) hotSkuShops.set(r.sku, new Set());
@@ -5371,7 +5381,11 @@ function renderDsrSpbTracker() {
   const hotRanked = Array.from(hotSkuShops.entries()).sort((a, b) => b[1].size - a[1].size).map(([sk]) => sk);
   const secShops = Array.from(shopMap.values()).filter((s) => selSec === 'ALL' ? s.section !== 'Outside PJP' : s.section === selSec);
   const daysLeft = Math.max(1, Math.min(31, Math.floor(Number($('dspbDaysLeft')?.value) || 1)));
-  const estFutureBills = secShops.length * daysLeft;
+  const basisMode = $('dspbBasisMode')?.value || 'AVG';
+  const avgDailyBills = cmDateSet.size > 0 ? Math.max(1, Math.round(cmBills / cmDateSet.size)) : secShops.length;
+  const billsPerDay = basisMode === 'SHOPS' ? secShops.length : avgDailyBills;
+  const basisLabel = basisMode === 'SHOPS' ? 'shops' : 'avg bills';
+  const estFutureBills = billsPerDay * daysLeft;
   const linesNeeded = Math.max(0, Math.ceil(targetSpb * (cmBills + estFutureBills) - cmLines));
   const needToday = estFutureBills > 0 ? Math.max(targetSpb, linesNeeded / estFutureBills) : targetSpb;
 
@@ -5384,7 +5398,7 @@ function renderDsrSpbTracker() {
   }
   if ($('dspbCmMeta')) $('dspbCmMeta').textContent = `${cmLines} / ${cmBills} bills`;
   if ($('dspbNeedToday')) $('dspbNeedToday').textContent = needToday.toFixed(1);
-  if ($('dspbNeedSub')) $('dspbNeedSub').textContent = `${daysLeft} din × ${secShops.length} shops (${linesNeeded > 0 ? '+' + linesNeeded + ' lines' : 'Hit!'})`;
+  if ($('dspbNeedSub')) $('dspbNeedSub').textContent = `${daysLeft} din × ${billsPerDay} ${basisLabel} = ${estFutureBills} bills (${linesNeeded > 0 ? '+' + linesNeeded + ' lines' : 'Hit!'})`;
   if ($('dspbDsrNotice')) {
     const activeLabel = state.session?.dsrName || state.selectedDsr || 'Aapki ID';
     $('dspbDsrNotice').textContent = `👤 Sirf ${activeLabel} ki report • Section: ${selSec} (${secShops.length} shops)`;
