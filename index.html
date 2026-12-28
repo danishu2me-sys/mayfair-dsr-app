@@ -824,10 +824,15 @@
     <!-- DSR TAB 3: KPI REPORT -->
     <section id="view-kpi" class="tab-view hidden">
       <div class="card">
-        <div class="card-title">
+        <div class="card-title" style="flex-wrap:wrap;gap:8px;">
           <span>📈 Meri KPI Report</span>
           <span id="kpiStatusPill" class="pill pill-blue">—</span>
         </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button id="btnDsrKpiSummary" type="button" onclick="setDsrKpiSubView('summary')" style="flex:1;padding:10px 8px;border-radius:10px;border:none;font-weight:800;font-size:12.5px;background:#1d4ed8;color:#fff;cursor:pointer;">📈 Meri KPI</button>
+          <button id="btnDsrKpiTracker" type="button" onclick="setDsrKpiSubView('tracker')" style="flex:1;padding:10px 8px;border-radius:10px;border:1.5px solid #0f766e;font-weight:800;font-size:12.5px;background:#f0fdfa;color:#0f766e;cursor:pointer;">🎯 SKU/Bill Action Tracker</button>
+        </div>
+        <div id="dsrKpiSummaryPane">
         <div id="kpiDsrWrap" class="field hidden" style="margin-bottom:8px;">
           <label for="kpiDsrFilter" style="color:#1e40af;">👥 DSR Chunein</label>
           <select id="kpiDsrFilter"></select>
@@ -867,9 +872,57 @@
         <div id="kpiMsgBox" style="border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:700;line-height:1.45;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;">
           Data load ho raha hai...
         </div>
+        </div><!-- /dsrKpiSummaryPane -->
+
+        <div id="dsrKpiTrackerPane" class="hidden">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <div class="kpi" style="padding:10px;background:#f8fafc;">
+              <div class="kpi-label">LM SKU/Bill</div>
+              <div id="dspbLm" class="kpi-val" style="font-size:21px;color:#334155;">0.00</div>
+              <div id="dspbLmMeta" class="kpi-sub">0 / 0 bills</div>
+            </div>
+            <div class="kpi" style="padding:10px;background:#eff6ff;border-color:#bfdbfe;">
+              <div class="kpi-label" style="color:#1e40af;">Target (LM+1.0)</div>
+              <div id="dspbTarget" class="kpi-val" style="font-size:21px;color:#1d4ed8;">0.00</div>
+              <div id="dspbRuleMeta" class="kpi-sub">Is Mahine Target</div>
+            </div>
+            <div class="kpi" style="padding:10px;">
+              <div class="kpi-label">CM SKU/Bill</div>
+              <div id="dspbCm" class="kpi-val" style="font-size:21px;">0.00</div>
+              <div id="dspbCmMeta" class="kpi-sub">0 / 0 bills</div>
+            </div>
+            <div class="kpi" style="padding:10px;background:#f0fdfa;border:1.5px solid #0f766e;">
+              <div class="kpi-label" style="color:#0f766e;">Needed Today/Bill</div>
+              <div id="dspbNeedToday" class="kpi-val" style="font-size:21px;color:#0f766e;">0.0</div>
+              <div id="dspbNeedSub" class="kpi-sub">0 shops</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <div class="field" style="margin:0;">
+              <label for="dspbSectionFilter">Section / Area</label>
+              <select id="dspbSectionFilter" onchange="renderDsrSpbTracker()"><option value="ALL">Saare Sections</option></select>
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="dspbStatusFilter">Status</label>
+              <select id="dspbStatusFilter" onchange="renderDsrSpbTracker()">
+                <option value="ALL">All Shops</option>
+                <option value="WEAK">🔴 Weak (+3 ya zyada)</option>
+                <option value="CLOSE">🟡 Close (+1 se +2)</option>
+                <option value="ZERO">⚪ Zero CM</option>
+                <option value="HIT">🟢 Hit</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <input id="dspbSearch" type="text" placeholder="Shop ya SKU search karein..." oninput="renderDsrSpbTracker()" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px;" />
+          </div>
+          <div id="dspbDsrNotice" style="font-size:11.5px;font-weight:700;color:#0f766e;margin-bottom:8px;"></div>
+          <div id="dspbCardsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="dsrKpiTafseelCard">
         <div class="card-title"><span>📋 KPI Tafseel (CM vs LM)</span></div>
         <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e2e8f0;font-size:13px;">
           <span style="color:#64748b;">Covered Outlets</span><b id="kpiCovered">0</b>
@@ -2083,6 +2136,7 @@ function renderZeroShops() {
 }
 
 function renderKpiTab() {
+  setTimeout(() => { if (_dsrKpiSubView === 'tracker') renderDsrSpbTracker(); }, 0);
   const idx = buildFastIndex();
   const selDsrs = getSelectedDsrList();
   const divFilter = String($('kpiDivFilter')?.value || 'ALL').toUpperCase();
@@ -5166,6 +5220,251 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initCustInfoModule);
 } else {
   initCustInfoModule();
+}
+
+
+// =========================================================================
+// DSR APP: SKU/BILL LM+1 ACTION TRACKER (Locked strictly to logged-in DSR)
+// =========================================================================
+let _dsrKpiSubView = 'summary';
+
+function setDsrKpiSubView(mode) {
+  _dsrKpiSubView = mode === 'tracker' ? 'tracker' : 'summary';
+  const sumPane = $('dsrKpiSummaryPane');
+  const trkPane = $('dsrKpiTrackerPane');
+  const tafCard = $('dsrKpiTafseelCard');
+  const bSum = $('btnDsrKpiSummary');
+  const bTrk = $('btnDsrKpiTracker');
+  if (sumPane) sumPane.classList.toggle('hidden', _dsrKpiSubView !== 'summary');
+  if (tafCard) tafCard.classList.toggle('hidden', _dsrKpiSubView !== 'summary');
+  if (trkPane) trkPane.classList.toggle('hidden', _dsrKpiSubView !== 'tracker');
+  if (bSum) {
+    bSum.style.background = _dsrKpiSubView === 'summary' ? '#1d4ed8' : '#eff6ff';
+    bSum.style.color = _dsrKpiSubView === 'summary' ? '#fff' : '#1d4ed8';
+    bSum.style.border = _dsrKpiSubView === 'summary' ? 'none' : '1.5px solid #1d4ed8';
+  }
+  if (bTrk) {
+    bTrk.style.background = _dsrKpiSubView === 'tracker' ? '#0f766e' : '#f0fdfa';
+    bTrk.style.color = _dsrKpiSubView === 'tracker' ? '#fff' : '#0f766e';
+    bTrk.style.border = _dsrKpiSubView === 'tracker' ? 'none' : '1.5px solid #0f766e';
+  }
+  if (_dsrKpiSubView === 'tracker') renderDsrSpbTracker();
+}
+
+function renderDsrSpbTracker() {
+  const listEl = $('dspbCardsList');
+  const secSel = $('dspbSectionFilter');
+  if (!listEl || !secSel) return;
+
+  const bd = state.cloud?.bookingData || {};
+  const outletRows = bd.outletRows || [];
+  const salesDumpRows = bd.salesDumpRows || [];
+  const lmSalesDumpRows = bd.lmSalesDumpRows || [];
+  const divFilter = String($('kpiDivFilter')?.value || 'ALL').toUpperCase();
+  const statusFilter = $('dspbStatusFilter')?.value || 'ALL';
+  const query = String($('dspbSearch')?.value || '').trim().toLowerCase();
+
+  let cmYm = '';
+  for (const r of salesDumpRows) {
+    const fd = String(r?.fullDate || '');
+    if (fd.slice(0, 7) > cmYm) cmYm = fd.slice(0, 7);
+  }
+  let lmYm = '';
+  if (cmYm) {
+    const [yy, mm] = cmYm.split('-').map(Number);
+    const pd = new Date(yy, mm - 2, 1);
+    lmYm = `${pd.getFullYear()}-${String(pd.getMonth() + 1).padStart(2, '0')}`;
+  }
+  const cmRows = cmYm ? salesDumpRows.filter((r) => String(r?.fullDate || '').startsWith(cmYm)) : salesDumpRows;
+  const lmRows = lmSalesDumpRows.length > 0
+    ? lmSalesDumpRows
+    : (lmYm ? salesDumpRows.filter((r) => String(r?.fullDate || '').startsWith(lmYm)) : []);
+
+  // Strictly only the logged-in DSR (via existing matchesSelectedDsr)
+  const shopMap = new Map();
+  const secSet = new Set();
+  for (const r of outletRows) {
+    if (!r || !matchesSelectedDsr(r.dsr)) continue;
+    const rawCode = String(r.popCode || r.popLongCode || '').trim();
+    const pop = stdPop(rawCode);
+    if (!pop || shopMap.has(pop)) continue;
+    const sec = String(r.section || '').trim() || 'Unassigned';
+    secSet.add(sec);
+    shopMap.set(pop, {
+      pop,
+      rawCode: rawCode || pop,
+      popName: String(r.popName || '').trim() || pop,
+      section: sec,
+      cmSkus: new Set(),
+      lmSkus: new Set()
+    });
+  }
+
+  const sections = Array.from(secSet).sort();
+  const prevSec = secSel.value || 'ALL';
+  secSel.innerHTML = '<option value="ALL">Saare Sections</option>';
+  sections.forEach((s) => {
+    const o = document.createElement('option');
+    o.value = s;
+    o.textContent = s;
+    secSel.appendChild(o);
+  });
+  const selSec = sections.includes(prevSec) ? prevSec : 'ALL';
+  secSel.value = selSec;
+
+  const cmBillSet = new Set();
+  const cmLineSet = new Set();
+  const lmBillSet = new Set();
+  const lmLineSet = new Set();
+  const hotSkuShops = new Map();
+
+  for (const r of cmRows) {
+    if (!r || !matchesSelectedDsr(r.dsr) || (Number(r.qtyCtn) || 0) <= 0) continue;
+    if (divFilter !== 'ALL' && String(r.division || '').toUpperCase() !== divFilter) continue;
+    const pop = stdPop(r.pop);
+    if (!pop) continue;
+    const dt = String(r.fullDate || '').slice(0, 10);
+    const inv = String(r.invoiceNo || '').trim();
+    const bKey = inv ? `INV|${inv}` : `${pop}|${dt}`;
+    cmBillSet.add(bKey);
+    if (r.sku) {
+      cmLineSet.add(`${bKey}|${r.sku}`);
+      if (!hotSkuShops.has(r.sku)) hotSkuShops.set(r.sku, new Set());
+      hotSkuShops.get(r.sku).add(pop);
+    }
+    if (!shopMap.has(pop)) {
+      shopMap.set(pop, {
+        pop,
+        rawCode: String(r.pop).trim(),
+        popName: String(r.popName || r.shopName || r.pop).trim(),
+        section: 'Outside PJP',
+        cmSkus: new Set(),
+        lmSkus: new Set()
+      });
+    }
+    if (r.sku) shopMap.get(pop).cmSkus.add(String(r.sku));
+  }
+
+  for (const r of lmRows) {
+    if (!r || !matchesSelectedDsr(r.dsr) || (Number(r.qtyCtn) || 0) <= 0) continue;
+    if (divFilter !== 'ALL' && String(r.division || '').toUpperCase() !== divFilter) continue;
+    const pop = stdPop(r.pop);
+    if (!pop) continue;
+    const dt = String(r.fullDate || '').slice(0, 10);
+    const inv = String(r.invoiceNo || '').trim();
+    const bKey = inv ? `INV|${inv}` : `${pop}|${dt}`;
+    lmBillSet.add(bKey);
+    if (r.sku) lmLineSet.add(`${bKey}|${r.sku}`);
+    if (shopMap.has(pop) && r.sku) shopMap.get(pop).lmSkus.add(String(r.sku));
+  }
+
+  const lmBills = lmBillSet.size, lmLines = lmLineSet.size;
+  const cmBills = cmBillSet.size, cmLines = cmLineSet.size;
+  const lmSpb = lmBills > 0 ? lmLines / lmBills : 0;
+  const cmSpb = cmBills > 0 ? cmLines / cmBills : 0;
+  const targetSpb = lmSpb + 1.0;
+
+  const hotRanked = Array.from(hotSkuShops.entries()).sort((a, b) => b[1].size - a[1].size).map(([sk]) => sk);
+  const secShops = Array.from(shopMap.values()).filter((s) => selSec === 'ALL' ? s.section !== 'Outside PJP' : s.section === selSec);
+  const linesNeeded = Math.max(0, Math.ceil(targetSpb * (cmBills + secShops.length) - cmLines));
+  const needToday = secShops.length > 0 ? Math.max(targetSpb, linesNeeded / secShops.length) : targetSpb;
+
+  if ($('dspbLm')) $('dspbLm').textContent = lmSpb.toFixed(2);
+  if ($('dspbLmMeta')) $('dspbLmMeta').textContent = `${lmLines} / ${lmBills} bills`;
+  if ($('dspbTarget')) $('dspbTarget').textContent = targetSpb.toFixed(2);
+  if ($('dspbCm')) {
+    $('dspbCm').textContent = cmSpb.toFixed(2);
+    $('dspbCm').style.color = cmSpb >= targetSpb ? '#16a34a' : '#dc2626';
+  }
+  if ($('dspbCmMeta')) $('dspbCmMeta').textContent = `${cmLines} / ${cmBills} bills`;
+  if ($('dspbNeedToday')) $('dspbNeedToday').textContent = needToday.toFixed(1);
+  if ($('dspbNeedSub')) $('dspbNeedSub').textContent = `${secShops.length} shops (${linesNeeded > 0 ? '+' + linesNeeded + ' lines' : 'Target Hit!'})`;
+  if ($('dspbDsrNotice')) {
+    const activeLabel = state.session?.dsrName || state.selectedDsr || 'Aapki ID';
+    $('dspbDsrNotice').textContent = `👤 Sirf ${activeLabel} ki report • Section: ${selSec} (${secShops.length} shops)`;
+  }
+
+  const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const rows = secShops.map((s) => {
+    const lmCnt = s.lmSkus.size;
+    const cmCnt = s.cmSkus.size;
+    const needCnt = Math.max(0, Math.ceil(targetSpb - cmCnt));
+    let status = 'HIT';
+    if (cmCnt === 0) status = 'ZERO';
+    else if (needCnt >= 3) status = 'WEAK';
+    else if (needCnt >= 1) status = 'CLOSE';
+    const lmMissing = Array.from(s.lmSkus).filter((sk) => !s.cmSkus.has(sk));
+    const hotMissing = hotRanked.filter((sk) => !s.cmSkus.has(sk) && !s.lmSkus.has(sk));
+    const recs = [...lmMissing.map((sk) => ({ sk, kind: 'LM' })), ...hotMissing.map((sk) => ({ sk, kind: 'Hot' }))];
+    return { ...s, lmCnt, cmCnt, needCnt, status, cmList: Array.from(s.cmSkus).sort(), recs };
+  }).sort((a, b) => (b.needCnt - a.needCnt) || (b.lmCnt - a.lmCnt));
+
+  const visible = rows.filter((r) => {
+    if (statusFilter !== 'ALL' && r.status !== statusFilter) return false;
+    if (query) {
+      const hay = `${r.popName} ${r.rawCode} ${r.section} ${r.cmList.join(' ')} ${r.recs.map((x) => x.sk).join(' ')}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  if (!visible.length) {
+    listEl.innerHTML = '<div style="text-align:center;padding:18px;color:#64748b;font-size:13px;">Is filter mein koi shop nahi mili.</div>';
+    return;
+  }
+
+  const cap = visible.slice(0, 80);
+  listEl.innerHTML = cap.map((r) => {
+    const badge = r.status === 'HIT'
+      ? '<span class="pill" style="background:#dcfce7;color:#166534;">🟢 Hit</span>'
+      : r.status === 'CLOSE'
+        ? '<span class="pill" style="background:#fef9c3;color:#854d0e;">🟡 Close</span>'
+        : r.status === 'ZERO'
+          ? '<span class="pill" style="background:#fee2e2;color:#991b1b;">⚪ Zero CM</span>'
+          : '<span class="pill" style="background:#fee2e2;color:#b91c1c;">🔴 Weak</span>';
+
+    const cmHead = r.cmList.slice(0, 4);
+    const cmRest = r.cmList.slice(4);
+    const cmHtml = r.cmList.length
+      ? cmHead.map((sk) => `<span style="display:inline-block;margin:2px 3px 2px 0;padding:2px 6px;border-radius:6px;font-size:10.5px;font-weight:700;background:#dcfce7;color:#166534;">✓ ${esc(sk)}</span>`).join('')
+        + (cmRest.length ? `<span style="display:none;">${cmRest.map((sk) => `<span style="display:inline-block;margin:2px 3px 2px 0;padding:2px 6px;border-radius:6px;font-size:10.5px;font-weight:700;background:#dcfce7;color:#166534;">✓ ${esc(sk)}</span>`).join('')}</span><button type="button" onclick="var w=this.previousElementSibling;var o=w.style.display!=='none';w.style.display=o?'none':'inline';this.textContent=o?'+${cmRest.length} more':'Show Less';" style="margin:2px 0;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:800;background:#cbd5e1;color:#0f172a;border:none;cursor:pointer;">+${cmRest.length} more</button>` : '')
+      : '<span style="color:#64748b;font-size:11px;">Abhi CM billing nahi hui</span>';
+
+    const pillRec = (x) => `<span style="display:inline-block;margin:2px 3px 2px 0;padding:2px 6px;border-radius:6px;font-size:10.5px;font-weight:700;background:${x.kind === 'LM' ? '#dbeafe' : '#f3e8ff'};color:${x.kind === 'LM' ? '#1e40af' : '#6b21a8'};">${x.kind}: ${esc(x.sk)}</span>`;
+    const rHead = r.recs.slice(0, 5);
+    const rRest = r.recs.slice(5);
+    const recHtml = r.recs.length
+      ? rHead.map(pillRec).join('')
+        + (rRest.length ? `<span style="display:none;">${rRest.map(pillRec).join('')}</span><button type="button" onclick="var w=this.previousElementSibling;var o=w.style.display!=='none';w.style.display=o?'none':'inline';this.textContent=o?'+${rRest.length} more (Show All)':'Show Less';" style="margin:2px 0;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:800;background:#0f766e;color:#fff;border:none;cursor:pointer;">+${rRest.length} more (Show All)</button>` : '')
+      : '<span style="color:#16a34a;font-size:11px;font-weight:700;">Route ke saare SKUs billed hain!</span>';
+
+    return `<div style="border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#fff;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+        <div>
+          <div style="font-size:13.5px;font-weight:800;color:#0f172a;">${esc(r.popName)}</div>
+          <div style="font-size:10.5px;color:#64748b;">${esc(r.rawCode)} • ${esc(r.section)}</div>
+        </div>
+        ${badge}
+      </div>
+      <div style="display:flex;gap:10px;font-size:11.5px;font-weight:700;margin-bottom:7px;padding:5px 8px;background:#f8fafc;border-radius:8px;">
+        <span>LM: <b style="color:#334155;">${r.lmCnt}</b></span>
+        <span>CM: <b style="color:#15803d;">${r.cmCnt}</b></span>
+        <span>Need: <b style="color:${r.needCnt > 0 ? '#dc2626' : '#15803d'};">${r.needCnt > 0 ? '+' + r.needCnt : '0'}</b></span>
+      </div>
+      <div style="margin-bottom:6px;">
+        <div style="font-size:10.5px;font-weight:800;color:#166534;margin-bottom:2px;">CM Mein Diye Hue SKUs:</div>
+        <div>${cmHtml}</div>
+      </div>
+      <div>
+        <div style="font-size:10.5px;font-weight:800;color:#0f766e;margin-bottom:2px;">🎯 Aaj Pitch Karein (Missing SKUs):</div>
+        <div>${recHtml}</div>
+      </div>
+    </div>`;
+  }).join('');
+  if (visible.length > cap.length) {
+    listEl.innerHTML += `<div style="text-align:center;font-size:11.5px;color:#64748b;padding:6px;">Showing top ${cap.length} of ${visible.length} shops — Section ya Search se narrow karein.</div>`;
+  }
 }
 
 </script>
