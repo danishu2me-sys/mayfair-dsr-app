@@ -898,7 +898,7 @@
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr 0.72fr;gap:6px;margin-bottom:8px;">
             <div class="field" style="margin:0;">
               <label for="dspbSectionFilter">Section / Area</label>
               <select id="dspbSectionFilter" onchange="renderDsrSpbTracker()"><option value="ALL">Saare Sections</option></select>
@@ -912,6 +912,10 @@
                 <option value="ZERO">⚪ Zero CM</option>
                 <option value="HIT">🟢 Hit</option>
               </select>
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="dspbDaysLeft" style="color:#0f766e;">Booking Din</label>
+              <input id="dspbDaysLeft" type="number" min="1" max="31" value="1" oninput="renderDsrSpbTracker()" style="width:100%;padding:9px 4px;border-radius:10px;border:1.5px solid #0f766e;background:#f0fdfa;font-weight:800;font-size:13px;text-align:center;" />
             </div>
           </div>
           <div class="field" style="margin-bottom:10px;">
@@ -5366,8 +5370,10 @@ function renderDsrSpbTracker() {
 
   const hotRanked = Array.from(hotSkuShops.entries()).sort((a, b) => b[1].size - a[1].size).map(([sk]) => sk);
   const secShops = Array.from(shopMap.values()).filter((s) => selSec === 'ALL' ? s.section !== 'Outside PJP' : s.section === selSec);
-  const linesNeeded = Math.max(0, Math.ceil(targetSpb * (cmBills + secShops.length) - cmLines));
-  const needToday = secShops.length > 0 ? Math.max(targetSpb, linesNeeded / secShops.length) : targetSpb;
+  const daysLeft = Math.max(1, Math.min(31, Math.floor(Number($('dspbDaysLeft')?.value) || 1)));
+  const estFutureBills = secShops.length * daysLeft;
+  const linesNeeded = Math.max(0, Math.ceil(targetSpb * (cmBills + estFutureBills) - cmLines));
+  const needToday = estFutureBills > 0 ? Math.max(targetSpb, linesNeeded / estFutureBills) : targetSpb;
 
   if ($('dspbLm')) $('dspbLm').textContent = lmSpb.toFixed(2);
   if ($('dspbLmMeta')) $('dspbLmMeta').textContent = `${lmLines} / ${lmBills} bills`;
@@ -5378,7 +5384,7 @@ function renderDsrSpbTracker() {
   }
   if ($('dspbCmMeta')) $('dspbCmMeta').textContent = `${cmLines} / ${cmBills} bills`;
   if ($('dspbNeedToday')) $('dspbNeedToday').textContent = needToday.toFixed(1);
-  if ($('dspbNeedSub')) $('dspbNeedSub').textContent = `${secShops.length} shops (${linesNeeded > 0 ? '+' + linesNeeded + ' lines' : 'Target Hit!'})`;
+  if ($('dspbNeedSub')) $('dspbNeedSub').textContent = `${daysLeft} din × ${secShops.length} shops (${linesNeeded > 0 ? '+' + linesNeeded + ' lines' : 'Hit!'})`;
   if ($('dspbDsrNotice')) {
     const activeLabel = state.session?.dsrName || state.selectedDsr || 'Aapki ID';
     $('dspbDsrNotice').textContent = `👤 Sirf ${activeLabel} ki report • Section: ${selSec} (${secShops.length} shops)`;
